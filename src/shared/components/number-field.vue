@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import TextField from '@/shared/components/text-field.vue'
@@ -23,9 +23,11 @@ function parse(text: string): void {
   value.value = GROUPED_DIGITS.test(text.trim()) ? Number(text.replaceAll(/\D/g, '')) : Number.NaN
 }
 
-function showPlainDigits(): void {
+async function showPlainDigits({ target }: FocusEvent): Promise<void> {
   isFocused.value = true
   if (!Number.isNaN(value.value)) draft.value = String(value.value)
+  await nextTick()
+  if (target instanceof HTMLInputElement) target.select()
 }
 
 function showGrouped(): void {
