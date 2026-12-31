@@ -92,7 +92,7 @@ function sortBy(id: string): void {
 </script>
 
 <template>
-  <div class="grid gap-3">
+  <div class="grid grid-cols-1 gap-3">
     <div class="flex flex-wrap items-center gap-2">
       <slot name="filters" />
       <div class="ml-auto">

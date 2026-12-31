@@ -1,0 +1,35 @@
+import { expect, test } from '@playwright/test'
+
+const PHONE_WIDTH = 375
+
+test.use({ viewport: { width: PHONE_WIDTH, height: 720 } })
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Email').fill('admin@erp.example')
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('demo-password-2027')
+  await page.getByRole('button', { name: 'Đăng nhập' }).click()
+  await expect(page).not.toHaveURL(/\/login/)
+})
+
+for (const { path, action } of [
+  { path: '/users', action: 'Thêm người dùng' },
+  { path: '/settings?tab=warehouses', action: 'Thêm kho' },
+  { path: '/settings?tab=categories', action: 'Thêm nhóm hàng' },
+  { path: '/settings?tab=units', action: 'Thêm đơn vị tính' },
+  { path: '/settings?tab=vat', action: 'Thêm mức thuế cho Hàng xuất khẩu' },
+  { path: '/settings?tab=limits', action: 'Lưu' },
+]) {
+  test(`${path} fits a phone`, async ({ page }) => {
+    await page.goto(path)
+    const button = page.getByRole('button', { name: action })
+    await expect(button).toBeVisible()
+    if (!path.endsWith('limits')) await expect(page.getByRole('table').first()).toBeVisible()
+
+    const buttonBox = await button.boundingBox()
+    const contentWidth = await page.locator('#content').evaluate((content) => content.scrollWidth)
+
+    expect((buttonBox?.x ?? 0) + (buttonBox?.width ?? Infinity)).toBeLessThanOrEqual(PHONE_WIDTH)
+    expect(contentWidth).toBeLessThanOrEqual(PHONE_WIDTH)
+  })
+}

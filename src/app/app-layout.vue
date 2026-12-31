@@ -25,7 +25,7 @@ const { user, reload } = useCurrentUser()
     <AppSidebar />
     <div class="flex min-w-0 flex-1 flex-col">
       <AppHeader :user="user" />
-      <main id="content" tabindex="-1" class="grid content-start gap-6 p-4 outline-none md:p-6">
+      <main id="content" tabindex="-1" class="grid grid-cols-1 content-start gap-6 p-4 outline-none md:p-6">
         <PermissionGate :permission="route.meta.permission"><slot /></PermissionGate>
       </main>
     </div>
