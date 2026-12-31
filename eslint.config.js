@@ -13,7 +13,15 @@ const GENERATED = ['**/generated/**', 'src/route-map.d.ts', 'public/mockServiceW
 
 export default defineConfigWithVueTs(
   {
-    ignores: ['dist/**', 'coverage/**', 'playwright-report/**', 'test-results/**', ...GENERATED, ...VENDORED],
+    ignores: [
+      '.cloudflare/**',
+      'dist/**',
+      'coverage/**',
+      'playwright-report/**',
+      'test-results/**',
+      ...GENERATED,
+      ...VENDORED,
+    ],
   },
 
   vue.configs['flat/recommended'],
