@@ -31,6 +31,8 @@ Installed together, generated, type-checked and built in a scratch project on 20
 - Type `meta` by extending `RouteMeta`. `useRoute('/products/[id]')` types the params.
 - The plugin sets `caseSensitive: true`, the default of the next major version.
 
+**Sentry 11.** It sends IP addresses, headers, bodies and query strings unless `dataCollection` turns them off. Console output is its own `Console` integration, no longer part of `Breadcrumbs`, and Vue warnings print props there.
+
 **TanStack Table 9.** Much of what is written online is for v8.
 - `useTable({ features, … })`, not `useVueTable`. There are no `get*RowModel` options.
 - Declare features with `tableFeatures()`. `row.getVisibleCells()` exists only with `columnVisibilityFeature`.

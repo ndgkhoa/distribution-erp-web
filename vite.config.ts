@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 
+import { sentryVitePlugin } from '@sentry/bundler-plugins/vite'
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vitest/config'
@@ -10,6 +11,12 @@ export default defineConfig({
     vueRouter({ routesFolder: 'src/pages', dts: 'src/route-map.d.ts', caseSensitive: true }),
     vue(),
     tailwindcss(),
+    Boolean(process.env.SENTRY_AUTH_TOKEN) &&
+      sentryVitePlugin({
+        org: 'ndgkhoa',
+        project: 'distribution-erp',
+        telemetry: false,
+      }),
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

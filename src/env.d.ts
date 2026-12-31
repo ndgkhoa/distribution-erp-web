@@ -6,6 +6,7 @@ declare global {
   interface ImportMetaEnv {
     readonly VITE_API_MODE?: 'mock' | 'http'
     readonly VITE_SAMPLE_DATA?: 'fixed'
+    readonly VITE_SENTRY_DSN?: string
   }
 }
 
