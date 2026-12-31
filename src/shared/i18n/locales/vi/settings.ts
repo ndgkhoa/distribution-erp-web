@@ -4,7 +4,7 @@ export const settings = {
     categories: 'Nhóm hàng',
     units: 'Đơn vị tính',
     vat: 'Thuế VAT',
-    limits: 'Hạn mức',
+    limits: 'Công ty',
   },
   code: 'Mã',
   codeHint: '2 đến 8 chữ cái không dấu hoặc số. Không đổi được sau khi tạo.',
@@ -57,10 +57,13 @@ export const settings = {
     deleteEffect: 'Mức thuế chưa được áp dụng nên không ảnh hưởng chứng từ nào.',
   },
   limits: {
+    companyName: 'Tên công ty',
+    companyAddress: 'Địa chỉ công ty',
+    companyTaxCode: 'Mã số thuế công ty',
     approvalThreshold: 'Đơn mua cần duyệt từ',
     approvalThresholdHint: 'Đơn nhỏ hơn số này được duyệt ngay khi gửi. Đặt 0 để mọi đơn đều cần duyệt.',
     discountLimit: 'Chiết khấu bán hàng tối đa',
     discountLimitHint: 'Chiết khấu cao hơn cần người quản lý cho phép.',
-    saved: 'Đã lưu hạn mức',
+    saved: 'Đã lưu thông tin công ty',
   },
 }

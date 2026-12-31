@@ -187,6 +187,15 @@ export type UpdateVatRateRequest = {
 
 export type Settings = {
     /**
+     * Printed on orders and vouchers.
+     */
+    company_name: string;
+    company_address: string;
+    /**
+     * 10 digits, or 10 digits, a hyphen and 3 digits for a branch.
+     */
+    company_tax_code: string;
+    /**
      * A purchase order below this amount in dong is approved when submitted; 0 means every order needs approval.
      */
     approval_threshold: number;
@@ -802,12 +811,22 @@ export type PurchaseOrderSummary = {
     total?: number;
 };
 
+/**
+ * As the partner has them now, for the printed order.
+ */
+export type SupplierContact = {
+    tax_code: string | null;
+    phone: string | null;
+    address: string;
+};
+
 export type PurchaseOrder = {
     id: string;
     number: string;
     status: PurchaseOrderStatus;
     receipt_status: ReceiptStatus;
     supplier: NamedReference;
+    supplier_contact: SupplierContact;
     warehouse: NamedReference;
     ordered_on: string;
     expected_on: string | null;

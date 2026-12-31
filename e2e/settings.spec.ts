@@ -123,7 +123,7 @@ test('a future VAT rate follows the current one', async ({ page }) => {
 })
 
 test('limits are typed as numbers and kept', async ({ page }) => {
-  await openTab(page, 'Hạn mức')
+  await openTab(page, 'Công ty')
   await page.getByLabel('Đơn mua cần duyệt từ').fill('5000000')
   await page.getByLabel('Chiết khấu bán hàng tối đa').fill('2.5')
   await page.getByRole('button', { name: 'Lưu' }).click()
@@ -133,7 +133,7 @@ test('limits are typed as numbers and kept', async ({ page }) => {
   await expectAccessible(page)
   await page.getByLabel('Chiết khấu bán hàng tối đa').fill('15')
   await page.getByRole('button', { name: 'Lưu' }).click()
-  await expect(page.getByText('Đã lưu hạn mức')).toBeVisible()
+  await expect(page.getByText('Đã lưu thông tin công ty')).toBeVisible()
 
   await page.reload()
 

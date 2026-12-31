@@ -9,6 +9,7 @@ import { settings } from '@/shared/i18n/locales/en/settings'
 import { stock } from '@/shared/i18n/locales/en/stock'
 import { transfers } from '@/shared/i18n/locales/en/transfers'
 import type { Messages } from '@/shared/i18n/locales/vi'
+import { prints } from '@/shared/i18n/locales/vi/prints'
 
 export const en: Messages = {
   app: { name: 'Distribution ERP' },
@@ -157,6 +158,8 @@ export const en: Messages = {
   counts,
   orders,
   receipts,
+  prints,
+  print: 'Print',
   transfers,
   history,
   reason: 'Reason',

@@ -5,10 +5,12 @@ import { useI18n } from 'vue-i18n'
 import GoodsReceiptActions from '@/features/purchasing/components/goods-receipt-actions.vue'
 import GoodsReceiptLines from '@/features/purchasing/components/goods-receipt-lines.vue'
 import GoodsReceiptStatus from '@/features/purchasing/components/goods-receipt-status.vue'
+import GoodsReceiptVoucher from '@/features/purchasing/components/goods-receipt-voucher.vue'
 import { useGoodsReceipt } from '@/features/purchasing/composables/use-goods-receipt'
 import DocumentHistory from '@/shared/components/document-history.vue'
 import DocumentLink from '@/shared/components/document-link.vue'
 import PageHeader from '@/shared/components/page-header.vue'
+import PrintButton from '@/shared/components/print-button.vue'
 import QueryState from '@/shared/components/query-state.vue'
 import { useLocalDate } from '@/shared/composables/use-local-date'
 
@@ -34,7 +36,12 @@ const facts = computed(() => {
 <template>
   <QueryState :is-loading="isPending" :error="error" @retry="refetch">
     <template v-if="receipt">
-      <PageHeader :title="receipt.number"><GoodsReceiptActions :receipt="receipt" /></PageHeader>
+      <PageHeader :title="receipt.number">
+        <div class="flex flex-wrap items-center gap-2">
+          <PrintButton v-slot="{ company }"
+            ><GoodsReceiptVoucher :receipt="receipt" :company="company" /></PrintButton
+          ><GoodsReceiptActions :receipt="receipt" /></div
+      ></PageHeader>
       <section class="grid gap-4 rounded-lg border bg-card p-4 md:p-6">
         <GoodsReceiptStatus class="justify-self-start" :status="receipt.status" />
         <dl class="grid grid-cols-2 gap-4 text-sm lg:grid-cols-4">

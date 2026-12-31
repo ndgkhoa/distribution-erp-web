@@ -164,7 +164,14 @@ Stock is kept in the base unit, as whole numbers. A product may have a purchase 
 - v1 issues no invoices, so VAT on an order is an estimate.
 
 ## Printed vouchers
-Receipt and delivery prints follow forms 01-VT and 02-VT of Circular 99/2025/TT-BTC, in force from 01/01/2026. Only secondary sources were read: compare with the official annex before building the print layout.
+Receipt and delivery prints follow forms 01-VT and 02-VT of Circular 99/2025/TT-BTC, in force from 01/01/2026. The layouts were read in the official text, [Official Gazette 1563 + 1564](https://congbao.chinhphu.vn/van-ban/thong-tu-so-99-2025-tt-btc-46529.htm) of 16/11/2025, pages 67 and 68.
+
+- Printed papers are in Vietnamese, whatever the language of the screen.
+- **Decision:** "Theo chứng từ" is what the supplier brought, accepted plus rejected; "Thực nhập" is what was accepted.
+- Debit and credit accounts, the deliverer, the place of the warehouse and the attachments stay dotted: v1 does not record them.
+- Without `product.cost` the price and amount stay blank, for the accountant to fill in.
+- A paper that is not valid says so under its title: a draft, an order waiting for approval, a cancelled document.
+- The name, address and tax code of the company come from the settings.
 
 ## Permissions
 

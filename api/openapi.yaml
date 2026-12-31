@@ -618,7 +618,7 @@ paths:
     get:
       operationId: getSettings
       tags: [settings]
-      summary: Get the limits of the company
+      summary: Get the details and limits of the company
       responses:
         '200':
           description: The limits.
@@ -631,7 +631,7 @@ paths:
     put:
       operationId: updateSettings
       tags: [settings]
-      summary: Change the limits of the company
+      summary: Change the details and limits of the company
       description: |-
         Needs `settings.manage`.
 
@@ -2290,8 +2290,22 @@ components:
           format: date
     Settings:
       type: object
-      required: [approval_threshold, discount_limit_percent]
+      required: [company_name, company_address, company_tax_code, approval_threshold, discount_limit_percent]
       properties:
+        company_name:
+          type: string
+          description: Printed on orders and vouchers.
+          minLength: 1
+          maxLength: 200
+        company_address:
+          type: string
+          minLength: 1
+          maxLength: 300
+        company_tax_code:
+          type: string
+          description: 10 digits, or 10 digits, a hyphen and 3 digits for a branch.
+          minLength: 1
+          maxLength: 14
         approval_threshold:
           type: integer
           description: A purchase order below this amount in dong is approved when submitted; 0 means every order needs approval.
@@ -3357,6 +3371,17 @@ components:
         total:
           type: integer
           description: With VAT, in dong. Only with `product.cost`.
+    SupplierContact:
+      type: object
+      description: As the partner has them now, for the printed order.
+      required: [tax_code, phone, address]
+      properties:
+        tax_code:
+          type: [string, 'null']
+        phone:
+          type: [string, 'null']
+        address:
+          type: string
     PurchaseOrder:
       type: object
       required:
@@ -3366,6 +3391,7 @@ components:
           status,
           receipt_status,
           supplier,
+          supplier_contact,
           warehouse,
           ordered_on,
           expected_on,
@@ -3388,6 +3414,8 @@ components:
           $ref: '#/components/schemas/ReceiptStatus'
         supplier:
           $ref: '#/components/schemas/NamedReference'
+        supplier_contact:
+          $ref: '#/components/schemas/SupplierContact'
         warehouse:
           $ref: '#/components/schemas/NamedReference'
         ordered_on:

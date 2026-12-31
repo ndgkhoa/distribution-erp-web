@@ -3,6 +3,7 @@ import { problems, validation } from '@/shared/i18n/locales/vi/errors'
 import { history } from '@/shared/i18n/locales/vi/history'
 import { orders } from '@/shared/i18n/locales/vi/orders'
 import { partners } from '@/shared/i18n/locales/vi/partners'
+import { prints } from '@/shared/i18n/locales/vi/prints'
 import { products } from '@/shared/i18n/locales/vi/products'
 import { receipts } from '@/shared/i18n/locales/vi/receipts'
 import { settings } from '@/shared/i18n/locales/vi/settings'
@@ -160,6 +161,8 @@ export const vi = {
   counts,
   orders,
   receipts,
+  prints,
+  print: 'In',
   transfers,
   history,
   reason: 'Lý do',

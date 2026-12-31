@@ -67,6 +67,9 @@ export const SAMPLE_VAT_RATES: readonly VatRateRecord[] = [
 
 export const SAMPLE_COMPANY_SETTINGS: CompanySettingsRecord = {
   id: COMPANY_SETTINGS_ID,
+  name: 'Công ty TNHH Phân phối Mẫu',
+  address: '12 Đường số 7, Phường Bình Tân, TP. Hồ Chí Minh',
+  taxCode: '0319001287',
   approvalThreshold: 0,
   discountLimitPercent: 10,
 }

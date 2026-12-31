@@ -183,17 +183,38 @@ describe('VAT rates', () => {
   })
 })
 
+const COMPANY = {
+  company_name: 'Công ty TNHH Phân phối Mẫu',
+  company_address: '12 Đường số 7, Phường Bình Tân, TP. Hồ Chí Minh',
+  company_tax_code: '0319001287',
+}
+
 describe('/v1/settings', () => {
   it('keeps the new limits', async () => {
-    const settings = { approval_threshold: 5_000_000, discount_limit_percent: 15 }
+    const settings = { ...COMPANY, approval_threshold: 5_000_000, discount_limit_percent: 15 }
 
     await send('PUT', '/v1/settings', settings)
 
     expect(await (await send('GET', '/v1/settings')).json()).toEqual(settings)
   })
 
+  it('refuses a wrong tax code of the company', async () => {
+    const limits = { approval_threshold: 0, discount_limit_percent: 10 }
+    const response = await send('PUT', '/v1/settings', {
+      ...COMPANY,
+      ...limits,
+      company_tax_code: '0123456789',
+    })
+
+    expect(await fieldErrorOf(response)).toEqual({ field: 'company_tax_code', code: 'invalid' })
+  })
+
   it('refuses a discount limit above 100 percent', async () => {
-    const response = await send('PUT', '/v1/settings', { approval_threshold: 0, discount_limit_percent: 101 })
+    const response = await send('PUT', '/v1/settings', {
+      ...COMPANY,
+      approval_threshold: 0,
+      discount_limit_percent: 101,
+    })
 
     expect(await fieldErrorOf(response)).toEqual({ field: 'discount_limit_percent', code: 'too_big' })
   })
@@ -209,7 +230,11 @@ describe('without settings.manage', () => {
     { method: 'DELETE', path: '/v1/warehouses/wh-hcm', body: undefined },
     { method: 'PATCH', path: '/v1/vat-rates/rate-export', body: { valid_to: null } },
     { method: 'DELETE', path: '/v1/vat-rates/rate-export', body: undefined },
-    { method: 'PUT', path: '/v1/settings', body: { approval_threshold: 0, discount_limit_percent: 0 } },
+    {
+      method: 'PUT',
+      path: '/v1/settings',
+      body: { ...COMPANY, approval_threshold: 0, discount_limit_percent: 0 },
+    },
   ])('refuses $method $path', async ({ method, path, body }) => {
     const response = await api.send(method, path, { token: await signIn('manager@erp.example'), body })
 

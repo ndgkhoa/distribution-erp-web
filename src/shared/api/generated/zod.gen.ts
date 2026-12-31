@@ -99,6 +99,9 @@ export const zUpdateVatRateRequest = z.object({
 });
 
 export const zSettings = z.object({
+    company_name: z.string().min(1).max(200),
+    company_address: z.string().min(1).max(300),
+    company_tax_code: z.string().min(1).max(14),
     approval_threshold: z.int().gte(0).lte(1000000000000),
     discount_limit_percent: z.int().gte(0).lte(100)
 });
@@ -625,12 +628,22 @@ export const zPurchaseOrderSummary = z.object({
     total: z.int().optional()
 });
 
+/**
+ * As the partner has them now, for the printed order.
+ */
+export const zSupplierContact = z.object({
+    tax_code: z.string().nullable(),
+    phone: z.string().nullable(),
+    address: z.string()
+});
+
 export const zPurchaseOrder = z.object({
     id: z.string(),
     number: z.string(),
     status: zPurchaseOrderStatus,
     receipt_status: zReceiptStatus,
     supplier: zNamedReference,
+    supplier_contact: zSupplierContact,
     warehouse: zNamedReference,
     ordered_on: z.iso.date(),
     expected_on: z.iso.date().nullable(),

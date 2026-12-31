@@ -141,6 +141,47 @@
   }
 }
 
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: white !important;
+  }
+
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block;
+    color: black;
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+
+  .print-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .print-sheet tr {
+    break-inside: avoid;
+  }
+
+  .print-sheet :is(th, td) {
+    border: 1px solid black;
+    padding: 3px 5px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

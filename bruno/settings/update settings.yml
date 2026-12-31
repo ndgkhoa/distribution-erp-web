@@ -13,6 +13,9 @@ http:
     type: json
     data: |-
       {
+        "company_name": "Công ty TNHH Phân phối Mẫu",
+        "company_address": "12 Đường số 7, Phường Bình Tân, TP. Hồ Chí Minh",
+        "company_tax_code": "0319001287",
         "approval_threshold": 0,
         "discount_limit_percent": 10
       }

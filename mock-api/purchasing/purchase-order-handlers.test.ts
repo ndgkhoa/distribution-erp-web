@@ -6,6 +6,7 @@ import {
   zPurchaseOrder,
   zPurchaseOrderPage,
   zSession,
+  zSettings,
   zStockPage,
 } from '#mock-api/generated/zod.gen.ts'
 import { TestApi } from '#mock-api/testing/test-api.ts'
@@ -95,7 +96,8 @@ describe('/v1/purchase-orders', () => {
   })
 
   it('approves an order below the threshold at once and says so', async () => {
-    await sendAs('admin', 'PUT /v1/settings', { approval_threshold: 1_000_000, discount_limit_percent: 10 })
+    const settings = zSettings.parse(await (await sendAs('admin', 'GET /v1/settings')).json())
+    await sendAs('admin', 'PUT /v1/settings', { ...settings, approval_threshold: 1_000_000 })
     const order = await step('buyer', await write(), 'submit')
 
     expect(order.status).toBe('approved')

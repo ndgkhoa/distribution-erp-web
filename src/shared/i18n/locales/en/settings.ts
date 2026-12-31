@@ -6,7 +6,7 @@ export const settings: Messages['settings'] = {
     categories: 'Categories',
     units: 'Units',
     vat: 'VAT',
-    limits: 'Limits',
+    limits: 'Company',
   },
   code: 'Code',
   codeHint: '2 to 8 plain letters or digits. It cannot change later.',
@@ -59,10 +59,13 @@ export const settings: Messages['settings'] = {
     deleteEffect: 'It has not started, so no document uses it.',
   },
   limits: {
+    companyName: 'Company name',
+    companyAddress: 'Company address',
+    companyTaxCode: 'Company tax code',
     approvalThreshold: 'Purchase orders need approval from',
     approvalThresholdHint: 'A smaller order is approved when submitted. With 0, every order needs approval.',
     discountLimit: 'Largest sales discount',
     discountLimitHint: 'A larger discount needs the permission of a manager.',
-    saved: 'Limits saved',
+    saved: 'Company details saved',
   },
 }

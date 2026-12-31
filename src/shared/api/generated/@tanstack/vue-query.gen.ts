@@ -630,7 +630,7 @@ export const updateVatRateMutation = (options?: Partial<Options<UpdateVatRateDat
 export const getSettingsQueryKey = (options?: Options<GetSettingsData>) => createQueryKey('getSettings', options);
 
 /**
- * Get the limits of the company
+ * Get the details and limits of the company
  */
 export const getSettingsOptions = (options?: Options<GetSettingsData>) => queryOptions<GetSettingsResponse, GetSettingsError, GetSettingsResponse, ReturnType<typeof getSettingsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -646,7 +646,7 @@ export const getSettingsOptions = (options?: Options<GetSettingsData>) => queryO
 });
 
 /**
- * Change the limits of the company
+ * Change the details and limits of the company
  *
  * Needs `settings.manage`.
  *

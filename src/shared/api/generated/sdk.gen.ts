@@ -376,7 +376,7 @@ export const updateVatRate = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
- * Get the limits of the company
+ * Get the details and limits of the company
  */
 export const getSettings = <ThrowOnError extends boolean = false>(options?: Options<GetSettingsData, ThrowOnError>): RequestResult<GetSettingsResponses, GetSettingsErrors, ThrowOnError> => (options?.client ?? client).get<GetSettingsResponses, GetSettingsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -385,7 +385,7 @@ export const getSettings = <ThrowOnError extends boolean = false>(options?: Opti
 });
 
 /**
- * Change the limits of the company
+ * Change the details and limits of the company
  *
  * Needs `settings.manage`.
  *

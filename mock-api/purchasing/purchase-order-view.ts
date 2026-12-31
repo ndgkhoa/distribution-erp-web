@@ -10,6 +10,7 @@ import type {
   PurchaseOrderLine as PurchaseOrderLineResponse,
   PurchaseOrderSummary,
   StockProduct,
+  SupplierContact,
 } from '#mock-api/generated/types.gen.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import { loadStockProducts } from '#mock-api/inventory/stock-view.ts'
@@ -27,6 +28,7 @@ interface OrderLookups {
   readonly products: ReadonlyMap<string, StockProduct>
   readonly names: ReadonlyMap<string, string>
   readonly units: ReadonlyMap<string, readonly OrderUnit[]>
+  readonly contacts: ReadonlyMap<string, SupplierContact>
 }
 
 const FIELD_NAMES = [
@@ -40,20 +42,23 @@ export class PurchaseOrderView {
   private readonly products: ReadonlyMap<string, StockProduct>
   private readonly names: ReadonlyMap<string, string>
   private readonly units: ReadonlyMap<string, readonly OrderUnit[]>
+  private readonly contacts: ReadonlyMap<string, SupplierContact>
 
-  private constructor(actor: Actor, { products, names, units }: OrderLookups) {
+  private constructor(actor: Actor, { products, names, units, contacts }: OrderLookups) {
     this.actor = actor
     this.products = products
     this.names = names
     this.units = units
+    this.contacts = contacts
   }
 
   static async load(database: Database, actor: Actor): Promise<PurchaseOrderView> {
     const products = await loadStockProducts(database)
     const users = await database.users.toArray()
+    const partners = await database.partners.toArray()
     const records = [
       ...(await database.warehouses.toArray()),
-      ...(await database.partners.toArray()),
+      ...partners,
       ...(await database.units.toArray()),
     ]
     const names = new Map([
@@ -66,7 +71,13 @@ export class PurchaseOrderView {
         [{ unitId: baseUnitId, factor: 1 }, ...conversions],
       ]),
     )
-    return new PurchaseOrderView(actor, { products, names, units })
+    const contacts = new Map(
+      partners.map(({ id, taxCode, phone, billingAddress }) => [
+        id,
+        { tax_code: taxCode, phone, address: billingAddress },
+      ]),
+    )
+    return new PurchaseOrderView(actor, { products, names, units, contacts })
   }
 
   private get seesCost(): boolean {
@@ -82,9 +93,10 @@ export class PurchaseOrderView {
   }
 
   toDetails(order: PurchaseOrder, history: readonly HistoryRecord[]): PurchaseOrderResponse {
-    const { version, note, lines } = order.toProps()
+    const { version, note, lines, supplierId } = order.toProps()
     return {
       ...this.toHeader(order),
+      supplier_contact: this.contacts.get(supplierId) ?? { tax_code: null, phone: null, address: '' },
       version,
       note,
       lines: lines.flatMap((line) => this.toLine(line)),

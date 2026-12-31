@@ -18,7 +18,7 @@ import type { ReferenceRecord } from '#mock-api/settings/reference-record.ts'
 import type { VatCategoryRecord, VatRateRecord } from '#mock-api/settings/vat-record.ts'
 import type { WarehouseRecord } from '#mock-api/settings/warehouse-record.ts'
 
-const SCHEMA_VERSION = 11
+const SCHEMA_VERSION = 12
 
 export class Database {
   readonly users: Table<UserRecord, string>

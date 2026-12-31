@@ -1,6 +1,6 @@
 # Phase 6: Purchasing
 
-**Status:** In progress (11/13)
+**Status:** Done (13/13)
 
 **Screens:** 10–13, 21–22
 **Rules:** [purchase order](../../docs/business-rules.md#purchase-order), [goods receipt](../../docs/business-rules.md#goods-receipt)
@@ -32,5 +32,5 @@
 - [x] Posting twice with one key adds stock once
 - [x] Rejected goods are not available for sale
 - [x] Playwright: buyer orders, manager approves, warehouse receives in two parts
-- [ ] A purchase order prints on A4
-- [ ] A goods receipt prints on form 01-VT, compared with the official annex
+- [x] A purchase order prints on A4
+- [x] A goods receipt prints on form 01-VT, compared with the official annex

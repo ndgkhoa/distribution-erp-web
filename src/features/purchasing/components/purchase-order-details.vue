@@ -5,10 +5,12 @@ import { useI18n } from 'vue-i18n'
 import OrderReceipts from '@/features/purchasing/components/order-receipts.vue'
 import PurchaseOrderActions from '@/features/purchasing/components/purchase-order-actions.vue'
 import PurchaseOrderLines from '@/features/purchasing/components/purchase-order-lines.vue'
+import PurchaseOrderSheet from '@/features/purchasing/components/purchase-order-sheet.vue'
 import PurchaseOrderStatus from '@/features/purchasing/components/purchase-order-status.vue'
 import { usePurchaseOrder } from '@/features/purchasing/composables/use-purchase-order'
 import DocumentHistory from '@/shared/components/document-history.vue'
 import PageHeader from '@/shared/components/page-header.vue'
+import PrintButton from '@/shared/components/print-button.vue'
 import QueryState from '@/shared/components/query-state.vue'
 import { useLocalDate } from '@/shared/composables/use-local-date'
 
@@ -35,7 +37,12 @@ const facts = computed(() => {
 <template>
   <QueryState :is-loading="isPending" :error="error" @retry="refetch">
     <template v-if="order">
-      <PageHeader :title="order.number"><PurchaseOrderActions :order="order" /></PageHeader>
+      <PageHeader :title="order.number">
+        <div class="flex flex-wrap items-center gap-2">
+          <PrintButton v-slot="{ company }"
+            ><PurchaseOrderSheet :order="order" :company="company" /></PrintButton
+          ><PurchaseOrderActions :order="order" /></div
+      ></PageHeader>
       <section class="grid gap-4 rounded-lg border bg-card p-4 md:p-6">
         <PurchaseOrderStatus class="justify-self-start" :status="order.status" />
         <dl class="grid grid-cols-2 gap-4 text-sm lg:grid-cols-4">
