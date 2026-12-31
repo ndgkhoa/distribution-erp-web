@@ -14,6 +14,11 @@ async function openTab(page: Page, tab: string): Promise<void> {
   await expect(page.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true')
 }
 
+async function chooseAction(page: Page, name: string, action: string): Promise<void> {
+  await page.getByRole('button', { name: `Thao tác với ${name}`, exact: true }).click()
+  await page.getByRole('menuitem', { name: action, exact: true }).click()
+}
+
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(FIRST_WORKDAY)
   await page.goto('/settings')
@@ -42,14 +47,43 @@ test('a new warehouse can be given to a user at once', async ({ page }) => {
 
 test('a unit is renamed and taken out of use', async ({ page }) => {
   await openTab(page, 'Đơn vị tính')
-  await page.getByRole('button', { name: 'Sửa Cái' }).click()
+  await chooseAction(page, 'Cái', 'Sửa tên')
   await page.getByLabel('Tên', { exact: true }).fill('Chiếc')
   await page.getByRole('button', { name: 'Lưu' }).click()
-  await page.getByRole('button', { name: 'Ngừng dùng Chiếc' }).click()
+  await chooseAction(page, 'Chiếc', 'Ngừng dùng')
 
   await expect(page.getByRole('row', { name: 'Chiếc' })).toContainText('Ngừng dùng')
   await page.reload()
-  await expect(page.getByRole('row', { name: 'Chiếc' })).toContainText('Dùng lại')
+  await expect(page.getByRole('row', { name: 'Chiếc' })).toContainText('Ngừng dùng')
+})
+
+test('a warehouse in use is kept, and taking it out of use asks first', async ({ page }) => {
+  const dialog = page.getByRole('alertdialog')
+  const row = page.getByRole('row', { name: 'Kho Bình Tân' })
+  await chooseAction(page, 'Kho Bình Tân', 'Xóa')
+  await expectAccessible(page)
+  await dialog.getByRole('button', { name: 'Xóa' }).click()
+  await expect(page.getByText('Đang được dùng nên không xóa được')).toBeVisible()
+
+  await chooseAction(page, 'Kho Bình Tân', 'Ngừng dùng')
+  await dialog.getByRole('button', { name: 'Hủy' }).click()
+  await expect(row).toContainText('Đang dùng')
+  await chooseAction(page, 'Kho Bình Tân', 'Ngừng dùng')
+  await dialog.getByRole('button', { name: 'Ngừng dùng' }).click()
+  await expect(row).toContainText('Ngừng dùng')
+})
+
+test('a category made by mistake is deleted', async ({ page }) => {
+  await openTab(page, 'Nhóm hàng')
+  await page.getByRole('button', { name: 'Thêm nhóm hàng' }).click()
+  await page.getByLabel('Tên', { exact: true }).fill('Đồ uốngg')
+  await page.getByRole('button', { name: 'Lưu' }).click()
+
+  await chooseAction(page, 'Đồ uốngg', 'Xóa')
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa' }).click()
+
+  await expect(page.getByText('Đã xóa Đồ uốngg')).toBeVisible()
+  await expect(page.getByRole('row', { name: 'Đồ uốngg' })).toHaveCount(0)
 })
 
 test('a future VAT rate follows the current one', async ({ page }) => {
@@ -59,7 +93,7 @@ test('a future VAT rate follows the current one', async ({ page }) => {
   await expect(rates.getByRole('row', { name: '8%' })).toContainText('Đã hết hạn')
   await expectAccessible(page)
 
-  await rates.getByRole('button', { name: 'Sửa ngày kết thúc' }).click()
+  await chooseAction(page, 'Mức 10% từ 01/01/2027', 'Sửa ngày kết thúc')
   await page.getByLabel('Đến hết ngày').fill('2027-06-30')
   await page.getByRole('button', { name: 'Lưu' }).click()
   await expect(rates).toContainText('30/06/2027')
@@ -72,7 +106,7 @@ test('a future VAT rate follows the current one', async ({ page }) => {
   await page.getByRole('button', { name: 'Lưu' }).click()
   await expect(rates).toContainText('Sắp áp dụng')
 
-  await rates.getByRole('button', { name: 'Xóa' }).click()
+  await chooseAction(page, 'Mức 8% từ 01/07/2027', 'Xóa')
   await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa mức thuế' }).click()
   await expect(rates).not.toContainText('Sắp áp dụng')
 })

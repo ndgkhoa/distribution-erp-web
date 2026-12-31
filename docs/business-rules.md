@@ -153,7 +153,7 @@ Receipt and delivery prints follow forms 01-VT and 02-VT of Circular 99/2025/TT-
 - The API checks everything. The router and the UI only make it pleasant. In v1 the API runs in the browser, so this simulates security and does not provide it; the README must say so.
 
 ## Settings
-- Warehouses, categories and units are taken out of use, never deleted: old documents still name them.
+- A warehouse, category or unit that something uses can only be taken out of use, because old documents still name it. One that nothing uses can be deleted. A warehouse given to a user counts as used.
 - A warehouse code is printed on documents and never changes. Creating a warehouse also creates its location for rejected goods.
 - A VAT rate that has started keeps its percentage and first day; only its last day may move, to today or later. An ended rate never changes. A rate that has not started may be deleted. Periods of one category never overlap.
 - The sales discount limit starts at 10% in the sample data.

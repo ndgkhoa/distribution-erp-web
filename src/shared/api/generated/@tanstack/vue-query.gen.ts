@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { client } from '../client.gen';
-import { addVatRate, changePassword, createCategory, createSession, createUnit, createUser, createWarehouse, deleteCurrentSession, deleteVatRate, getHealth, getMe, getSettings, listCategories, listUnits, listUsers, listVatCategories, listWarehouses, type Options, refreshSession, resetUserPassword, updateCategory, updateSettings, updateUnit, updateUser, updateVatRate, updateWarehouse } from '../sdk.gen';
-import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse } from '../types.gen';
+import { addVatRate, changePassword, createCategory, createSession, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deleteUnit, deleteVatRate, deleteWarehouse, getHealth, getMe, getSettings, listCategories, listUnits, listUsers, listVatCategories, listWarehouses, type Options, refreshSession, resetUserPassword, updateCategory, updateSettings, updateUnit, updateUser, updateVatRate, updateWarehouse } from '../sdk.gen';
+import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -343,6 +343,27 @@ export const createWarehouseMutation = (options?: Partial<Options<CreateWarehous
 };
 
 /**
+ * Delete a warehouse that nothing uses
+ *
+ * Needs `settings.manage`. A used one can only be deactivated.
+ *
+ * Error codes: forbidden (403), not_found (404), record_in_use (422).
+ */
+export const deleteWarehouseMutation = (options?: Partial<Options<DeleteWarehouseData>>): UseMutationOptions<DeleteWarehouseResponse, DeleteWarehouseError, Options<DeleteWarehouseData>> => {
+    const mutationOptions: UseMutationOptions<DeleteWarehouseResponse, DeleteWarehouseError, Options<DeleteWarehouseData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteWarehouse({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
  * Rename, deactivate or reactivate a warehouse
  *
  * Needs `settings.manage`.
@@ -403,6 +424,27 @@ export const createCategoryMutation = (options?: Partial<Options<CreateCategoryD
 };
 
 /**
+ * Delete a category that nothing uses
+ *
+ * Needs `settings.manage`. A used one can only be deactivated.
+ *
+ * Error codes: forbidden (403), not_found (404), record_in_use (422).
+ */
+export const deleteCategoryMutation = (options?: Partial<Options<DeleteCategoryData>>): UseMutationOptions<DeleteCategoryResponse, DeleteCategoryError, Options<DeleteCategoryData>> => {
+    const mutationOptions: UseMutationOptions<DeleteCategoryResponse, DeleteCategoryError, Options<DeleteCategoryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteCategory({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
  * Rename, deactivate or reactivate a product category
  *
  * Needs `settings.manage`.
@@ -452,6 +494,27 @@ export const createUnitMutation = (options?: Partial<Options<CreateUnitData>>): 
     const mutationOptions: UseMutationOptions<CreateUnitResponse, CreateUnitError, Options<CreateUnitData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await createUnit({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a unit of measure that nothing uses
+ *
+ * Needs `settings.manage`. A used one can only be deactivated.
+ *
+ * Error codes: forbidden (403), not_found (404), record_in_use (422).
+ */
+export const deleteUnitMutation = (options?: Partial<Options<DeleteUnitData>>): UseMutationOptions<DeleteUnitResponse, DeleteUnitError, Options<DeleteUnitData>> => {
+    const mutationOptions: UseMutationOptions<DeleteUnitResponse, DeleteUnitError, Options<DeleteUnitData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteUnit({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

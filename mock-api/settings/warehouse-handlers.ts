@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw/http'
 
 import {
   zCreateWarehouseRequest,
+  zDeleteWarehousePath,
   zUpdateReferenceRequest,
   zUpdateWarehousePath,
 } from '#mock-api/generated/zod.gen.ts'
@@ -36,6 +37,14 @@ export function createWarehouseHandlers(
         const { id } = parseInput(params, zUpdateWarehousePath)
         const changes = await readBody(request, zUpdateReferenceRequest)
         return HttpResponse.json(await warehouses.update(actor, id, changes))
+      }),
+    ),
+
+    http.delete(
+      '/v1/warehouses/:id',
+      authenticatedEndpoint(sessions, async ({ params }, actor) => {
+        await warehouses.delete(actor, parseInput(params, zDeleteWarehousePath).id)
+        return new HttpResponse(null, { status: 204 })
       }),
     ),
   ]

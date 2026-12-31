@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { CalendarClock, Trash2 } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import type { VatCategory, VatRate } from '@/shared/api/generated/types.gen'
+import RowActions from '@/shared/components/row-actions.vue'
 import StatusBadge from '@/shared/components/status-badge.vue'
 import { useLocalDate } from '@/shared/composables/use-local-date'
-import { Button } from '@/shared/ui/button'
+import { DropdownMenuItem } from '@/shared/ui/dropdown-menu'
 import {
   Table,
   TableBody,
@@ -52,25 +54,23 @@ const { formatDate } = useLocalDate()
           <StatusBadge :tone="TONES[rate.status]" :label="t(`settings.vat.statuses.${rate.status}`)" />
         </TableCell>
         <TableCell class="px-4 py-1 text-right">
-          <Button
+          <RowActions
             v-if="rate.status !== 'ended'"
-            variant="ghost"
-            size="sm"
-            type="button"
-            @click="$emit('changeEnd', rate)"
+            :name="t('settings.vat.rateName', { percent: rate.percent, date: formatDate(rate.valid_from) })"
           >
-            {{ t('settings.vat.changeEnd') }}
-          </Button>
-          <Button
-            v-if="rate.status === 'upcoming'"
-            variant="ghost"
-            size="sm"
-            type="button"
-            class="text-destructive"
-            @click="$emit('delete', rate)"
-          >
-            {{ t('delete') }}
-          </Button>
+            <DropdownMenuItem @select="$emit('changeEnd', rate)">
+              <CalendarClock aria-hidden="true" />
+              {{ t('settings.vat.changeEnd') }}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              v-if="rate.status === 'upcoming'"
+              variant="destructive"
+              @select="$emit('delete', rate)"
+            >
+              <Trash2 aria-hidden="true" />
+              {{ t('delete') }}
+            </DropdownMenuItem>
+          </RowActions>
         </TableCell>
       </TableRow>
     </TableBody>

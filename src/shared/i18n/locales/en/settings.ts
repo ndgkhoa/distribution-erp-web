@@ -17,9 +17,14 @@ export const settings: Messages['settings'] = {
   activate: 'Use again',
   deactivate: 'Stop using',
   editNamed: 'Edit {name}',
-  activateNamed: 'Use {name} again',
-  deactivateNamed: 'Stop using {name}',
   saved: 'Saved {name}',
+  rename: 'Rename',
+  deactivateTitle: 'Stop using {name}?',
+  deactivateEffect:
+    'New documents can no longer choose it. Older ones keep it, and you can use it again at any time.',
+  deleteTitle: 'Delete {name}?',
+  deleteEffect: 'Only something never used can be deleted. This cannot be undone.',
+  deleted: 'Deleted {name}',
   warehouses: {
     description: 'Every warehouse has its own location for rejected goods.',
     create: 'Add warehouse',
@@ -38,6 +43,7 @@ export const settings: Messages['settings'] = {
   vat: {
     description: 'An order takes the rate valid on its date. Older documents do not change.',
     percent: 'Rate',
+    rateName: '{percent}% from {date}',
     percentValue: '{percent}%',
     validFrom: 'From',
     validTo: 'Until the end of',

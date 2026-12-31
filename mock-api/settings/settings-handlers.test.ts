@@ -57,7 +57,34 @@ describe.each(['/v1/categories', '/v1/units'])('%s', (path) => {
   })
 })
 
+describe.each(['/v1/categories', '/v1/units', '/v1/warehouses'])('DELETE %s', (path) => {
+  it('deletes a record that nothing uses, once', async () => {
+    const response = await send('POST', path, { code: 'DN', name: 'Mới' })
+    const { id } = zReferenceRecord.parse(await response.json())
+
+    expect((await send('DELETE', `${path}/${id}`)).status).toBe(204)
+    expect((await send('DELETE', `${path}/${id}`)).status).toBe(404)
+  })
+})
+
 describe('/v1/warehouses', () => {
+  it('keeps a warehouse that users work in', async () => {
+    const response = await send('DELETE', '/v1/warehouses/wh-hcm')
+
+    expect(response.status).toBe(422)
+    expect(zProblem.parse(await response.json()).code).toBe('record_in_use')
+    expect(await api.database.warehouses.get('wh-hcm-quarantine')).toBeDefined()
+  })
+
+  it('deletes the location for rejected goods with its warehouse', async () => {
+    const created = await send('POST', '/v1/warehouses', { code: 'DN', name: 'Kho Đà Nẵng' })
+    const { id } = zWarehouse.parse(await created.json())
+
+    await send('DELETE', `/v1/warehouses/${id}`)
+
+    expect(await api.database.warehouses.get({ code: 'DN-QC' })).toBeUndefined()
+  })
+
   it('creates a warehouse with a location for rejected goods and opens it to the administrator', async () => {
     const response = await send('POST', '/v1/warehouses', { code: 'DN', name: 'Kho Đà Nẵng' })
 
@@ -167,6 +194,8 @@ describe('without settings.manage', () => {
     { method: 'PATCH', path: '/v1/categories/category-food', body: { is_active: false } },
     { method: 'POST', path: '/v1/warehouses', body: { code: 'DN', name: 'Kho' } },
     { method: 'PATCH', path: '/v1/warehouses/wh-hcm', body: { is_active: false } },
+    { method: 'DELETE', path: '/v1/units/unit-piece', body: undefined },
+    { method: 'DELETE', path: '/v1/warehouses/wh-hcm', body: undefined },
     { method: 'PATCH', path: '/v1/vat-rates/rate-export', body: { valid_to: null } },
     { method: 'DELETE', path: '/v1/vat-rates/rate-export', body: undefined },
     { method: 'PUT', path: '/v1/settings', body: { approval_threshold: 0, discount_limit_percent: 0 } },

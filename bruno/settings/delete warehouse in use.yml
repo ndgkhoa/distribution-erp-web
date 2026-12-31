@@ -1,0 +1,23 @@
+info:
+  name: delete warehouse in use
+  type: http
+  seq: 9
+
+http:
+  method: DELETE
+  url: '{{baseUrl}}/v1/warehouses/wh-hcm'
+  auth:
+    type: bearer
+    token: '{{adminAccessToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("keeps a warehouse that users work in", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.code).to.equal("record_in_use");
+        });
+
+settings:
+  encodeUrl: true

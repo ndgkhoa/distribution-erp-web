@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses } from './types.gen';
+import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeleteUnitData, DeleteUnitErrors, DeleteUnitResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, DeleteWarehouseData, DeleteWarehouseErrors, DeleteWarehouseResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -178,6 +178,19 @@ export const createWarehouse = <ThrowOnError extends boolean = false>(options: O
 });
 
 /**
+ * Delete a warehouse that nothing uses
+ *
+ * Needs `settings.manage`. A used one can only be deactivated.
+ *
+ * Error codes: forbidden (403), not_found (404), record_in_use (422).
+ */
+export const deleteWarehouse = <ThrowOnError extends boolean = false>(options: Options<DeleteWarehouseData, ThrowOnError>): RequestResult<DeleteWarehouseResponses, DeleteWarehouseErrors, ThrowOnError> => (options.client ?? client).delete<DeleteWarehouseResponses, DeleteWarehouseErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/warehouses/{id}',
+    ...options
+});
+
+/**
  * Rename, deactivate or reactivate a warehouse
  *
  * Needs `settings.manage`.
@@ -221,6 +234,19 @@ export const createCategory = <ThrowOnError extends boolean = false>(options: Op
 });
 
 /**
+ * Delete a category that nothing uses
+ *
+ * Needs `settings.manage`. A used one can only be deactivated.
+ *
+ * Error codes: forbidden (403), not_found (404), record_in_use (422).
+ */
+export const deleteCategory = <ThrowOnError extends boolean = false>(options: Options<DeleteCategoryData, ThrowOnError>): RequestResult<DeleteCategoryResponses, DeleteCategoryErrors, ThrowOnError> => (options.client ?? client).delete<DeleteCategoryResponses, DeleteCategoryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/categories/{id}',
+    ...options
+});
+
+/**
  * Rename, deactivate or reactivate a product category
  *
  * Needs `settings.manage`.
@@ -261,6 +287,19 @@ export const createUnit = <ThrowOnError extends boolean = false>(options: Option
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Delete a unit of measure that nothing uses
+ *
+ * Needs `settings.manage`. A used one can only be deactivated.
+ *
+ * Error codes: forbidden (403), not_found (404), record_in_use (422).
+ */
+export const deleteUnit = <ThrowOnError extends boolean = false>(options: Options<DeleteUnitData, ThrowOnError>): RequestResult<DeleteUnitResponses, DeleteUnitErrors, ThrowOnError> => (options.client ?? client).delete<DeleteUnitResponses, DeleteUnitErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/units/{id}',
+    ...options
 });
 
 /**

@@ -15,6 +15,7 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Form | `src/features/<area>/components/<noun>-form.vue` | `src/features/identity/components/sign-in-form.vue` |
 | Table columns | `src/features/<area>/columns/<name>-columns.ts` | `src/features/identity/columns/user-columns.ts` |
 | Number, money or percent | `NumberField`: grouped digits, whole numbers only, `NaN` when it cannot be read | `src/features/settings/components/limit-form.vue` |
+| Actions of a row | `RowActions` with one `DropdownMenuItem` each, deleting last; its column has a hidden heading | `src/features/settings/components/reference-actions.vue` |
 | Form in a dialog | `FormDialog` around the form, `FormButtons` at its end | `src/features/identity/components/edit-user-dialog.vue` |
 | List screen | `src/features/<area>/components/<noun>-list.vue`, with `DataTable` and `useListQuery` | `src/features/identity/components/user-list.vue` |
 | Form schema | `src/features/<area>/schemas/<name>-schema.ts`, extending the generated one | `src/features/identity/schemas/change-password-schema.ts` |

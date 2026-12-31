@@ -43,6 +43,15 @@ export class ReferenceService {
     })
   }
 
+  async delete(actor: Actor, id: string): Promise<void> {
+    actor.requirePermission('settings.manage')
+
+    await this.database.transact(async () => {
+      if (!(await this.table.get(id))) throw new DomainError('not_found')
+      await this.table.delete(id)
+    })
+  }
+
   private async save(record: ReferenceRecord): Promise<ReferenceBody> {
     await this.database.transact(async () => {
       requireUniqueName(await this.table.toArray(), record)

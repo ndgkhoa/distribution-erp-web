@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw/http'
 
 import {
   zCreateReferenceRequest,
+  zDeleteUnitPath,
   zUpdateReferenceRequest,
   zUpdateUnitPath,
 } from '#mock-api/generated/zod.gen.ts'
@@ -39,6 +40,14 @@ export function createReferenceHandlers(
         const { id } = parseInput(params, zUpdateUnitPath)
         const changes = await readBody(request, zUpdateReferenceRequest)
         return HttpResponse.json(await references.update(actor, id, changes))
+      }),
+    ),
+
+    http.delete(
+      `${path}/:id`,
+      authenticatedEndpoint(sessions, async ({ params }, actor) => {
+        await references.delete(actor, parseInput(params, zDeleteUnitPath).id)
+        return new HttpResponse(null, { status: 204 })
       }),
     ),
   ]

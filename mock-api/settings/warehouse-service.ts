@@ -59,6 +59,23 @@ export class WarehouseService {
     })
   }
 
+  async delete(actor: Actor, id: string): Promise<void> {
+    actor.requirePermission('settings.manage')
+
+    await this.database.transact(async () => {
+      const warehouse = await this.database.warehouses.get(id)
+      if (warehouse?.kind !== 'storage') throw new DomainError('not_found')
+      if (await this.isInUse(id)) throw new DomainError('record_in_use')
+      await this.database.warehouses.delete(id)
+      if (warehouse.quarantineId) await this.database.warehouses.delete(warehouse.quarantineId)
+    })
+  }
+
+  private async isInUse(id: string): Promise<boolean> {
+    const users = await this.database.users.toArray()
+    return users.some(({ warehouseIds }) => warehouseIds.includes(id))
+  }
+
   private async save(warehouse: WarehouseRecord): Promise<void> {
     requireUniqueName(await this.database.warehouses.toArray(), warehouse)
     await this.database.warehouses.put(warehouse)

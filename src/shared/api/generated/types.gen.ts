@@ -527,6 +527,33 @@ export type CreateWarehouseResponses = {
 
 export type CreateWarehouseResponse = CreateWarehouseResponses[keyof CreateWarehouseResponses];
 
+export type DeleteWarehouseData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/warehouses/{id}';
+};
+
+export type DeleteWarehouseErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type DeleteWarehouseError = DeleteWarehouseErrors[keyof DeleteWarehouseErrors];
+
+export type DeleteWarehouseResponses = {
+    /**
+     * The warehouse is gone.
+     */
+    204: void;
+};
+
+export type DeleteWarehouseResponse = DeleteWarehouseResponses[keyof DeleteWarehouseResponses];
+
 export type UpdateWarehouseData = {
     body: UpdateReferenceRequest;
     path: {
@@ -604,6 +631,33 @@ export type CreateCategoryResponses = {
 
 export type CreateCategoryResponse = CreateCategoryResponses[keyof CreateCategoryResponses];
 
+export type DeleteCategoryData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/categories/{id}';
+};
+
+export type DeleteCategoryErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type DeleteCategoryError = DeleteCategoryErrors[keyof DeleteCategoryErrors];
+
+export type DeleteCategoryResponses = {
+    /**
+     * The category is gone.
+     */
+    204: void;
+};
+
+export type DeleteCategoryResponse = DeleteCategoryResponses[keyof DeleteCategoryResponses];
+
 export type UpdateCategoryData = {
     body: UpdateReferenceRequest;
     path: {
@@ -680,6 +734,33 @@ export type CreateUnitResponses = {
 };
 
 export type CreateUnitResponse = CreateUnitResponses[keyof CreateUnitResponses];
+
+export type DeleteUnitData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/units/{id}';
+};
+
+export type DeleteUnitErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type DeleteUnitError = DeleteUnitErrors[keyof DeleteUnitErrors];
+
+export type DeleteUnitResponses = {
+    /**
+     * The unit of measure is gone.
+     */
+    204: void;
+};
+
+export type DeleteUnitResponse = DeleteUnitResponses[keyof DeleteUnitResponses];
 
 export type UpdateUnitData = {
     body: UpdateReferenceRequest;

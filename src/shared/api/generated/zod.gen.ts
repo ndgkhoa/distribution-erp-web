@@ -280,6 +280,15 @@ export const zCreateWarehouseBody = zCreateWarehouseRequest;
  */
 export const zCreateWarehouseResponse = zWarehouse;
 
+export const zDeleteWarehousePath = z.object({
+    id: z.string()
+});
+
+/**
+ * The warehouse is gone.
+ */
+export const zDeleteWarehouseResponse = z.void();
+
 export const zUpdateWarehouseBody = zUpdateReferenceRequest;
 
 export const zUpdateWarehousePath = z.object({
@@ -303,6 +312,15 @@ export const zCreateCategoryBody = zCreateReferenceRequest;
  */
 export const zCreateCategoryResponse = zReferenceRecord;
 
+export const zDeleteCategoryPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The category is gone.
+ */
+export const zDeleteCategoryResponse = z.void();
+
 export const zUpdateCategoryBody = zUpdateReferenceRequest;
 
 export const zUpdateCategoryPath = z.object({
@@ -325,6 +343,15 @@ export const zCreateUnitBody = zCreateReferenceRequest;
  * The new unit of measure.
  */
 export const zCreateUnitResponse = zReferenceRecord;
+
+export const zDeleteUnitPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The unit of measure is gone.
+ */
+export const zDeleteUnitResponse = z.void();
 
 export const zUpdateUnitBody = zUpdateReferenceRequest;
 

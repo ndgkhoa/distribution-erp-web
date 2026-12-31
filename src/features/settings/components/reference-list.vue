@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 
+import ReferenceActions from '@/features/settings/components/reference-actions.vue'
 import ReferenceForm from '@/features/settings/components/reference-form.vue'
 import type { Reference, ReferenceKind } from '@/features/settings/composables/use-reference-list'
 import { useReferenceList } from '@/features/settings/composables/use-reference-list'
@@ -31,6 +32,7 @@ const {
   list: { data: records, isPending, error, refetch },
   creation,
   update,
+  deletion,
 } = useReferenceList(props.kind)
 const { mutate: create, isPending: isCreating, error: creationError } = creation
 const { mutate: change, isPending: isChanging, error: changeError } = update
@@ -56,16 +58,21 @@ function save(request: CreateWarehouseRequest): void {
   else create(request, { onSuccess: finish })
 }
 
-function toggleActive({ id, is_active }: Reference): void {
-  change(
-    { id, changes: { is_active: !is_active } },
-    {
-      onSuccess: finish,
-      onError: (failure) => {
-        toast.error(toMessage(failure))
-      },
+function changeActive({ id }: Reference, isActive: boolean): void {
+  change({ id, changes: { is_active: isActive } }, { onSuccess: finish, onError: showFailure })
+}
+
+function deleteRecord({ id, name }: Reference): void {
+  deletion.mutate(id, {
+    onSuccess: () => {
+      toast.success(t('settings.deleted', { name }))
     },
-  )
+    onError: showFailure,
+  })
+}
+
+function showFailure(failure: Error): void {
+  toast.error(toMessage(failure))
 }
 </script>
 
@@ -103,29 +110,13 @@ function toggleActive({ id, is_active }: Reference): void {
                 />
               </TableCell>
               <TableCell class="px-4 py-1 text-right">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  type="button"
-                  :aria-label="t('settings.editNamed', { name: record.name })"
-                  @click="openForm(record)"
-                >
-                  {{ t('edit') }}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  type="button"
-                  :disabled="isChanging"
-                  :aria-label="
-                    t(record.is_active ? 'settings.deactivateNamed' : 'settings.activateNamed', {
-                      name: record.name,
-                    })
-                  "
-                  @click="toggleActive(record)"
-                >
-                  {{ t(record.is_active ? 'settings.deactivate' : 'settings.activate') }}
-                </Button>
+                <ReferenceActions
+                  :record="record"
+                  :confirms-deactivation="hasCode"
+                  @edit="openForm(record)"
+                  @change-active="changeActive(record, $event)"
+                  @delete="deleteRecord(record)"
+                />
               </TableCell>
             </TableRow>
           </TableBody>

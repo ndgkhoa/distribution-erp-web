@@ -316,6 +316,25 @@ paths:
                 $ref: '#/components/schemas/Warehouse'
         default:
           $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteWarehouse
+      tags: [settings]
+      summary: Delete a warehouse that nothing uses
+      description: |-
+        Needs `settings.manage`. A used one can only be deactivated.
+
+        Error codes: forbidden (403), not_found (404), record_in_use (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: The warehouse is gone.
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/categories:
     get:
       operationId: listCategories
@@ -385,6 +404,25 @@ paths:
                 $ref: '#/components/schemas/ReferenceRecord'
         default:
           $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteCategory
+      tags: [settings]
+      summary: Delete a category that nothing uses
+      description: |-
+        Needs `settings.manage`. A used one can only be deactivated.
+
+        Error codes: forbidden (403), not_found (404), record_in_use (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: The category is gone.
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/units:
     get:
       operationId: listUnits
@@ -452,6 +490,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReferenceRecord'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteUnit
+      tags: [settings]
+      summary: Delete a unit of measure that nothing uses
+      description: |-
+        Needs `settings.manage`. A used one can only be deactivated.
+
+        Error codes: forbidden (403), not_found (404), record_in_use (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: The unit of measure is gone.
         default:
           $ref: '#/components/responses/Problem'
   /v1/vat-categories:

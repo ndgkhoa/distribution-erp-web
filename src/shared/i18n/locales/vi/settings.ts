@@ -15,9 +15,14 @@ export const settings = {
   activate: 'Dùng lại',
   deactivate: 'Ngừng dùng',
   editNamed: 'Sửa {name}',
-  activateNamed: 'Dùng lại {name}',
-  deactivateNamed: 'Ngừng dùng {name}',
   saved: 'Đã lưu {name}',
+  rename: 'Sửa tên',
+  deactivateTitle: 'Ngừng dùng {name}?',
+  deactivateEffect:
+    'Kho này không chọn được cho chứng từ mới. Chứng từ cũ giữ nguyên, và bạn có thể dùng lại bất cứ lúc nào.',
+  deleteTitle: 'Xóa {name}?',
+  deleteEffect: 'Chỉ xóa được mục chưa dùng ở đâu. Không thể hoàn tác.',
+  deleted: 'Đã xóa {name}',
   warehouses: {
     description: 'Mỗi kho có sẵn một vị trí riêng cho hàng lỗi.',
     create: 'Thêm kho',
@@ -36,6 +41,7 @@ export const settings = {
   vat: {
     description: 'Đơn hàng lấy mức thuế có hiệu lực vào ngày lập đơn. Chứng từ cũ không đổi theo.',
     percent: 'Thuế suất',
+    rateName: 'Mức {percent}% từ {date}',
     percentValue: '{percent}%',
     validFrom: 'Từ ngày',
     validTo: 'Đến hết ngày',
