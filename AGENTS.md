@@ -27,6 +27,7 @@ These docs are the rules. When code and a doc disagree, one of them is a bug: fi
 4. Add or update the Bruno request.
 5. Build the screen in `src/features/`, then its page in `src/pages/`.
 6. Run every check, review the diff, update the plan.
+7. Open a pull request from a branch such as `feat/csv-export`. `main` is locked: rebase-merge once CI is green. Each merge deploys the demo.
 
 ## Commands
 

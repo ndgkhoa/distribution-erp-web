@@ -38,7 +38,7 @@ Two images, one `compose.yaml`:
 | `mock-api` | `node:24-alpine` | The handlers over HTTP; data is in memory and resets on restart |
 
 - In Docker the web build uses `VITE_API_MODE=http`. On Cloudflare it uses `mock`, with data in the visitor's browser. Without the variable the app calls a real API, so a forgotten setting can never ship the mock.
-- The `deploy` job in CI puts every push to `main` on https://distribution-erp.ndgkhoa.workers.dev once all other jobs pass: `bun run build:demo`, then `bun run deploy`. Its tokens are GitHub secrets. `wrangler.jsonc` sends unknown paths to the app; `public/_headers` sets caching and security headers.
+- The `deploy` job in CI puts every pull request merged into `main` on https://distribution-erp.ndgkhoa.workers.dev once all other jobs pass: `bun run build:demo`, then `bun run deploy`. Its tokens are GitHub secrets. `wrangler.jsonc` sends unknown paths to the app; `public/_headers` sets caching and security headers.
 - Sentry reports errors only when `VITE_SENTRY_DSN` is set, so only on the demo. `src/app/error-monitoring.ts` leaves out whatever could hold business or personal data: component props, clicks, console output, headers, bodies, query strings, IP addresses. CI uploads the source maps to Sentry and deletes them before deploying.
 - Non-root users, health checks, `.dockerignore`, pinned versions.
 - `index.html` and `mockServiceWorker.js` are never cached; hashed assets are cached for a year.
