@@ -35,7 +35,7 @@ Installed together, generated, type-checked and built in a scratch project on 20
 - `useTable({ features, … })`, not `useVueTable`. There are no `get*RowModel` options.
 - Declare features with `tableFeatures()`. `row.getVisibleCells()` exists only with `columnVisibilityFeature`.
 - `createColumnHelper<typeof features, Row>()`; `<FlexRender :cell="cell" />`.
-- Server data: `manualPagination`, `manualSorting`, `rowCount`, and `state` given as getters. Pass `data` as a getter too.
+- Server data: `manualPagination`, `manualSorting`, `rowCount`, and `state` given as getters. Pass `data` as a getter too. `DataTable` shows the pages itself, so the paging feature is not used.
 
 **TanStack Query.** Pass options as a `computed` so the key follows its refs; `placeholderData: keepPreviousData` when paging. Use the generated `…Options()` and `…QueryKey()`; never write a key by hand.
 
@@ -63,7 +63,7 @@ Installed together, generated, type-checked and built in a scratch project on 20
 
 **Dexie.** Inside `Database.transact`, await only Dexie. Hash, parse and derive keys before it, or the transaction ends early.
 
-**shadcn-vue files.** ESLint skips `src/shared/ui/`; TypeScript still checks it. Wrap a component instead of editing it, so that it can be updated with `--overwrite`. `SidebarTrigger` has English text inside, so `app-header.vue` has its own button.
+**shadcn-vue files.** ESLint skips `src/shared/ui/`; TypeScript still checks it. Wrap a component instead of editing it, so that it can be updated with `--overwrite`. `SidebarTrigger` has English text inside, so `app-header.vue` has its own button. Attributes on `Table` land on its scroll box, not on the `<table>`: name a table with `TableCaption`.
 
 **shadcn-vue.** Add a component with `bunx shadcn-vue@latest add <name>`. Components import `cn` from the `cn` package; there is no `lib/utils.ts`. The CLI reads `paths` from the root `tsconfig.json`, so keep them there too.
 

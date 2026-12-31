@@ -17,9 +17,16 @@ For each area: contract → service → handlers → Bruno → screens. Plain re
 - Check VAT law from 01/01/2027 before seeding rates.
 - Tax code format: 10 or 13 digits, and individuals' identity numbers. Confirm the current rule.
 
+## Todo
+- [x] Users: list, role, warehouses, lock
+- [ ] Users: create an account; decide first how the person gets the first password
+- [ ] Settings
+- [ ] Products
+- [ ] Partners
+
 ## Done when
 - [ ] Without `product.cost`, no response contains a cost
 - [ ] Unique SKU, barcode and tax code, refused by the API with the error on the field
 - [ ] A record in use can be deactivated, not deleted; a used conversion factor cannot change
 - [ ] VAT periods of one category cannot overlap
-- [ ] Nobody can lock or demote themselves; a changed role applies on the next request
+- [x] Nobody can lock or demote themselves; a changed role applies on the next request

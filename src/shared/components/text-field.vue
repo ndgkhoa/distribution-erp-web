@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { CircleAlert } from '@lucide/vue'
 import { computed, useId } from 'vue'
 
+import FieldError from '@/shared/components/field-error.vue'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 
@@ -37,10 +37,7 @@ const noteId = computed(() => (props.error || props.hint ? `${id}-note` : undefi
       />
       <slot />
     </div>
-    <p v-if="error" :id="noteId" class="flex items-center gap-1.5 text-sm text-destructive">
-      <CircleAlert aria-hidden="true" class="size-4 shrink-0" />
-      {{ error }}
-    </p>
+    <FieldError v-if="error" :id="noteId" :message="error" />
     <p v-else-if="hint" :id="noteId" class="text-sm text-muted-foreground">{{ hint }}</p>
   </div>
 </template>

@@ -13,7 +13,8 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Composable that reads | `src/features/<area>/composables/use-<name>.ts` | `src/features/system/composables/use-api-status.ts` |
 | Composable that changes data | same | `src/features/identity/composables/use-sign-in.ts` |
 | Form | `src/features/<area>/components/<noun>-form.vue` | `src/features/identity/components/sign-in-form.vue` |
-| Table columns | `src/features/<area>/columns/<name>-columns.ts` | first one written |
+| Table columns | `src/features/<area>/columns/<name>-columns.ts` | `src/features/identity/columns/user-columns.ts` |
+| List screen | `src/features/<area>/components/<noun>-list.vue`, with `DataTable` and `useListQuery` | `src/features/identity/components/user-list.vue` |
 | Form schema | `src/features/<area>/schemas/<name>-schema.ts`, extending the generated one | `src/features/identity/schemas/change-password-schema.ts` |
 | Shared component | `src/shared/components/<two-words>.vue` | `src/shared/components/text-field.vue` |
 | Page that needs a permission | `definePage({ meta: { permission: '…' } })`; `src/app/permission-gate.vue` shows the 403 message | same |

@@ -33,7 +33,7 @@
 - [x] The same key twice creates one record; the same key with another body is refused
 - [x] Two numbers requested together differ
 - [x] Bruno passes on Node and through Docker
-- [ ] A 403 over HTTP: no endpoint needs a permission yet, so it comes with the first one, users
+- [x] A 403 over HTTP: no endpoint needs a permission yet, so it comes with the first one, users
 - [x] Reset to sample data from the app, in the account menu
 
 ## Risks

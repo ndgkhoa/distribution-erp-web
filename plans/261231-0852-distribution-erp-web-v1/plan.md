@@ -1,13 +1,13 @@
 # distribution-erp-web v1
 
-**Status:** the project skeleton works end to end with one health endpoint. Sign-in, the layout and the permission menu work, designed for light, dark and phones. Phase 3 is in progress: next are the form fields, page states and `DataTable`.
+**Status:** sign-in, the layout, the account page and the first list screen, users, work with the shared `DataTable`. Next are settings, then products and partners; phase 3 gets its remaining form fields from the first forms that need them.
 
 | # | Phase | Status |
 |---|---|---|
 | 1 | [Project setup](phase-01-project-setup.md): Vite, TypeScript, lint and boundaries, Tailwind, shadcn-vue, i18n, test runners, Docker, CI | Done |
 | 2 | [Contract, kernel, and mock API base](phase-02-api-foundation-and-identity.md): errors, idempotency, transactions, sessions, permissions, seed, HTTP server, Bruno | Done |
 | 3 | [App shell](phase-03-app-shell-and-shared-components.md): sign in, refresh, guards, layout, DataTable, form fields, page states | In progress |
-| 4 | [Catalogue, partners, users, settings](phase-04-settings-catalog-partners-users.md) | Not started |
+| 4 | [Catalogue, partners, users, settings](phase-04-settings-catalog-partners-users.md) | In progress |
 | 5 | [Stock](phase-05-inventory.md): ledger, balances, average cost, counts, transfers | Not started |
 | 6 | [Purchasing](phase-06-purchasing.md): orders, approval, receipts, print | Not started |
 | 7 | [Sales](phase-07-sales.md): orders, reservation, deliveries, print | Not started |

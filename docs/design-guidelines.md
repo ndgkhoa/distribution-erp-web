@@ -36,6 +36,9 @@ State is never shown by colour alone: add an icon or a word.
 - The breadcrumb in the header reads group, menu entry, record. The group is plain text, because it has no page. On phones only the current page shows.
 - Success is a toast at the bottom right, where it covers no control. An error stays on the page until it is solved.
 - Ask for confirmation only before something that cannot be undone, and name the action on the button, never "OK".
+- Lists all use `DataTable`: search and filters on the left, columns on the right, actions of a row in a menu at its end, range and pages below. On phones the table scrolls inside its own box.
+- A list shows grey bars while it first loads, keeps the old rows dimmed while it changes, offers to clear the filters when nothing matches, and offers a retry when it fails.
+- A status is a `StatusBadge`: a coloured dot and always a word.
 - Motion lasts 150 to 300 ms and explains a change. `prefers-reduced-motion` turns it off.
 - The menu becomes a drawer below 768 px. Nothing scrolls sideways at 375 px except a table inside its own box.
 

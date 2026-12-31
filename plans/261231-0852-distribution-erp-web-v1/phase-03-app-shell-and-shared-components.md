@@ -18,9 +18,11 @@
 - [x] Breadcrumb built from the menu; a page adds its document number when documents exist
 - [x] Confirm dialog, toasts
 - [ ] Confirm dialog with a reason, with the first document that needs one
-- [ ] Other form fields: number, money, date, select, search-as-you-type
-- [ ] Page states: loading, empty, no results, error; status badge
-- [ ] `DataTable`
+- [x] Select and checkbox group fields
+- [ ] Number, money, date and search-as-you-type fields, with the first form that needs them
+- [x] Page states: loading, empty, no results, error; status badge
+- [x] `DataTable`: API paging and sorting, filters in the URL, column visibility
+- [x] Reset sample data from the sign-in page, for whoever cannot sign in
 
 ## Scope
 - Session store, one refresh for many 401s, return to the page asked for, cleared caches on sign-out.
@@ -40,10 +42,10 @@
 
 ## Done when
 - [x] Every role sees only its menu
-- [ ] A typed URL without permission shows 403 in the browser; the gate is unit tested, the first page that needs a permission is users
+- [x] A typed URL without permission shows 403, tested in the browser
 - [x] Ten parallel 401s cause one refresh
 - [x] An expired session returns to the same page after sign-in, tested in the browser
-- [ ] Reload and Back keep filters, sorting and page
+- [x] Reload and Back keep filters, sorting and page
 - [ ] Everything works by keyboard; axe finds nothing in light and dark
 
 ## Risks
