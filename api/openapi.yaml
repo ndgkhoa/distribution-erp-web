@@ -27,6 +27,8 @@ tags:
     description: Orders of customers and the goods sent to them.
   - name: dashboard
     description: Figures of a period and the work that waits.
+  - name: search
+    description: One search over everything the user may open.
   - name: system
     description: The state of the service itself.
 paths:
@@ -2413,6 +2415,35 @@ paths:
                   $ref: '#/components/schemas/WorkItem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/search:
+    get:
+      operationId: search
+      tags: [search]
+      summary: Search products, partners and documents
+      description: |-
+        Has only what this user may open, at most five of each kind, in the order of their lists.
+
+        Error codes: validation_failed (400).
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Part of a name, SKU, barcode, tax code, phone or document number. Case and Vietnamese marks do not matter.
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 100
+      responses:
+        '200':
+          description: What was found, grouped by kind.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SearchHit'
+        default:
+          $ref: '#/components/responses/Problem'
 
 components:
   parameters:
@@ -4223,6 +4254,31 @@ components:
           sales_orders_to_deliver,
           deliveries_to_post,
         ]
+    SearchKind:
+      type: string
+      enum:
+        - product
+        - partner
+        - purchase_order
+        - goods_receipt
+        - sales_order
+        - delivery
+        - stock_transfer
+        - stock_count
+    SearchHit:
+      type: object
+      required: [kind, id, title, detail]
+      properties:
+        kind:
+          $ref: '#/components/schemas/SearchKind'
+        id:
+          type: string
+        title:
+          type: string
+          description: The name, or the number of a document.
+        detail:
+          type: string
+          description: What tells it from others, such as the SKU, the tax code or the customer.
     WorkItem:
       type: object
       required: [kind, count]

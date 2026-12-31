@@ -1,6 +1,6 @@
 # Phase 8: Dashboard and search
 
-**Status:** In progress (4/6)
+**Status:** In progress (5/6)
 
 **Screens:** 3 dashboard, `Ctrl+K`, CSV export
 
@@ -17,6 +17,6 @@
 - [x] Each figure equals the total of the list it opens
 - [x] A cancelled delivery leaves revenue and profit
 - [x] Charts have a text alternative and work in dark mode
-- [ ] Search never shows what the user may not open
+- [x] Search never shows what the user may not open
 - [ ] CSV opens in Excel with Vietnamese text intact, and cells starting with `=`, `+`, `-` or `@` are neutralised
 - [x] ECharts loads only on the dashboard

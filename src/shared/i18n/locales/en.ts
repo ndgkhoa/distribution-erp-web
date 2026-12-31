@@ -8,6 +8,7 @@ import { partners } from '@/shared/i18n/locales/en/partners'
 import { products } from '@/shared/i18n/locales/en/products'
 import { receipts } from '@/shared/i18n/locales/en/receipts'
 import { sales } from '@/shared/i18n/locales/en/sales'
+import { search } from '@/shared/i18n/locales/en/search'
 import { settings } from '@/shared/i18n/locales/en/settings'
 import { stock } from '@/shared/i18n/locales/en/stock'
 import { transfers } from '@/shared/i18n/locales/en/transfers'
@@ -17,6 +18,7 @@ import { prints } from '@/shared/i18n/locales/vi/prints'
 export const en: Messages = {
   app: { name: 'Distribution ERP' },
   dashboard,
+  search,
   menu: {
     label: 'Main menu',
     toggle: 'Show or hide the menu',

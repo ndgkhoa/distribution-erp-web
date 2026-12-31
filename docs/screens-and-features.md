@@ -49,7 +49,8 @@ Why 21 to 30 exist: receipts and deliveries are legal vouchers that staff look u
 - **Receipt and delivery forms:** prefilled with the open quantity of the order.
 - **Partners:** customers and suppliers, tax code, addresses, payment terms, order history. A partner with orders is deactivated, never deleted.
 - **Users:** role, warehouses, lock. Nobody can lock or demote themselves.
-- **Everywhere:** `Ctrl+K` search, vi and en, light and dark.
+- **Search:** `Ctrl+K` or `⌘K` from any screen, over products, partners and documents; at most five of each kind, only what this user may open; `Enter` opens the first.
+- **Everywhere:** vi and en, light and dark.
 
 ## States every screen handles
 Loading, empty, no results for this filter, error with retry, no permission, stale version. Forms also: field errors from the API shown on the field, and a double click that creates one document.

@@ -9,6 +9,7 @@ import { prints } from '@/shared/i18n/locales/vi/prints'
 import { products } from '@/shared/i18n/locales/vi/products'
 import { receipts } from '@/shared/i18n/locales/vi/receipts'
 import { sales } from '@/shared/i18n/locales/vi/sales'
+import { search } from '@/shared/i18n/locales/vi/search'
 import { settings } from '@/shared/i18n/locales/vi/settings'
 import { stock } from '@/shared/i18n/locales/vi/stock'
 import { transfers } from '@/shared/i18n/locales/vi/transfers'
@@ -16,6 +17,7 @@ import { transfers } from '@/shared/i18n/locales/vi/transfers'
 export const vi = {
   app: { name: 'ERP phân phối' },
   dashboard,
+  search,
   menu: {
     label: 'Menu chính',
     toggle: 'Ẩn hoặc hiện menu',

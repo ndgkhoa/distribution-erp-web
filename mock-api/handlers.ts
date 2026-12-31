@@ -39,6 +39,8 @@ import { DeliveryService } from '#mock-api/sales/delivery-service.ts'
 import { SalesOrderCreator } from '#mock-api/sales/sales-order-creator.ts'
 import { createSalesOrderHandlers } from '#mock-api/sales/sales-order-handlers.ts'
 import { SalesOrderService } from '#mock-api/sales/sales-order-service.ts'
+import { createSearchHandlers } from '#mock-api/search/search-handlers.ts'
+import { SearchService } from '#mock-api/search/search-service.ts'
 import { createCompanySettingsHandlers } from '#mock-api/settings/company-settings-handlers.ts'
 import { CompanySettingsService } from '#mock-api/settings/company-settings-service.ts'
 import { createReferenceHandlers } from '#mock-api/settings/reference-handlers.ts'
@@ -102,6 +104,7 @@ export function createHandlers(database: Database, clock: Clock): HttpHandler[] 
       dashboard: new DashboardService(database),
       workItems: new WorkItemService(database, clock),
     }),
+    ...createSearchHandlers(sessions, new SearchService(database, clock)),
     ...createUnknownEndpointHandlers(),
   ]
 }

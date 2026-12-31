@@ -1,0 +1,27 @@
+info:
+  name: search with one letter
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/search?q=a'
+  params:
+    - name: q
+      value: a
+      type: query
+  auth:
+    type: bearer
+    token: '{{searchSalesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("is refused", function() {
+          expect(res.status).to.equal(400);
+          expect(res.body.code).to.equal("validation_failed");
+        });
+
+settings:
+  encodeUrl: true

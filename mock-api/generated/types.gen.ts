@@ -1043,6 +1043,21 @@ export type Dashboard = {
 
 export type WorkKind = 'purchase_orders_to_approve' | 'stock_counts_to_approve' | 'purchase_orders_to_submit' | 'products_to_buy' | 'purchase_orders_to_receive' | 'receipts_to_post' | 'sales_orders_to_confirm' | 'sales_orders_to_deliver' | 'deliveries_to_post';
 
+export type SearchKind = 'product' | 'partner' | 'purchase_order' | 'goods_receipt' | 'sales_order' | 'delivery' | 'stock_transfer' | 'stock_count';
+
+export type SearchHit = {
+    kind: SearchKind;
+    id: string;
+    /**
+     * The name, or the number of a document.
+     */
+    title: string;
+    /**
+     * What tells it from others, such as the SKU, the tax code or the customer.
+     */
+    detail: string;
+};
+
 export type WorkItem = {
     kind: WorkKind;
     count: number;
@@ -3837,3 +3852,33 @@ export type ListWorkItemsResponses = {
 };
 
 export type ListWorkItemsResponse = ListWorkItemsResponses[keyof ListWorkItemsResponses];
+
+export type SearchData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Part of a name, SKU, barcode, tax code, phone or document number. Case and Vietnamese marks do not matter.
+         */
+        q: string;
+    };
+    url: '/v1/search';
+};
+
+export type SearchErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type SearchError = SearchErrors[keyof SearchErrors];
+
+export type SearchResponses = {
+    /**
+     * What was found, grouped by kind.
+     */
+    200: Array<SearchHit>;
+};
+
+export type SearchResponse = SearchResponses[keyof SearchResponses];

@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 
 import AppBreadcrumb from '@/app/app-breadcrumb.vue'
 import SignedInUser from '@/features/identity/components/signed-in-user.vue'
+import GlobalSearch from '@/features/search/components/global-search.vue'
 import type { Me } from '@/shared/api/generated/types.gen'
 import PreferencesMenu from '@/shared/components/preferences-menu.vue'
 import SampleDataDialog from '@/shared/components/sample-data-dialog.vue'
@@ -36,6 +37,7 @@ async function openSignIn(): Promise<void> {
       <AppBreadcrumb />
     </div>
     <div class="flex shrink-0 items-center gap-2">
+      <GlobalSearch />
       <PreferencesMenu />
       <SignedInUser :user="user" @signed-out="openSignIn">
         <template v-if="resetSampleData" #extraItems>

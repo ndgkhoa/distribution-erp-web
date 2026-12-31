@@ -797,6 +797,24 @@ export const zWorkKind = z.enum([
     'deliveries_to_post'
 ]);
 
+export const zSearchKind = z.enum([
+    'product',
+    'partner',
+    'purchase_order',
+    'goods_receipt',
+    'sales_order',
+    'delivery',
+    'stock_transfer',
+    'stock_count'
+]);
+
+export const zSearchHit = z.object({
+    kind: zSearchKind,
+    id: z.string(),
+    title: z.string(),
+    detail: z.string()
+});
+
 export const zWorkItem = z.object({
     kind: zWorkKind,
     count: z.int()
@@ -1969,3 +1987,12 @@ export const zGetDashboardResponse = zDashboard;
  * The kinds of work, with zero for those where nothing waits.
  */
 export const zListWorkItemsResponse = z.array(zWorkItem);
+
+export const zSearchQuery = z.object({
+    q: z.string().min(2).max(100)
+});
+
+/**
+ * What was found, grouped by kind.
+ */
+export const zSearchResponse = z.array(zSearchHit);

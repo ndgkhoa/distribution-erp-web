@@ -1,0 +1,28 @@
+info:
+  name: search by document number
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/search?q=so-2026-00001'
+  params:
+    - name: q
+      value: so-2026-00001
+      type: query
+  auth:
+    type: bearer
+    token: '{{searchSalesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("finds the order and nothing about purchases", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.some((hit) => hit.kind === "sales_order")).to.equal(true);
+          expect(res.body.some((hit) => hit.kind === "purchase_order")).to.equal(false);
+        });
+
+settings:
+  encodeUrl: true
