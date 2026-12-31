@@ -20,5 +20,10 @@
 - [ ] CI is green and the release is tagged by the bot
 - [ ] No open question left in the plan
 
+## Decided
+- Cloudflare builds and deploys each push to `main` itself, without tokens in GitHub. The setup is in the repository.
+
 ## Needs the owner
-- Cloudflare and Sentry accounts.
+- Connect the repository in the Cloudflare dashboard.
+- The DSN of the Sentry project.
+- The name of the app; today it is only "ERP phân phối".

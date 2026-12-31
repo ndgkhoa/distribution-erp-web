@@ -13,3 +13,4 @@ test-results/
 !.vscode/extensions.json
 .idea/
 plans/reports/
+.wrangler/

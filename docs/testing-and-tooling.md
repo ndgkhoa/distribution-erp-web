@@ -38,8 +38,9 @@ Two images, one `compose.yaml`:
 | `mock-api` | `node:24-alpine` | The handlers over HTTP; data is in memory and resets on restart |
 
 - In Docker the web build uses `VITE_API_MODE=http`. On Cloudflare it uses `mock`, with data in the visitor's browser. Without the variable the app calls a real API, so a forgotten setting can never ship the mock.
+- Cloudflare builds and deploys every push to `main` by itself (Workers Builds): `bun run build:demo`, then `bun run deploy`. `wrangler.jsonc` sends unknown paths to the app; `public/_headers` sets caching and security headers.
 - Non-root users, health checks, `.dockerignore`, pinned versions.
 - `index.html` and `mockServiceWorker.js` are never cached; hashed assets are cached for a year.
 
 ## Checks
-Format, lint, `vue-tsc`, unit tests, build, Knip, generated code up to date, Bruno, Playwright. Hooks run the fast ones on staged files; CI runs all of them, independent jobs in parallel. semantic-release publishes from `main`, then Cloudflare deploys.
+Format, lint, `vue-tsc`, unit tests, build, Knip, generated code up to date, Bruno, Playwright. Hooks run the fast ones on staged files; CI runs all of them, independent jobs in parallel. semantic-release publishes from `main`. Cloudflare deploys without waiting for CI, so every check runs before a push.
