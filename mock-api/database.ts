@@ -11,12 +11,13 @@ import type { StockCountProps } from '#mock-api/inventory/stock-count.ts'
 import type { StockMovementRecord } from '#mock-api/inventory/stock-movement-record.ts'
 import type { StockTransferProps } from '#mock-api/inventory/stock-transfer.ts'
 import type { PartnerRecord } from '#mock-api/partners/partner-record.ts'
+import type { PurchaseOrderProps } from '#mock-api/purchasing/purchase-order.ts'
 import type { CompanySettingsRecord } from '#mock-api/settings/company-settings-record.ts'
 import type { ReferenceRecord } from '#mock-api/settings/reference-record.ts'
 import type { VatCategoryRecord, VatRateRecord } from '#mock-api/settings/vat-record.ts'
 import type { WarehouseRecord } from '#mock-api/settings/warehouse-record.ts'
 
-const SCHEMA_VERSION = 9
+const SCHEMA_VERSION = 10
 
 export class Database {
   readonly users: Table<UserRecord, string>
@@ -34,6 +35,7 @@ export class Database {
   readonly stockMovements: EntityTable<StockMovementRecord, 'id'>
   readonly stockCounts: Table<StockCountProps, string>
   readonly stockTransfers: Table<StockTransferProps, string>
+  readonly purchaseOrders: Table<PurchaseOrderProps, string>
   readonly sequences: Table<DocumentSequence, string>
   readonly idempotency: Table<IdempotencyRecord, string>
   readonly history: EntityTable<HistoryRecord, 'id'>
@@ -59,6 +61,7 @@ export class Database {
         stockMovements: '++id, documentId, productId, warehouseId',
         stockCounts: 'id, &number, warehouseId',
         stockTransfers: 'id, &number',
+        purchaseOrders: 'id, &number',
         sequences: 'id',
         idempotency: 'id',
         history: '++id, documentId',
@@ -81,6 +84,7 @@ export class Database {
     this.stockMovements = this.dexie.table('stockMovements')
     this.stockCounts = this.dexie.table('stockCounts')
     this.stockTransfers = this.dexie.table('stockTransfers')
+    this.purchaseOrders = this.dexie.table('purchaseOrders')
     this.sequences = this.dexie.table('sequences')
     this.idempotency = this.dexie.table('idempotency')
     this.history = this.dexie.table('history')

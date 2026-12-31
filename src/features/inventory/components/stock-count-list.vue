@@ -4,12 +4,12 @@ import { useI18n } from 'vue-i18n'
 
 import { COUNT_FIGURES, createStockCountColumns } from '@/features/inventory/columns/stock-count-columns'
 import { useStockCountList } from '@/features/inventory/composables/use-stock-count-list'
-import { useWarehouseOptions } from '@/features/inventory/composables/use-warehouse-options'
 import { zListStockCountsQuery, zStockCountStatus } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
 import SearchField from '@/shared/components/search-field.vue'
 import SelectFilter from '@/shared/components/select-filter.vue'
 import { useListQuery } from '@/shared/composables/use-list-query'
+import { useWarehouseOptions } from '@/shared/composables/use-warehouse-options'
 
 const { t } = useI18n()
 const { warehouseOptions } = useWarehouseOptions()

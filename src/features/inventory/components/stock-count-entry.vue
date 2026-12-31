@@ -4,7 +4,6 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 
-import StockProductLink from '@/features/inventory/components/stock-product-link.vue'
 import { useStockCountChanges } from '@/features/inventory/composables/use-stock-count-changes'
 import {
   readDifference,
@@ -15,6 +14,7 @@ import {
 import type { StockCount } from '@/shared/api/generated/types.gen'
 import ConfirmDialog from '@/shared/components/confirm-dialog.vue'
 import FormAlert from '@/shared/components/form-alert.vue'
+import ProductLink from '@/shared/components/product-link.vue'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
@@ -101,7 +101,7 @@ function formatDifference(difference: number | null | undefined): string {
         </TableHeader>
         <TableBody>
           <TableRow v-for="(line, index) in count.lines" :key="line.product.id">
-            <TableCell class="px-4 py-1"><StockProductLink :product="line.product" /></TableCell>
+            <TableCell class="px-4 py-1"><ProductLink :product="line.product" /></TableCell>
             <TableCell class="px-4 text-right tabular-nums">{{ n(line.recorded) }}</TableCell>
             <TableCell class="px-4 py-1.5 text-right">
               <Field v-slot="{ field, state }" :name="`lines[${index}].counted`">

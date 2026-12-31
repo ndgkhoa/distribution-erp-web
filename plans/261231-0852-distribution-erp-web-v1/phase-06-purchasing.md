@@ -1,6 +1,6 @@
 # Phase 6: Purchasing
 
-**Status:** Not started (0/10)
+**Status:** In progress (7/11)
 
 **Screens:** 10–13, 21–22
 **Rules:** [purchase order](../../docs/business-rules.md#purchase-order), [goods receipt](../../docs/business-rules.md#goods-receipt)
@@ -19,15 +19,16 @@
 5. Print layouts, after comparing with the official annex.
 
 ## Shared parts this phase builds
-- [ ] Confirm dialog that asks for a reason, for rejecting and cancelling an order
-- [ ] Search-as-you-type field, for choosing a supplier and the product of a line
+- [x] Confirm dialog that asks for a reason, for rejecting and cancelling an order
+- [x] Search-as-you-type field, for choosing a supplier and the product of a line
 
 ## Done when
-- [ ] A conversion factor used on an order cannot change; rejected goods are visible in the quarantine location
-- [ ] A partner on an order can be made inactive, not deleted
-- [ ] Every row of the transition table is tested, allowed and refused
-- [ ] The creator cannot approve, admins included; the button says why
-- [ ] The form total equals the API total for the same lines
+- [x] A conversion factor used on an order cannot change
+- [ ] Rejected goods are visible in the quarantine location
+- [x] A partner on an order can be made inactive, not deleted
+- [x] Every row of the transition table is tested, allowed and refused
+- [x] The creator cannot approve, admins included; the button says why
+- [x] The form total equals the API total for the same lines
 - [ ] Posting twice with one key adds stock once
 - [ ] Rejected goods are not available for sale
 - [ ] Playwright: buyer orders, manager approves, warehouse receives in two parts

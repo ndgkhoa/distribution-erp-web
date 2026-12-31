@@ -1,5 +1,7 @@
 import { counts } from '@/shared/i18n/locales/en/counts'
 import { problems, validation } from '@/shared/i18n/locales/en/errors'
+import { history } from '@/shared/i18n/locales/en/history'
+import { orders } from '@/shared/i18n/locales/en/orders'
 import { partners } from '@/shared/i18n/locales/en/partners'
 import { products } from '@/shared/i18n/locales/en/products'
 import { settings } from '@/shared/i18n/locales/en/settings'
@@ -94,6 +96,11 @@ export const en: Messages = {
     title: 'You may not view this page',
     detail: 'If your work needs this page, ask an administrator for access.',
   },
+  leave: {
+    title: 'Leave without saving?',
+    description: 'What you entered will be lost.',
+    confirm: 'Leave',
+  },
   save: 'Save',
   list: {
     actionsFor: 'Actions for {name}',
@@ -147,25 +154,9 @@ export const en: Messages = {
   settings,
   stock,
   counts,
+  orders,
   transfers,
-  history: {
-    title: 'History',
-    change: '{field}: {from} → {to}',
-    changeCount: '{count} lines changed',
-    empty: 'empty',
-    actions: {
-      create: 'Created',
-      edit: 'Changed',
-      dispatch: 'Sent',
-      receive: 'Received',
-      open: 'Opened',
-      enter: 'Saved counts',
-      submit: 'Sent for approval',
-      approve: 'Approved',
-      reject: 'Sent back',
-      cancel: 'Cancelled',
-    },
-  },
+  history,
   reason: 'Reason',
   money: '{amount} ₫',
   choose: 'Choose…',

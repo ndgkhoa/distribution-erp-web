@@ -7,7 +7,6 @@ import {
   MOVEMENT_FIGURES,
 } from '@/features/inventory/columns/stock-movement-columns'
 import { useStockMovementList } from '@/features/inventory/composables/use-stock-movement-list'
-import { useWarehouseOptions } from '@/features/inventory/composables/use-warehouse-options'
 import { zListStockMovementsQuery, zStockDocumentType } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
 import DateFilter from '@/shared/components/date-filter.vue'
@@ -17,6 +16,7 @@ import { useCurrentUser } from '@/shared/composables/use-current-user'
 import { useListQuery } from '@/shared/composables/use-list-query'
 import { useLocalDate } from '@/shared/composables/use-local-date'
 import { useMoney } from '@/shared/composables/use-money'
+import { useWarehouseOptions } from '@/shared/composables/use-warehouse-options'
 
 const { t, n } = useI18n()
 const { formatMoney } = useMoney()

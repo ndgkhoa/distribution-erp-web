@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { client } from '../client.gen';
-import { addVatRate, approveStockCount, cancelStockCount, cancelStockTransfer, changePassword, createCategory, createPartner, createProduct, createSession, createStockTransfer, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deletePartner, deleteProduct, deleteUnit, deleteVatRate, deleteWarehouse, dispatchStockTransfer, enterStockCount, getHealth, getMe, getPartner, getProduct, getProductImage, getSettings, getStockCount, getStockTransfer, listCategories, listPartners, listProducts, listStock, listStockCounts, listStockMovements, listStockTransfers, listUnits, listUsers, listVatCategories, listWarehouses, openStockCount, type Options, receiveStockTransfer, refreshSession, rejectStockCount, resetUserPassword, submitStockCount, updateCategory, updatePartner, updateProduct, updateSettings, updateStockTransfer, updateUnit, updateUser, updateVatRate, updateWarehouse, uploadProductImage } from '../sdk.gen';
-import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ApproveStockCountData, ApproveStockCountError, ApproveStockCountResponse, CancelStockCountData, CancelStockCountError, CancelStockCountResponse, CancelStockTransferData, CancelStockTransferError, CancelStockTransferResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreatePartnerData, CreatePartnerError, CreatePartnerResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateStockTransferData, CreateStockTransferError, CreateStockTransferResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeletePartnerData, DeletePartnerError, DeletePartnerResponse, DeleteProductData, DeleteProductError, DeleteProductResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, DispatchStockTransferData, DispatchStockTransferError, DispatchStockTransferResponse, EnterStockCountData, EnterStockCountError, EnterStockCountResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetPartnerData, GetPartnerError, GetPartnerResponse, GetProductData, GetProductError, GetProductImageData, GetProductImageError, GetProductImageResponse, GetProductResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, GetStockCountData, GetStockCountError, GetStockCountResponse, GetStockTransferData, GetStockTransferError, GetStockTransferResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListPartnersData, ListPartnersError, ListPartnersResponse, ListProductsData, ListProductsError, ListProductsResponse, ListStockCountsData, ListStockCountsError, ListStockCountsResponse, ListStockData, ListStockError, ListStockMovementsData, ListStockMovementsError, ListStockMovementsResponse, ListStockResponse, ListStockTransfersData, ListStockTransfersError, ListStockTransfersResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, OpenStockCountData, OpenStockCountError, OpenStockCountResponse, ReceiveStockTransferData, ReceiveStockTransferError, ReceiveStockTransferResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RejectStockCountData, RejectStockCountError, RejectStockCountResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, SubmitStockCountData, SubmitStockCountError, SubmitStockCountResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdatePartnerData, UpdatePartnerError, UpdatePartnerResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateStockTransferData, UpdateStockTransferError, UpdateStockTransferResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse, UploadProductImageData, UploadProductImageError, UploadProductImageResponse } from '../types.gen';
+import { addVatRate, approvePurchaseOrder, approveStockCount, cancelPurchaseOrder, cancelStockCount, cancelStockTransfer, changePassword, closePurchaseOrder, createCategory, createPartner, createProduct, createPurchaseOrder, createSession, createStockTransfer, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deletePartner, deleteProduct, deleteUnit, deleteVatRate, deleteWarehouse, dispatchStockTransfer, enterStockCount, getHealth, getMe, getPartner, getProduct, getProductImage, getPurchaseOrder, getSettings, getStockCount, getStockTransfer, listCategories, listPartners, listProducts, listPurchaseOrders, listStock, listStockCounts, listStockMovements, listStockTransfers, listUnits, listUsers, listVatCategories, listWarehouses, openStockCount, type Options, receiveStockTransfer, refreshSession, rejectPurchaseOrder, rejectStockCount, resetUserPassword, submitPurchaseOrder, submitStockCount, updateCategory, updatePartner, updateProduct, updatePurchaseOrder, updateSettings, updateStockTransfer, updateUnit, updateUser, updateVatRate, updateWarehouse, uploadProductImage } from '../sdk.gen';
+import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ApprovePurchaseOrderData, ApprovePurchaseOrderError, ApprovePurchaseOrderResponse, ApproveStockCountData, ApproveStockCountError, ApproveStockCountResponse, CancelPurchaseOrderData, CancelPurchaseOrderError, CancelPurchaseOrderResponse, CancelStockCountData, CancelStockCountError, CancelStockCountResponse, CancelStockTransferData, CancelStockTransferError, CancelStockTransferResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, ClosePurchaseOrderData, ClosePurchaseOrderError, ClosePurchaseOrderResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreatePartnerData, CreatePartnerError, CreatePartnerResponse, CreateProductData, CreateProductError, CreateProductResponse, CreatePurchaseOrderData, CreatePurchaseOrderError, CreatePurchaseOrderResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateStockTransferData, CreateStockTransferError, CreateStockTransferResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeletePartnerData, DeletePartnerError, DeletePartnerResponse, DeleteProductData, DeleteProductError, DeleteProductResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, DispatchStockTransferData, DispatchStockTransferError, DispatchStockTransferResponse, EnterStockCountData, EnterStockCountError, EnterStockCountResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetPartnerData, GetPartnerError, GetPartnerResponse, GetProductData, GetProductError, GetProductImageData, GetProductImageError, GetProductImageResponse, GetProductResponse, GetPurchaseOrderData, GetPurchaseOrderError, GetPurchaseOrderResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, GetStockCountData, GetStockCountError, GetStockCountResponse, GetStockTransferData, GetStockTransferError, GetStockTransferResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListPartnersData, ListPartnersError, ListPartnersResponse, ListProductsData, ListProductsError, ListProductsResponse, ListPurchaseOrdersData, ListPurchaseOrdersError, ListPurchaseOrdersResponse, ListStockCountsData, ListStockCountsError, ListStockCountsResponse, ListStockData, ListStockError, ListStockMovementsData, ListStockMovementsError, ListStockMovementsResponse, ListStockResponse, ListStockTransfersData, ListStockTransfersError, ListStockTransfersResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, OpenStockCountData, OpenStockCountError, OpenStockCountResponse, ReceiveStockTransferData, ReceiveStockTransferError, ReceiveStockTransferResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RejectPurchaseOrderData, RejectPurchaseOrderError, RejectPurchaseOrderResponse, RejectStockCountData, RejectStockCountError, RejectStockCountResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, SubmitPurchaseOrderData, SubmitPurchaseOrderError, SubmitPurchaseOrderResponse, SubmitStockCountData, SubmitStockCountError, SubmitStockCountResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdatePartnerData, UpdatePartnerError, UpdatePartnerResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdatePurchaseOrderData, UpdatePurchaseOrderError, UpdatePurchaseOrderResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateStockTransferData, UpdateStockTransferError, UpdateStockTransferResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse, UploadProductImageData, UploadProductImageError, UploadProductImageResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -791,7 +791,7 @@ export const getProductOptions = (options: Options<GetProductData>) => queryOpti
  *
  * Needs `product.write`. Changes only the fields that are sent.
  *
- * Error codes: as for creating a product, `base_unit_id` with `unit_in_use` once the product has stock movements, and not_found (404).
+ * Error codes: as for creating a product, `base_unit_id` with `unit_in_use` once a document names the product, `conversions` with `conversion_in_use` for a unit used on an order, and not_found (404).
  */
 export const updateProductMutation = (options?: Partial<Options<UpdateProductData>>): UseMutationOptions<UpdateProductResponse, UpdateProductError, Options<UpdateProductData>> => {
     const mutationOptions: UseMutationOptions<UpdateProductResponse, UpdateProductError, Options<UpdateProductData>> = {
@@ -1480,6 +1480,231 @@ export const cancelStockTransferMutation = (options?: Partial<Options<CancelStoc
     const mutationOptions: UseMutationOptions<CancelStockTransferResponse, CancelStockTransferError, Options<CancelStockTransferData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await cancelStockTransfer({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listPurchaseOrdersQueryKey = (options?: Options<ListPurchaseOrdersData>) => createQueryKey('listPurchaseOrders', options);
+
+/**
+ * List purchase orders, the latest first
+ *
+ * Needs `purchase.read`. Warehouse staff see orders for their own warehouses.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listPurchaseOrdersOptions = (options?: Options<ListPurchaseOrdersData>) => queryOptions<ListPurchaseOrdersResponse, ListPurchaseOrdersError, ListPurchaseOrdersResponse, ReturnType<typeof listPurchaseOrdersQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listPurchaseOrders({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listPurchaseOrdersQueryKey(options)
+});
+
+export const listPurchaseOrdersInfiniteQueryKey = (options?: Options<ListPurchaseOrdersData>): QueryKey<Options<ListPurchaseOrdersData>> => createQueryKey('listPurchaseOrders', options, true);
+
+/**
+ * List purchase orders, the latest first
+ *
+ * Needs `purchase.read`. Warehouse staff see orders for their own warehouses.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listPurchaseOrdersInfiniteOptions = (options?: Options<ListPurchaseOrdersData>) => {
+    const opts = infiniteQueryOptions<ListPurchaseOrdersResponse, ListPurchaseOrdersError, InfiniteData<ListPurchaseOrdersResponse>, QueryKey<Options<ListPurchaseOrdersData>>, number | Pick<QueryKey<Options<ListPurchaseOrdersData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListPurchaseOrdersData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listPurchaseOrders({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listPurchaseOrdersInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Write a purchase order
+ *
+ * Needs `purchase.create`. A draft commits to nothing.
+ *
+ * Error codes: validation_failed (400), idempotency_key_missing (400), forbidden (403), product_repeated (422), invalid_amount (422), idempotency_key_reused (422).
+ */
+export const createPurchaseOrderMutation = (options?: Partial<Options<CreatePurchaseOrderData>>): UseMutationOptions<CreatePurchaseOrderResponse, CreatePurchaseOrderError, Options<CreatePurchaseOrderData>> => {
+    const mutationOptions: UseMutationOptions<CreatePurchaseOrderResponse, CreatePurchaseOrderError, Options<CreatePurchaseOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createPurchaseOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getPurchaseOrderQueryKey = (options: Options<GetPurchaseOrderData>) => createQueryKey('getPurchaseOrder', options);
+
+/**
+ * Get a purchase order with its lines and history
+ *
+ * Needs `purchase.read` in its warehouse; otherwise not_found. Without `product.cost` it has no prices and totals.
+ *
+ * Error codes: forbidden (403), not_found (404).
+ */
+export const getPurchaseOrderOptions = (options: Options<GetPurchaseOrderData>) => queryOptions<GetPurchaseOrderResponse, GetPurchaseOrderError, GetPurchaseOrderResponse, ReturnType<typeof getPurchaseOrderQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPurchaseOrder({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPurchaseOrderQueryKey(options)
+});
+
+/**
+ * Replace the content of a draft
+ *
+ * Needs `purchase.create`. The lines sent replace all lines. The VAT rates stay those of the day of the order.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), product_repeated (422), invalid_amount (422).
+ */
+export const updatePurchaseOrderMutation = (options?: Partial<Options<UpdatePurchaseOrderData>>): UseMutationOptions<UpdatePurchaseOrderResponse, UpdatePurchaseOrderError, Options<UpdatePurchaseOrderData>> => {
+    const mutationOptions: UseMutationOptions<UpdatePurchaseOrderResponse, UpdatePurchaseOrderError, Options<UpdatePurchaseOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updatePurchaseOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Ask for approval
+ *
+ * Needs `purchase.create`. An order below the approval threshold is approved at once.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), supplier_inactive (422).
+ */
+export const submitPurchaseOrderMutation = (options?: Partial<Options<SubmitPurchaseOrderData>>): UseMutationOptions<SubmitPurchaseOrderResponse, SubmitPurchaseOrderError, Options<SubmitPurchaseOrderData>> => {
+    const mutationOptions: UseMutationOptions<SubmitPurchaseOrderResponse, SubmitPurchaseOrderError, Options<SubmitPurchaseOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await submitPurchaseOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Approve the order
+ *
+ * Needs `purchase.approve`, and never by who created the order.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), self_approval_forbidden (422).
+ */
+export const approvePurchaseOrderMutation = (options?: Partial<Options<ApprovePurchaseOrderData>>): UseMutationOptions<ApprovePurchaseOrderResponse, ApprovePurchaseOrderError, Options<ApprovePurchaseOrderData>> => {
+    const mutationOptions: UseMutationOptions<ApprovePurchaseOrderResponse, ApprovePurchaseOrderError, Options<ApprovePurchaseOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await approvePurchaseOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Send the order back to its draft
+ *
+ * Needs `purchase.approve`.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409).
+ */
+export const rejectPurchaseOrderMutation = (options?: Partial<Options<RejectPurchaseOrderData>>): UseMutationOptions<RejectPurchaseOrderResponse, RejectPurchaseOrderError, Options<RejectPurchaseOrderData>> => {
+    const mutationOptions: UseMutationOptions<RejectPurchaseOrderResponse, RejectPurchaseOrderError, Options<RejectPurchaseOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await rejectPurchaseOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Cancel the order
+ *
+ * Needs `purchase.create`, before anything was received.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), already_received (422).
+ */
+export const cancelPurchaseOrderMutation = (options?: Partial<Options<CancelPurchaseOrderData>>): UseMutationOptions<CancelPurchaseOrderResponse, CancelPurchaseOrderError, Options<CancelPurchaseOrderData>> => {
+    const mutationOptions: UseMutationOptions<CancelPurchaseOrderResponse, CancelPurchaseOrderError, Options<CancelPurchaseOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await cancelPurchaseOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Stop waiting for the rest
+ *
+ * Needs `purchase.create`. What was received stays.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409).
+ */
+export const closePurchaseOrderMutation = (options?: Partial<Options<ClosePurchaseOrderData>>): UseMutationOptions<ClosePurchaseOrderResponse, ClosePurchaseOrderError, Options<ClosePurchaseOrderData>> => {
+    const mutationOptions: UseMutationOptions<ClosePurchaseOrderResponse, ClosePurchaseOrderError, Options<ClosePurchaseOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await closePurchaseOrder({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

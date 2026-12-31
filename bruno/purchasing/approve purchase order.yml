@@ -1,0 +1,33 @@
+info:
+  name: approve purchase order
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/purchase-orders/:id/approve'
+  params:
+    - name: id
+      value: '{{purchaseOrderId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 2
+      }
+  auth:
+    type: bearer
+    token: '{{purchasingManagerToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("approves the order", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("approved");
+        });
+
+settings:
+  encodeUrl: true

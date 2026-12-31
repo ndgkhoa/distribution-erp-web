@@ -21,6 +21,8 @@ tags:
     description: Customers and suppliers.
   - name: inventory
     description: Stock figures and the ledger they come from.
+  - name: purchasing
+    description: Orders to suppliers and the goods they send.
   - name: system
     description: The state of the service itself.
 paths:
@@ -745,7 +747,7 @@ paths:
       description: |-
         Needs `product.write`. Changes only the fields that are sent.
 
-        Error codes: as for creating a product, `base_unit_id` with `unit_in_use` once the product has stock movements, and not_found (404).
+        Error codes: as for creating a product, `base_unit_id` with `unit_in_use` once a document names the product, `conversions` with `conversion_in_use` for a unit used on an order, and not_found (404).
       parameters:
         - name: id
           in: path
@@ -1507,6 +1509,277 @@ paths:
         default:
           $ref: '#/components/responses/Problem'
 
+  /v1/purchase-orders:
+    get:
+      operationId: listPurchaseOrders
+      tags: [purchasing]
+      summary: List purchase orders, the latest first
+      description: |-
+        Needs `purchase.read`. Warehouse staff see orders for their own warehouses.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the number or of the name of the supplier.
+          schema:
+            type: string
+            maxLength: 100
+        - name: supplier_id
+          in: query
+          schema:
+            type: string
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: product_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PurchaseOrderStatus'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of purchase orders.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrderPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createPurchaseOrder
+      tags: [purchasing]
+      summary: Write a purchase order
+      description: |-
+        Needs `purchase.create`. A draft commits to nothing.
+
+        Error codes: validation_failed (400), idempotency_key_missing (400), forbidden (403), product_repeated (422), invalid_amount (422), idempotency_key_reused (422).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderRequest'
+      responses:
+        '201':
+          description: The new order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/purchase-orders/{id}:
+    get:
+      operationId: getPurchaseOrder
+      tags: [purchasing]
+      summary: Get a purchase order with its lines and history
+      description: |-
+        Needs `purchase.read` in its warehouse; otherwise not_found. Without `product.cost` it has no prices and totals.
+
+        Error codes: forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updatePurchaseOrder
+      tags: [purchasing]
+      summary: Replace the content of a draft
+      description: |-
+        Needs `purchase.create`. The lines sent replace all lines. The VAT rates stay those of the day of the order.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), product_repeated (422), invalid_amount (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePurchaseOrderRequest'
+      responses:
+        '200':
+          description: The changed order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/purchase-orders/{id}/submit:
+    post:
+      operationId: submitPurchaseOrder
+      tags: [purchasing]
+      summary: Ask for approval
+      description: |-
+        Needs `purchase.create`. An order below the approval threshold is approved at once.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), supplier_inactive (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepRequest'
+      responses:
+        '200':
+          description: The changed order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/purchase-orders/{id}/approve:
+    post:
+      operationId: approvePurchaseOrder
+      tags: [purchasing]
+      summary: Approve the order
+      description: |-
+        Needs `purchase.approve`, and never by who created the order.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), self_approval_forbidden (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepRequest'
+      responses:
+        '200':
+          description: The changed order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/purchase-orders/{id}/reject:
+    post:
+      operationId: rejectPurchaseOrder
+      tags: [purchasing]
+      summary: Send the order back to its draft
+      description: |-
+        Needs `purchase.approve`.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The changed order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/purchase-orders/{id}/cancel:
+    post:
+      operationId: cancelPurchaseOrder
+      tags: [purchasing]
+      summary: Cancel the order
+      description: |-
+        Needs `purchase.create`, before anything was received.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), already_received (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The changed order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/purchase-orders/{id}/close:
+    post:
+      operationId: closePurchaseOrder
+      tags: [purchasing]
+      summary: Stop waiting for the rest
+      description: |-
+        Needs `purchase.create`. What was received stays.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The changed order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     Page:
@@ -2331,7 +2604,8 @@ components:
           type: [string, 'null']
     DocumentAction:
       type: string
-      enum: [create, open, enter, edit, submit, approve, reject, dispatch, receive, cancel]
+      enum:
+        [create, open, enter, edit, submit, approve, reject, dispatch, receive, close, auto_approve, cancel]
     DocumentHistoryEntry:
       type: object
       required: [id, at, actor, action, reason, changes]
@@ -2687,6 +2961,280 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StockTransferSummary'
+        total:
+          type: integer
+    PurchaseOrderStatus:
+      type: string
+      enum: [draft, pending_approval, approved, completed, closed, cancelled]
+    ReceiptStatus:
+      type: string
+      description: How much of the order was received.
+      enum: [none, partial, full]
+    PurchaseOrderAction:
+      type: string
+      enum: [edit, submit, approve, reject, receive, close, cancel]
+    PurchaseOrderAllowedAction:
+      type: object
+      required: [action, allowed]
+      properties:
+        action:
+          $ref: '#/components/schemas/PurchaseOrderAction'
+        allowed:
+          type: boolean
+        reason:
+          type: string
+          description: The error code the action would give, when it is not allowed.
+    PurchaseOrderRequestLine:
+      type: object
+      required: [product_id, unit_id, quantity, unit_price, discount_percent]
+      properties:
+        product_id:
+          type: string
+          minLength: 1
+        unit_id:
+          type: string
+          description: The base unit of the product or one of its larger units.
+          minLength: 1
+        quantity:
+          type: integer
+          description: In that unit.
+          minimum: 1
+          maximum: 10000000
+        unit_price:
+          type: integer
+          description: For one of that unit, in dong, before discount and VAT.
+          minimum: 0
+          maximum: 1000000000
+        discount_percent:
+          type: number
+          minimum: 0
+          maximum: 100
+          multipleOf: 0.01
+    PurchaseOrderRequest:
+      type: object
+      required: [supplier_id, warehouse_id, expected_on, note, lines]
+      properties:
+        supplier_id:
+          type: string
+          minLength: 1
+        warehouse_id:
+          type: string
+          description: Where the goods will be received.
+          minLength: 1
+        expected_on:
+          type: [string, 'null']
+          description: The day the supplier promised.
+          format: date
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        lines:
+          type: array
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/PurchaseOrderRequestLine'
+    UpdatePurchaseOrderRequest:
+      type: object
+      required: [version, supplier_id, warehouse_id, expected_on, note, lines]
+      properties:
+        version:
+          type: integer
+        supplier_id:
+          type: string
+          minLength: 1
+        warehouse_id:
+          type: string
+          description: Where the goods will be received.
+          minLength: 1
+        expected_on:
+          type: [string, 'null']
+          description: The day the supplier promised.
+          format: date
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        lines:
+          type: array
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/PurchaseOrderRequestLine'
+    PurchaseOrderLine:
+      type: object
+      required: [product, units, unit, factor, quantity, ordered, received, open, vat_percent]
+      properties:
+        product:
+          $ref: '#/components/schemas/StockProduct'
+        unit:
+          $ref: '#/components/schemas/NamedReference'
+        units:
+          type: array
+          description: The units the product has now, the base unit first.
+          items:
+            $ref: '#/components/schemas/UnitConversion'
+        factor:
+          type: integer
+          description: How many base units the unit held when it was ordered.
+        quantity:
+          type: integer
+          description: In the unit.
+        ordered:
+          type: integer
+          description: In base units.
+        received:
+          type: integer
+          description: Accepted so far, in base units.
+        open:
+          type: integer
+          description: Still to receive, in base units.
+        vat_percent:
+          type: number
+        unit_price:
+          type: integer
+          description: Only with `product.cost`.
+        discount_percent:
+          type: number
+          description: Only with `product.cost`.
+        amount:
+          type: integer
+          description: After discount, before VAT. Only with `product.cost`.
+    VatTotal:
+      type: object
+      required: [percent, base, vat]
+      properties:
+        percent:
+          type: number
+        base:
+          type: integer
+        vat:
+          type: integer
+    OrderTotals:
+      type: object
+      required: [net, vat, total, vat_by_rate]
+      properties:
+        net:
+          type: integer
+          description: Before VAT, in dong.
+        vat:
+          type: integer
+        total:
+          type: integer
+        vat_by_rate:
+          type: array
+          items:
+            $ref: '#/components/schemas/VatTotal'
+    PurchaseOrderSummary:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          receipt_status,
+          supplier,
+          warehouse,
+          ordered_on,
+          expected_on,
+          created_by,
+          created_at,
+        ]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/PurchaseOrderStatus'
+        receipt_status:
+          $ref: '#/components/schemas/ReceiptStatus'
+        supplier:
+          $ref: '#/components/schemas/NamedReference'
+        warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        ordered_on:
+          type: string
+          format: date
+        expected_on:
+          type: [string, 'null']
+          format: date
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        total:
+          type: integer
+          description: With VAT, in dong. Only with `product.cost`.
+    PurchaseOrder:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          receipt_status,
+          supplier,
+          warehouse,
+          ordered_on,
+          expected_on,
+          created_by,
+          created_at,
+          version,
+          note,
+          lines,
+          history,
+          allowed_actions,
+        ]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/PurchaseOrderStatus'
+        receipt_status:
+          $ref: '#/components/schemas/ReceiptStatus'
+        supplier:
+          $ref: '#/components/schemas/NamedReference'
+        warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        ordered_on:
+          type: string
+          format: date
+        expected_on:
+          type: [string, 'null']
+          format: date
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        version:
+          type: integer
+        note:
+          type: [string, 'null']
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseOrderLine'
+        totals:
+          $ref: '#/components/schemas/OrderTotals'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentHistoryEntry'
+        allowed_actions:
+          type: array
+          description: What this user may do now. The screen shows these and decides nothing itself.
+          items:
+            $ref: '#/components/schemas/PurchaseOrderAllowedAction'
+    PurchaseOrderPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseOrderSummary'
         total:
           type: integer
     CreatePartnerRequest:

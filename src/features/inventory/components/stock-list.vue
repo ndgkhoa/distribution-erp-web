@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n'
 
 import { createStockColumns, STOCK_FIGURES } from '@/features/inventory/columns/stock-columns'
 import { useStockList } from '@/features/inventory/composables/use-stock-list'
-import { useWarehouseOptions } from '@/features/inventory/composables/use-warehouse-options'
 import { zListStockQuery, zStockLevel } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
 import SearchField from '@/shared/components/search-field.vue'
@@ -12,6 +11,7 @@ import SelectFilter from '@/shared/components/select-filter.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
 import { useListQuery } from '@/shared/composables/use-list-query'
 import { useMoney } from '@/shared/composables/use-money'
+import { useWarehouseOptions } from '@/shared/composables/use-warehouse-options'
 
 const { t, n } = useI18n()
 const { formatMoney } = useMoney()

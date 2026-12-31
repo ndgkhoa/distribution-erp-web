@@ -15,7 +15,7 @@ export const problems = {
   account_locked: 'Tài khoản đã bị khóa. Hãy liên hệ quản trị viên.',
   version_conflict: 'Phiếu vừa được người khác thay đổi. Hãy tải lại trang để xem bản mới.',
   invalid_state: 'Phiếu đã chuyển sang trạng thái khác. Hãy tải lại trang.',
-  self_approval_forbidden: 'Bạn đã tham gia đếm nên không được tự duyệt phiếu này.',
+  self_approval_forbidden: 'Bạn đã lập hoặc tham gia phiếu này nên không được tự duyệt.',
   count_already_open:
     'Kho này đang có phiếu kiểm kê khác chưa xong, đếm cùng sản phẩm. Hãy hoàn tất hoặc hủy phiếu đó trước.',
   count_has_no_products: 'Không có sản phẩm nào để đếm trong phạm vi này.',
@@ -26,6 +26,10 @@ export const problems = {
   other_warehouse_must_act: 'Bước này do kho bên kia thực hiện.',
   transfer_has_no_lines: 'Phiếu chưa có sản phẩm nào.',
   product_repeated: 'Mỗi sản phẩm chỉ có một dòng.',
+  order_has_no_lines: 'Đơn chưa có sản phẩm nào.',
+  supplier_inactive: 'Nhà cung cấp đã ngừng giao dịch. Hãy chọn nhà cung cấp khác.',
+  already_received: 'Đơn đã nhận hàng nên không hủy được. Hãy đóng đơn nếu không chờ phần còn lại.',
+  invalid_amount: 'Số tiền vượt quá mức hệ thống tính được.',
   warehouse_holds_stock: 'Kho còn hàng nên chưa ngừng dùng được. Hãy chuyển hết hàng đi trước.',
 }
 
@@ -50,5 +54,7 @@ export const validation = {
   too_small: 'Cần ít nhất {minimum} ký tự',
   same_warehouse: 'Kho nhận phải khác kho gửi',
   lines_required: 'Thêm ít nhất một sản phẩm',
+  vat_rate_missing: 'Chưa có mức thuế cho ngày của đơn',
+  conversion_in_use: 'Đơn vị này đã có trong đơn hàng nên không sửa được số lượng quy đổi',
   unit_in_use: 'Sản phẩm đã có trong sổ kho nên không đổi được đơn vị cơ bản',
 }

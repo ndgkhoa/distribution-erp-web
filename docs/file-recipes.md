@@ -18,6 +18,8 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Actions of a row | `RowActions` with one `DropdownMenuItem` each, deleting last; `afterClose` runs the action once the menu is closed, so focus returns to the button after a dialog; its column has a hidden heading | `src/features/settings/components/reference-actions.vue` |
 | Form in a dialog | `FormDialog` around the form, `FormButtons` at its end | `src/features/identity/components/edit-user-dialog.vue` |
 | Choosing from a long list | `SearchPicker`: the feature loads the options for what is typed | `src/features/inventory/components/stock-transfer-line-fields.vue` |
+| Number typed in a table | `NumberCell`, which groups digits when left | `src/features/purchasing/components/purchase-order-line-row.vue` |
+| Long form that must not be lost | `LeaveGuard` | `src/features/purchasing/components/purchase-order-form.vue` |
 | Step of a document that needs a reason | `ReasonDialog` | `src/features/inventory/components/stock-transfer-actions.vue` |
 | Page of a document | Header with the steps from `allowed_actions`, facts, lines, `DocumentHistory` | `src/features/inventory/components/stock-transfer-details.vue` |
 | List screen | `src/features/<area>/components/<noun>-list.vue`, with `DataTable` and `useListQuery` | `src/features/identity/components/user-list.vue` |

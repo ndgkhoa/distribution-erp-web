@@ -3,8 +3,8 @@ import { h } from 'vue'
 import type { ComposerTranslation } from 'vue-i18n'
 
 import StockDocument from '@/features/inventory/components/stock-document.vue'
-import StockProductLink from '@/features/inventory/components/stock-product-link.vue'
 import type { StockMovement } from '@/shared/api/generated/types.gen'
+import ProductLink from '@/shared/components/product-link.vue'
 import type { ListColumn, ListTableFeatures } from '@/shared/lib/list-table'
 
 interface ColumnOptions {
@@ -44,7 +44,7 @@ export function createStockMovementColumns(options: ColumnOptions): ListColumn<S
       header: t('stock.product'),
       enableHiding: false,
       enableSorting: false,
-      cell: ({ row }) => h(StockProductLink, { product: row.original.product }),
+      cell: ({ row }) => h(ProductLink, { product: row.original.product }),
     }),
     column.accessor('warehouse.name', {
       id: 'warehouse',

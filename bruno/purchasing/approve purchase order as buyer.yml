@@ -1,0 +1,33 @@
+info:
+  name: approve purchase order as buyer
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/purchase-orders/:id/approve'
+  params:
+    - name: id
+      value: '{{purchaseOrderId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 2
+      }
+  auth:
+    type: bearer
+    token: '{{purchasingBuyerToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("leaves approval to a manager", function() {
+          expect(res.status).to.equal(403);
+          expect(res.body.code).to.equal("forbidden");
+        });
+
+settings:
+  encodeUrl: true

@@ -7,12 +7,12 @@ import {
   TRANSFER_FIGURES,
 } from '@/features/inventory/columns/stock-transfer-columns'
 import { useStockTransferList } from '@/features/inventory/composables/use-stock-transfer-list'
-import { useWarehouseOptions } from '@/features/inventory/composables/use-warehouse-options'
 import { zListStockTransfersQuery, zStockTransferStatus } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
 import SearchField from '@/shared/components/search-field.vue'
 import SelectFilter from '@/shared/components/select-filter.vue'
 import { useListQuery } from '@/shared/composables/use-list-query'
+import { useWarehouseOptions } from '@/shared/composables/use-warehouse-options'
 
 const { t } = useI18n()
 const { warehouseOptions } = useWarehouseOptions()

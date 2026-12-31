@@ -40,7 +40,11 @@ One word per concept everywhere: never `import`, `inbound` or `GRN` for a receip
 
 Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `partial` or `full`, computed from the lines. Do not add a `partially_received` status.
 
-**Decision:** an approval threshold setting exists and defaults to 0, so every order needs approval. Above 0, a smaller order is approved on submit and the history says so.
+**Decision:** an approval threshold setting exists and defaults to 0, so every order needs approval. Above 0, a smaller order is approved on submit and the history says so. The total with VAT is what counts.
+
+- **Decision:** the order names the warehouse, and its receipts go there. Warehouse staff see the orders of their own warehouses.
+- **Decision:** a product is on one line only, in the unit it is bought in. A unit used on an order keeps its factor.
+- An order whose creator and approver are the same person cannot exist, below the threshold excepted. Editing or submitting the draft of someone else does not make a manager its creator; the history shows who did.
 
 ## Goods receipt
 

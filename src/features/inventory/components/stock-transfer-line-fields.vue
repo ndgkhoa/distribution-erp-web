@@ -3,12 +3,12 @@ import { X } from '@lucide/vue'
 import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import StockProductLink from '@/features/inventory/components/stock-product-link.vue'
 import { useStockList } from '@/features/inventory/composables/use-stock-list'
 import type { StockTransferFormLine } from '@/features/inventory/schemas/stock-transfer-form-schema'
 import { addLine, isOverAvailable } from '@/features/inventory/schemas/stock-transfer-form-schema'
 import type { StockLine } from '@/shared/api/generated/types.gen'
 import FieldError from '@/shared/components/field-error.vue'
+import ProductLink from '@/shared/components/product-link.vue'
 import SearchPicker from '@/shared/components/search-picker.vue'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
@@ -102,7 +102,7 @@ function remove(index: number): void {
       </TableHeader>
       <TableBody>
         <TableRow v-for="(line, index) in lines" :key="line.product.id">
-          <TableCell class="px-4 py-1"><StockProductLink :product="line.product" /></TableCell>
+          <TableCell class="px-4 py-1"><ProductLink :product="line.product" /></TableCell>
           <TableCell class="px-4 text-right tabular-nums">{{ n(line.available) }}</TableCell>
           <TableCell class="px-4 py-1.5">
             <div class="grid justify-items-end gap-1">

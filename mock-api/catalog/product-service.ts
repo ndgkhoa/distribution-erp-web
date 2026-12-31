@@ -13,6 +13,7 @@ import type {
 import { ValidationError } from '#mock-api/http/problem.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import { isNamedInStock } from '#mock-api/inventory/stock-usage.ts'
+import { isConversionLost, isProductOrdered } from '#mock-api/purchasing/purchase-usage.ts'
 
 export class ProductService {
   private readonly database: Database
@@ -55,8 +56,11 @@ export class ProductService {
       const { status, ...fields } = changes
       const isSelling = status ? status === 'selling' : product.isSelling
       const changed = applyRequest({ id, isSelling }, { ...toRequest(product), ...fields })
-      if (changed.baseUnitId !== product.baseUnitId && (await isNamedInStock(this.database, id))) {
+      if (changed.baseUnitId !== product.baseUnitId && (await this.isInUse(id))) {
         throw new ValidationError([{ field: 'base_unit_id', code: 'unit_in_use' }])
+      }
+      if (await isConversionLost(this.database, changed)) {
+        throw new ValidationError([{ field: 'conversions', code: 'conversion_in_use' }])
       }
       return this.save(actor, changed, product)
     })
@@ -67,9 +71,13 @@ export class ProductService {
 
     await this.database.transact(async () => {
       await this.load(id)
-      if (await isNamedInStock(this.database, id)) throw new DomainError('record_in_use')
+      if (await this.isInUse(id)) throw new DomainError('record_in_use')
       await this.database.products.delete(id)
     })
+  }
+
+  private async isInUse(id: string): Promise<boolean> {
+    return (await isNamedInStock(this.database, id)) || (await isProductOrdered(this.database, id))
   }
 
   private async load(id: string): Promise<ProductRecord> {

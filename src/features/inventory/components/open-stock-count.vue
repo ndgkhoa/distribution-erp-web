@@ -7,7 +7,6 @@ import { z } from 'zod'
 
 import { useCategoryOptions } from '@/features/inventory/composables/use-category-options'
 import { useStockCountOpening } from '@/features/inventory/composables/use-stock-count-changes'
-import { useWarehouseOptions } from '@/features/inventory/composables/use-warehouse-options'
 import FormAlert from '@/shared/components/form-alert.vue'
 import FormButtons from '@/shared/components/form-buttons.vue'
 import FormSection from '@/shared/components/form-section.vue'
@@ -16,6 +15,7 @@ import TextField from '@/shared/components/text-field.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
 import { useFieldError } from '@/shared/composables/use-field-error'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
+import { useWarehouseOptions } from '@/shared/composables/use-warehouse-options'
 
 const EVERY_PRODUCT = 'every'
 

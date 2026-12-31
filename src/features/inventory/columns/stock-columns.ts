@@ -3,8 +3,8 @@ import { h } from 'vue'
 import type { ComposerTranslation } from 'vue-i18n'
 
 import StockLevelBadge from '@/features/inventory/components/stock-level-badge.vue'
-import StockProductLink from '@/features/inventory/components/stock-product-link.vue'
 import type { StockLine } from '@/shared/api/generated/types.gen'
+import ProductLink from '@/shared/components/product-link.vue'
 import type { ListColumn, ListTableFeatures } from '@/shared/lib/list-table'
 
 interface ColumnOptions {
@@ -49,7 +49,7 @@ export function createStockColumns({
       id: 'name',
       header: t('stock.product'),
       enableHiding: false,
-      cell: ({ row }) => h(StockProductLink, { product: row.original.product }),
+      cell: ({ row }) => h(ProductLink, { product: row.original.product }),
     }),
     column.accessor('warehouse.name', {
       id: 'warehouse',

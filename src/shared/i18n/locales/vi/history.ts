@@ -1,0 +1,27 @@
+export const history = {
+  title: 'Lịch sử',
+  change: '{field}: {from} → {to}',
+  changeCount: '{count} dòng thay đổi',
+  empty: 'trống',
+  fields: {
+    supplier: 'Nhà cung cấp',
+    warehouse: 'Kho nhận',
+    expected_on: 'Ngày hẹn giao',
+    note: 'Ghi chú',
+    total: 'Tổng cộng',
+  },
+  actions: {
+    create: 'Lập phiếu',
+    edit: 'Sửa phiếu',
+    dispatch: 'Xuất đi',
+    receive: 'Nhận hàng',
+    close: 'Đóng đơn',
+    auto_approve: 'Tự duyệt vì dưới mức cần duyệt',
+    open: 'Mở phiếu',
+    enter: 'Lưu số đếm',
+    submit: 'Gửi duyệt',
+    approve: 'Duyệt',
+    reject: 'Trả lại',
+    cancel: 'Hủy phiếu',
+  },
+}

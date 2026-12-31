@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import StockProductLink from '@/features/inventory/components/stock-product-link.vue'
 import type { StockCount } from '@/shared/api/generated/types.gen'
+import ProductLink from '@/shared/components/product-link.vue'
 import { useMoney } from '@/shared/composables/use-money'
 import {
   Table,
@@ -45,7 +45,7 @@ function formatDifference(difference: number | null): string {
       </TableHeader>
       <TableBody>
         <TableRow v-for="line in lines" :key="line.product.id">
-          <TableCell class="h-11 px-4 py-1"><StockProductLink :product="line.product" /></TableCell>
+          <TableCell class="h-11 px-4 py-1"><ProductLink :product="line.product" /></TableCell>
           <TableCell class="px-4 text-right tabular-nums">{{ n(line.recorded) }}</TableCell>
           <TableCell class="px-4 text-right tabular-nums">
             {{ line.counted === null ? '' : n(line.counted) }}

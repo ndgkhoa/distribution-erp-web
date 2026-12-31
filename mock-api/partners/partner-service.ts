@@ -18,6 +18,7 @@ import {
 import type { PartnerRecord } from '#mock-api/partners/partner-record.ts'
 import type { PartnerQuery } from '#mock-api/partners/partner-search.ts'
 import { searchPartners } from '#mock-api/partners/partner-search.ts'
+import { isPartnerOrdered } from '#mock-api/purchasing/purchase-usage.ts'
 
 export class PartnerService {
   private readonly database: Database
@@ -63,6 +64,7 @@ export class PartnerService {
   async delete(actor: Actor, id: string): Promise<void> {
     await this.database.transact(async () => {
       requireChangeOfPartner(actor, await this.load(actor, id))
+      if (await isPartnerOrdered(this.database, id)) throw new DomainError('record_in_use')
       await this.database.partners.delete(id)
     })
   }

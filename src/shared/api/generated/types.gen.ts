@@ -474,7 +474,7 @@ export type DocumentHistoryChange = {
     to: string | null;
 };
 
-export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'cancel';
+export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'close' | 'auto_approve' | 'cancel';
 
 export type DocumentHistoryEntry = {
     id: string;
@@ -660,6 +660,172 @@ export type StockTransfer = {
 
 export type StockTransferPage = {
     items: Array<StockTransferSummary>;
+    total: number;
+};
+
+export type PurchaseOrderStatus = 'draft' | 'pending_approval' | 'approved' | 'completed' | 'closed' | 'cancelled';
+
+/**
+ * How much of the order was received.
+ */
+export type ReceiptStatus = 'none' | 'partial' | 'full';
+
+export type PurchaseOrderAction = 'edit' | 'submit' | 'approve' | 'reject' | 'receive' | 'close' | 'cancel';
+
+export type PurchaseOrderAllowedAction = {
+    action: PurchaseOrderAction;
+    allowed: boolean;
+    /**
+     * The error code the action would give, when it is not allowed.
+     */
+    reason?: string;
+};
+
+export type PurchaseOrderRequestLine = {
+    product_id: string;
+    /**
+     * The base unit of the product or one of its larger units.
+     */
+    unit_id: string;
+    /**
+     * In that unit.
+     */
+    quantity: number;
+    /**
+     * For one of that unit, in dong, before discount and VAT.
+     */
+    unit_price: number;
+    discount_percent: number;
+};
+
+export type PurchaseOrderRequest = {
+    supplier_id: string;
+    /**
+     * Where the goods will be received.
+     */
+    warehouse_id: string;
+    /**
+     * The day the supplier promised.
+     */
+    expected_on: string | null;
+    note: string | null;
+    lines: Array<PurchaseOrderRequestLine>;
+};
+
+export type UpdatePurchaseOrderRequest = {
+    version: number;
+    supplier_id: string;
+    /**
+     * Where the goods will be received.
+     */
+    warehouse_id: string;
+    /**
+     * The day the supplier promised.
+     */
+    expected_on: string | null;
+    note: string | null;
+    lines: Array<PurchaseOrderRequestLine>;
+};
+
+export type PurchaseOrderLine = {
+    product: StockProduct;
+    unit: NamedReference;
+    /**
+     * The units the product has now, the base unit first.
+     */
+    units: Array<UnitConversion>;
+    /**
+     * How many base units the unit held when it was ordered.
+     */
+    factor: number;
+    /**
+     * In the unit.
+     */
+    quantity: number;
+    /**
+     * In base units.
+     */
+    ordered: number;
+    /**
+     * Accepted so far, in base units.
+     */
+    received: number;
+    /**
+     * Still to receive, in base units.
+     */
+    open: number;
+    vat_percent: number;
+    /**
+     * Only with `product.cost`.
+     */
+    unit_price?: number;
+    /**
+     * Only with `product.cost`.
+     */
+    discount_percent?: number;
+    /**
+     * After discount, before VAT. Only with `product.cost`.
+     */
+    amount?: number;
+};
+
+export type VatTotal = {
+    percent: number;
+    base: number;
+    vat: number;
+};
+
+export type OrderTotals = {
+    /**
+     * Before VAT, in dong.
+     */
+    net: number;
+    vat: number;
+    total: number;
+    vat_by_rate: Array<VatTotal>;
+};
+
+export type PurchaseOrderSummary = {
+    id: string;
+    number: string;
+    status: PurchaseOrderStatus;
+    receipt_status: ReceiptStatus;
+    supplier: NamedReference;
+    warehouse: NamedReference;
+    ordered_on: string;
+    expected_on: string | null;
+    created_by: NamedReference;
+    created_at: string;
+    /**
+     * With VAT, in dong. Only with `product.cost`.
+     */
+    total?: number;
+};
+
+export type PurchaseOrder = {
+    id: string;
+    number: string;
+    status: PurchaseOrderStatus;
+    receipt_status: ReceiptStatus;
+    supplier: NamedReference;
+    warehouse: NamedReference;
+    ordered_on: string;
+    expected_on: string | null;
+    created_by: NamedReference;
+    created_at: string;
+    version: number;
+    note: string | null;
+    lines: Array<PurchaseOrderLine>;
+    totals?: OrderTotals;
+    history: Array<DocumentHistoryEntry>;
+    /**
+     * What this user may do now. The screen shows these and decides nothing itself.
+     */
+    allowed_actions: Array<PurchaseOrderAllowedAction>;
+};
+
+export type PurchaseOrderPage = {
+    items: Array<PurchaseOrderSummary>;
     total: number;
 };
 
@@ -2311,3 +2477,259 @@ export type CancelStockTransferResponses = {
 };
 
 export type CancelStockTransferResponse = CancelStockTransferResponses[keyof CancelStockTransferResponses];
+
+export type ListPurchaseOrdersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the number or of the name of the supplier.
+         */
+        q?: string;
+        supplier_id?: string;
+        warehouse_id?: string;
+        product_id?: string;
+        status?: PurchaseOrderStatus;
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/purchase-orders';
+};
+
+export type ListPurchaseOrdersErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListPurchaseOrdersError = ListPurchaseOrdersErrors[keyof ListPurchaseOrdersErrors];
+
+export type ListPurchaseOrdersResponses = {
+    /**
+     * One page of purchase orders.
+     */
+    200: PurchaseOrderPage;
+};
+
+export type ListPurchaseOrdersResponse = ListPurchaseOrdersResponses[keyof ListPurchaseOrdersResponses];
+
+export type CreatePurchaseOrderData = {
+    body: PurchaseOrderRequest;
+    headers: {
+        /**
+         * A new random value for every document; a repeat with the same value returns the first result.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/purchase-orders';
+};
+
+export type CreatePurchaseOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CreatePurchaseOrderError = CreatePurchaseOrderErrors[keyof CreatePurchaseOrderErrors];
+
+export type CreatePurchaseOrderResponses = {
+    /**
+     * The new order.
+     */
+    201: PurchaseOrder;
+};
+
+export type CreatePurchaseOrderResponse = CreatePurchaseOrderResponses[keyof CreatePurchaseOrderResponses];
+
+export type GetPurchaseOrderData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/purchase-orders/{id}';
+};
+
+export type GetPurchaseOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetPurchaseOrderError = GetPurchaseOrderErrors[keyof GetPurchaseOrderErrors];
+
+export type GetPurchaseOrderResponses = {
+    /**
+     * The order.
+     */
+    200: PurchaseOrder;
+};
+
+export type GetPurchaseOrderResponse = GetPurchaseOrderResponses[keyof GetPurchaseOrderResponses];
+
+export type UpdatePurchaseOrderData = {
+    body: UpdatePurchaseOrderRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/purchase-orders/{id}';
+};
+
+export type UpdatePurchaseOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdatePurchaseOrderError = UpdatePurchaseOrderErrors[keyof UpdatePurchaseOrderErrors];
+
+export type UpdatePurchaseOrderResponses = {
+    /**
+     * The changed order.
+     */
+    200: PurchaseOrder;
+};
+
+export type UpdatePurchaseOrderResponse = UpdatePurchaseOrderResponses[keyof UpdatePurchaseOrderResponses];
+
+export type SubmitPurchaseOrderData = {
+    body: DocumentStepRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/purchase-orders/{id}/submit';
+};
+
+export type SubmitPurchaseOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type SubmitPurchaseOrderError = SubmitPurchaseOrderErrors[keyof SubmitPurchaseOrderErrors];
+
+export type SubmitPurchaseOrderResponses = {
+    /**
+     * The changed order.
+     */
+    200: PurchaseOrder;
+};
+
+export type SubmitPurchaseOrderResponse = SubmitPurchaseOrderResponses[keyof SubmitPurchaseOrderResponses];
+
+export type ApprovePurchaseOrderData = {
+    body: DocumentStepRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/purchase-orders/{id}/approve';
+};
+
+export type ApprovePurchaseOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ApprovePurchaseOrderError = ApprovePurchaseOrderErrors[keyof ApprovePurchaseOrderErrors];
+
+export type ApprovePurchaseOrderResponses = {
+    /**
+     * The changed order.
+     */
+    200: PurchaseOrder;
+};
+
+export type ApprovePurchaseOrderResponse = ApprovePurchaseOrderResponses[keyof ApprovePurchaseOrderResponses];
+
+export type RejectPurchaseOrderData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/purchase-orders/{id}/reject';
+};
+
+export type RejectPurchaseOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type RejectPurchaseOrderError = RejectPurchaseOrderErrors[keyof RejectPurchaseOrderErrors];
+
+export type RejectPurchaseOrderResponses = {
+    /**
+     * The changed order.
+     */
+    200: PurchaseOrder;
+};
+
+export type RejectPurchaseOrderResponse = RejectPurchaseOrderResponses[keyof RejectPurchaseOrderResponses];
+
+export type CancelPurchaseOrderData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/purchase-orders/{id}/cancel';
+};
+
+export type CancelPurchaseOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CancelPurchaseOrderError = CancelPurchaseOrderErrors[keyof CancelPurchaseOrderErrors];
+
+export type CancelPurchaseOrderResponses = {
+    /**
+     * The changed order.
+     */
+    200: PurchaseOrder;
+};
+
+export type CancelPurchaseOrderResponse = CancelPurchaseOrderResponses[keyof CancelPurchaseOrderResponses];
+
+export type ClosePurchaseOrderData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/purchase-orders/{id}/close';
+};
+
+export type ClosePurchaseOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ClosePurchaseOrderError = ClosePurchaseOrderErrors[keyof ClosePurchaseOrderErrors];
+
+export type ClosePurchaseOrderResponses = {
+    /**
+     * The changed order.
+     */
+    200: PurchaseOrder;
+};
+
+export type ClosePurchaseOrderResponse = ClosePurchaseOrderResponses[keyof ClosePurchaseOrderResponses];

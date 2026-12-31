@@ -124,6 +124,34 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/purchase-orders/': RouteRecordInfo<
+      '/purchase-orders/',
+      '/purchase-orders',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/purchase-orders/[id]/': RouteRecordInfo<
+      '/purchase-orders/[id]/',
+      '/purchase-orders/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/purchase-orders/[id]/edit': RouteRecordInfo<
+      '/purchase-orders/[id]/edit',
+      '/purchase-orders/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/purchase-orders/new': RouteRecordInfo<
+      '/purchase-orders/new',
+      '/purchase-orders/new',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/settings': RouteRecordInfo<
       '/settings',
       '/settings',
@@ -313,6 +341,38 @@ declare module 'vue-router/auto-routes' {
     'src/pages/products/new.vue': {
       routes:
         | '/products/new'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/purchase-orders/index.vue': {
+      routes:
+        | '/purchase-orders/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/purchase-orders/[id]/index.vue': {
+      routes:
+        | '/purchase-orders/[id]/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/purchase-orders/[id]/edit.vue': {
+      routes:
+        | '/purchase-orders/[id]/edit'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/purchase-orders/new.vue': {
+      routes:
+        | '/purchase-orders/new'
       views:
         | never
       pathParamNames:

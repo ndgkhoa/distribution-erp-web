@@ -1,5 +1,7 @@
 import { counts } from '@/shared/i18n/locales/vi/counts'
 import { problems, validation } from '@/shared/i18n/locales/vi/errors'
+import { history } from '@/shared/i18n/locales/vi/history'
+import { orders } from '@/shared/i18n/locales/vi/orders'
 import { partners } from '@/shared/i18n/locales/vi/partners'
 import { products } from '@/shared/i18n/locales/vi/products'
 import { settings } from '@/shared/i18n/locales/vi/settings'
@@ -97,6 +99,11 @@ export const vi = {
     title: 'Bạn không có quyền xem trang này',
     detail: 'Nếu công việc của bạn cần trang này, hãy nhờ quản trị viên cấp quyền.',
   },
+  leave: {
+    title: 'Rời trang mà chưa lưu?',
+    description: 'Những gì bạn vừa nhập sẽ mất.',
+    confirm: 'Rời trang',
+  },
   save: 'Lưu',
   list: {
     actionsFor: 'Thao tác với {name}',
@@ -150,25 +157,9 @@ export const vi = {
   settings,
   stock,
   counts,
+  orders,
   transfers,
-  history: {
-    title: 'Lịch sử',
-    change: '{field}: {from} → {to}',
-    changeCount: '{count} dòng thay đổi',
-    empty: 'trống',
-    actions: {
-      create: 'Lập phiếu',
-      edit: 'Sửa phiếu',
-      dispatch: 'Xuất đi',
-      receive: 'Nhận hàng',
-      open: 'Mở phiếu',
-      enter: 'Lưu số đếm',
-      submit: 'Gửi duyệt',
-      approve: 'Duyệt',
-      reject: 'Trả lại',
-      cancel: 'Hủy phiếu',
-    },
-  },
+  history,
   reason: 'Lý do',
   money: '{amount} đ',
   choose: 'Chọn…',

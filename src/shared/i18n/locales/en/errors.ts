@@ -17,7 +17,7 @@ export const problems: Messages['problems'] = {
   account_locked: 'This account is locked. Contact an administrator.',
   version_conflict: 'Somebody else just changed this document. Reload the page to see it.',
   invalid_state: 'The document has moved on. Reload the page.',
-  self_approval_forbidden: 'You took part in the count, so you cannot approve it.',
+  self_approval_forbidden: 'You created this document or took part in it, so you cannot approve it.',
   count_already_open: 'Another open count covers the same products here. Finish or cancel it first.',
   count_has_no_products: 'There is nothing to count here.',
   nothing_counted: 'Nothing is counted yet.',
@@ -27,6 +27,10 @@ export const problems: Messages['problems'] = {
   other_warehouse_must_act: 'The other warehouse does this step.',
   transfer_has_no_lines: 'The transfer has no products yet.',
   product_repeated: 'Every product has one line only.',
+  order_has_no_lines: 'The order has no products yet.',
+  supplier_inactive: 'The supplier is no longer active. Choose another one.',
+  already_received: 'Goods were received, so it cannot be cancelled. Close it to stop waiting for the rest.',
+  invalid_amount: 'The amount is larger than the system can handle.',
   warehouse_holds_stock: 'The warehouse still holds stock. Move it elsewhere first.',
 }
 
@@ -51,5 +55,7 @@ export const validation: Messages['validation'] = {
   too_small: 'Use at least {minimum} characters',
   same_warehouse: 'Must differ from the source',
   lines_required: 'Add at least one product',
+  vat_rate_missing: 'No VAT rate for the day of the order',
+  conversion_in_use: 'An order uses this unit, so its quantity cannot change',
   unit_in_use: 'The product is in the stock ledger, so its base unit cannot change',
 }

@@ -1,6 +1,7 @@
 import type { Database } from '#mock-api/database.ts'
 import { StockCountRepository } from '#mock-api/inventory/stock-count-repository.ts'
 import { StockTransferRepository } from '#mock-api/inventory/stock-transfer-repository.ts'
+import { hasOpenOrders, isWarehouseOrdered } from '#mock-api/purchasing/purchase-usage.ts'
 
 async function hasStockMovements(
   database: Database,
@@ -19,6 +20,7 @@ export async function holdsStock(database: Database, warehouseId: string): Promi
 
 export async function hasOpenDocuments(database: Database, warehouseId: string): Promise<boolean> {
   if ((await new StockCountRepository(database).listOpenIn(warehouseId)).length > 0) return true
+  if (await hasOpenOrders(database, warehouseId)) return true
   const transfers = await new StockTransferRepository(database).listNaming(warehouseId)
   return transfers.some(({ isOpen }) => isOpen)
 }
@@ -33,5 +35,6 @@ export async function isNamedInStock(database: Database, productId: string): Pro
 export async function isNamedInDocuments(database: Database, warehouseId: string): Promise<boolean> {
   if (await hasStockMovements(database, { warehouseId })) return true
   if ((await database.stockCounts.where({ warehouseId }).count()) > 0) return true
+  if (await isWarehouseOrdered(database, warehouseId)) return true
   return (await new StockTransferRepository(database).listNaming(warehouseId)).length > 0
 }

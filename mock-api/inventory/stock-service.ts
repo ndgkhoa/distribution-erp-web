@@ -6,6 +6,7 @@ import { StockBalance } from '#mock-api/inventory/stock-balance.ts'
 import type { StockQuery } from '#mock-api/inventory/stock-search.ts'
 import { searchStock } from '#mock-api/inventory/stock-search.ts'
 import { loadStockProducts, loadVisibleWarehouses } from '#mock-api/inventory/stock-view.ts'
+import { loadIncoming } from '#mock-api/purchasing/incoming-stock.ts'
 import type { WarehouseRecord } from '#mock-api/settings/warehouse-record.ts'
 
 type BalanceByPlace = ReadonlyMap<string, StockBalance>
@@ -35,6 +36,7 @@ export class StockService {
     const stockProducts = await loadStockProducts(this.database)
     const products = await this.database.products.toArray()
     const stored = await this.database.stockBalances.toArray()
+    const incoming = await loadIncoming(this.database)
     const balances: BalanceByPlace = new Map(
       stored.map((props) => [toPlace(props.warehouseId, props.productId), StockBalance.restore(props)]),
     )
@@ -51,6 +53,7 @@ export class StockService {
                 record,
                 warehouse,
                 canSeeCost,
+                incoming: incoming.get(toPlace(warehouse.id, record.id)) ?? 0,
               })
             : []
         }),
@@ -63,13 +66,16 @@ interface StockPlace {
   readonly record: ProductRecord
   readonly warehouse: WarehouseRecord
   readonly canSeeCost: boolean
+  readonly incoming: number
 }
 
-function toLines(balance: StockBalance, { product, record, warehouse, canSeeCost }: StockPlace): StockLine[] {
+function toLines(
+  balance: StockBalance,
+  { product, record, warehouse, canSeeCost, incoming }: StockPlace,
+): StockLine[] {
   const { onHand, value } = balance.toProps()
   if (!record.isSelling && onHand === 0) return []
   const reserved = 0
-  const incoming = 0
   const projected = onHand + incoming - reserved
 
   return [

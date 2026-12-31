@@ -74,7 +74,7 @@ Class rules:
 Not used until a real need appears: event bus, dependency injection container, CQRS, generic base repository, strategy for costing (there is one method). Domain-Driven Hexagon itself warns that these are [overengineering for smaller systems](https://github.com/Sairyss/domain-driven-hexagon#recommendations-for-smaller-apis).
 
 ## Reference code
-This code was type-checked, tested and run on Node before being copied here. New aggregates follow its shape; `purchase-order.ts` moves into the repository with purchasing.
+New aggregates follow this shape.
 
 `kernel/state-machine.ts`
 
@@ -121,86 +121,7 @@ export class Money {
 }
 ```
 
-`mock-api/purchasing/purchase-order.ts`
-
-```ts
-import { DomainError } from '#kernel/domain-error.ts'
-import { assertTransition } from '#kernel/state-machine.ts'
-import type { Transitions } from '#kernel/state-machine.ts'
-
-export type PurchaseOrderStatus = 'draft' | 'pending_approval' | 'approved' | 'completed' | 'closed' | 'cancelled'
-
-const TRANSITIONS: Transitions<PurchaseOrderStatus> = {
-  draft: ['pending_approval', 'cancelled'],
-  pending_approval: ['approved', 'draft', 'cancelled'],
-  approved: ['completed', 'closed', 'cancelled'],
-  completed: ['approved'],
-  closed: [],
-  cancelled: [],
-}
-
-export interface PurchaseOrderLine {
-  readonly productId: string
-  readonly orderedQty: number
-  readonly receivedQty: number
-}
-
-export interface PurchaseOrderProps {
-  readonly id: string
-  readonly createdBy: string
-  readonly status: PurchaseOrderStatus
-  readonly lines: readonly PurchaseOrderLine[]
-}
-
-export class PurchaseOrder {
-  private props: PurchaseOrderProps
-
-  private constructor(props: PurchaseOrderProps) {
-    this.props = props
-  }
-
-  static restore(props: PurchaseOrderProps): PurchaseOrder {
-    return new PurchaseOrder(props)
-  }
-
-  get status(): PurchaseOrderStatus {
-    return this.props.status
-  }
-
-  submit(): void {
-    if (this.props.lines.length === 0) throw new DomainError('order_has_no_lines')
-    this.moveTo('pending_approval')
-  }
-
-  approve(approverId: string): void {
-    if (approverId === this.props.createdBy) throw new DomainError('self_approval_forbidden')
-    this.moveTo('approved')
-  }
-
-  receive(productId: string, quantity: number): void {
-    if (this.status !== 'approved') throw new DomainError('invalid_state', { from: this.status })
-    const line = this.props.lines.find((candidate) => candidate.productId === productId)
-    if (!line) throw new DomainError('line_not_found', { productId })
-    const remaining = line.orderedQty - line.receivedQty
-    if (!Number.isInteger(quantity) || quantity <= 0) throw new DomainError('invalid_quantity', { quantity })
-    if (quantity > remaining) throw new DomainError('over_receipt', { productId, remaining })
-    const lines = this.props.lines.map((candidate) =>
-      candidate === line ? { ...line, receivedQty: line.receivedQty + quantity } : candidate,
-    )
-    this.props = { ...this.props, lines }
-    if (lines.every((candidate) => candidate.receivedQty === candidate.orderedQty)) this.moveTo('completed')
-  }
-
-  toProps(): PurchaseOrderProps {
-    return this.props
-  }
-
-  private moveTo(next: PurchaseOrderStatus): void {
-    assertTransition(TRANSITIONS, this.props.status, next)
-    this.props = { ...this.props, status: next }
-  }
-}
-```
+`mock-api/purchasing/purchase-order.ts` and `purchase-order.test.ts` show an aggregate with its lines, its transition table, and a test of every row of that table, allowed and refused.
 
 ## Posting a stock document
 One Dexie read-write transaction covers all of it; an exception rolls everything back:

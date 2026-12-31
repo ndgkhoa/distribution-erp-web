@@ -6,12 +6,15 @@ import { useLocalDate } from '@/shared/composables/use-local-date'
 
 defineProps<{ entries: readonly DocumentHistoryEntry[] }>()
 
-const { t } = useI18n()
+const i18n = useI18n()
+const { t } = i18n
 const { formatDateTime } = useLocalDate()
 
 function describe({ field, from, to }: DocumentHistoryChange): string {
   const empty = t('history.empty')
-  return t('history.change', { field, from: from ?? empty, to: to ?? empty })
+  const key = `history.fields.${field}`
+  const name = i18n.te(key) ? t(key) : field
+  return t('history.change', { field: name, from: from ?? empty, to: to ?? empty })
 }
 </script>
 

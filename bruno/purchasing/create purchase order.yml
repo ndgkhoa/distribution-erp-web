@@ -1,0 +1,45 @@
+info:
+  name: create purchase order
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/purchase-orders'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "supplier_id": "partner-1",
+        "warehouse_id": "wh-hcm",
+        "expected_on": null,
+        "note": null,
+        "lines": [
+          {
+            "product_id": "product-du-001",
+            "unit_id": "unit-carton",
+            "quantity": 10,
+            "unit_price": 76800,
+            "discount_percent": 2.5
+          }
+        ]
+      }
+  auth:
+    type: bearer
+    token: '{{purchasingBuyerToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("prices the order", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.totals.net).to.equal(748800);
+          bru.setVar("purchaseOrderId", res.body.id);
+        });
+
+settings:
+  encodeUrl: true

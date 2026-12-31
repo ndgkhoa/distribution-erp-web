@@ -1,0 +1,34 @@
+info:
+  name: cancel purchase order
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/purchase-orders/:id/cancel'
+  params:
+    - name: id
+      value: '{{purchaseOrderId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 3,
+        "reason": "Ordered twice"
+      }
+  auth:
+    type: bearer
+    token: '{{purchasingBuyerToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("cancels before receipt", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("cancelled");
+        });
+
+settings:
+  encodeUrl: true

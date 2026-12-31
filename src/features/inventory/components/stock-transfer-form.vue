@@ -4,7 +4,6 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import StockTransferLineFields from '@/features/inventory/components/stock-transfer-line-fields.vue'
-import { useWarehouseOptions } from '@/features/inventory/composables/use-warehouse-options'
 import {
   toTransferFormValues,
   toTransferRequest,
@@ -19,6 +18,7 @@ import TextField from '@/shared/components/text-field.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
 import { useFieldError } from '@/shared/composables/use-field-error'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
+import { useWarehouseOptions } from '@/shared/composables/use-warehouse-options'
 
 const props = defineProps<{ transfer?: StockTransfer | undefined; isSaving: boolean; error: unknown }>()
 const emit = defineEmits<{ save: [request: StockTransferRequest]; cancel: [] }>()

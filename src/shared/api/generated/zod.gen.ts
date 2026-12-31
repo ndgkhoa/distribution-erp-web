@@ -365,6 +365,8 @@ export const zDocumentAction = z.enum([
     'reject',
     'dispatch',
     'receive',
+    'close',
+    'auto_approve',
     'cancel'
 ]);
 
@@ -517,6 +519,131 @@ export const zStockTransfer = z.object({
 
 export const zStockTransferPage = z.object({
     items: z.array(zStockTransferSummary),
+    total: z.int()
+});
+
+export const zPurchaseOrderStatus = z.enum([
+    'draft',
+    'pending_approval',
+    'approved',
+    'completed',
+    'closed',
+    'cancelled'
+]);
+
+/**
+ * How much of the order was received.
+ */
+export const zReceiptStatus = z.enum([
+    'none',
+    'partial',
+    'full'
+]);
+
+export const zPurchaseOrderAction = z.enum([
+    'edit',
+    'submit',
+    'approve',
+    'reject',
+    'receive',
+    'close',
+    'cancel'
+]);
+
+export const zPurchaseOrderAllowedAction = z.object({
+    action: zPurchaseOrderAction,
+    allowed: z.boolean(),
+    reason: z.string().optional()
+});
+
+export const zPurchaseOrderRequestLine = z.object({
+    product_id: z.string().min(1),
+    unit_id: z.string().min(1),
+    quantity: z.int().gte(1).lte(10000000),
+    unit_price: z.int().gte(0).lte(1000000000),
+    discount_percent: z.number().gte(0).lte(100)
+});
+
+export const zPurchaseOrderRequest = z.object({
+    supplier_id: z.string().min(1),
+    warehouse_id: z.string().min(1),
+    expected_on: z.iso.date().nullable(),
+    note: z.string().max(500).nullable(),
+    lines: z.array(zPurchaseOrderRequestLine).max(200)
+});
+
+export const zUpdatePurchaseOrderRequest = z.object({
+    version: z.int(),
+    supplier_id: z.string().min(1),
+    warehouse_id: z.string().min(1),
+    expected_on: z.iso.date().nullable(),
+    note: z.string().max(500).nullable(),
+    lines: z.array(zPurchaseOrderRequestLine).max(200)
+});
+
+export const zPurchaseOrderLine = z.object({
+    product: zStockProduct,
+    unit: zNamedReference,
+    units: z.array(zUnitConversion),
+    factor: z.int(),
+    quantity: z.int(),
+    ordered: z.int(),
+    received: z.int(),
+    open: z.int(),
+    vat_percent: z.number(),
+    unit_price: z.int().optional(),
+    discount_percent: z.number().optional(),
+    amount: z.int().optional()
+});
+
+export const zVatTotal = z.object({
+    percent: z.number(),
+    base: z.int(),
+    vat: z.int()
+});
+
+export const zOrderTotals = z.object({
+    net: z.int(),
+    vat: z.int(),
+    total: z.int(),
+    vat_by_rate: z.array(zVatTotal)
+});
+
+export const zPurchaseOrderSummary = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zPurchaseOrderStatus,
+    receipt_status: zReceiptStatus,
+    supplier: zNamedReference,
+    warehouse: zNamedReference,
+    ordered_on: z.iso.date(),
+    expected_on: z.iso.date().nullable(),
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    total: z.int().optional()
+});
+
+export const zPurchaseOrder = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zPurchaseOrderStatus,
+    receipt_status: zReceiptStatus,
+    supplier: zNamedReference,
+    warehouse: zNamedReference,
+    ordered_on: z.iso.date(),
+    expected_on: z.iso.date().nullable(),
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    version: z.int(),
+    note: z.string().nullable(),
+    lines: z.array(zPurchaseOrderLine),
+    totals: zOrderTotals.optional(),
+    history: z.array(zDocumentHistoryEntry),
+    allowed_actions: z.array(zPurchaseOrderAllowedAction)
+});
+
+export const zPurchaseOrderPage = z.object({
+    items: z.array(zPurchaseOrderSummary),
     total: z.int()
 });
 
@@ -1149,3 +1276,104 @@ export const zCancelStockTransferPath = z.object({
  * The changed transfer.
  */
 export const zCancelStockTransferResponse = zStockTransfer;
+
+export const zListPurchaseOrdersQuery = z.object({
+    q: z.string().max(100).optional(),
+    supplier_id: z.string().optional(),
+    warehouse_id: z.string().optional(),
+    product_id: z.string().optional(),
+    status: zPurchaseOrderStatus.optional(),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of purchase orders.
+ */
+export const zListPurchaseOrdersResponse = zPurchaseOrderPage;
+
+export const zCreatePurchaseOrderBody = zPurchaseOrderRequest;
+
+export const zCreatePurchaseOrderHeaders = z.object({
+    'Idempotency-Key': z.string().min(1).max(100)
+});
+
+/**
+ * The new order.
+ */
+export const zCreatePurchaseOrderResponse = zPurchaseOrder;
+
+export const zGetPurchaseOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The order.
+ */
+export const zGetPurchaseOrderResponse = zPurchaseOrder;
+
+export const zUpdatePurchaseOrderBody = zUpdatePurchaseOrderRequest;
+
+export const zUpdatePurchaseOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed order.
+ */
+export const zUpdatePurchaseOrderResponse = zPurchaseOrder;
+
+export const zSubmitPurchaseOrderBody = zDocumentStepRequest;
+
+export const zSubmitPurchaseOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed order.
+ */
+export const zSubmitPurchaseOrderResponse = zPurchaseOrder;
+
+export const zApprovePurchaseOrderBody = zDocumentStepRequest;
+
+export const zApprovePurchaseOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed order.
+ */
+export const zApprovePurchaseOrderResponse = zPurchaseOrder;
+
+export const zRejectPurchaseOrderBody = zDocumentStepWithReasonRequest;
+
+export const zRejectPurchaseOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed order.
+ */
+export const zRejectPurchaseOrderResponse = zPurchaseOrder;
+
+export const zCancelPurchaseOrderBody = zDocumentStepWithReasonRequest;
+
+export const zCancelPurchaseOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed order.
+ */
+export const zCancelPurchaseOrderResponse = zPurchaseOrder;
+
+export const zClosePurchaseOrderBody = zDocumentStepWithReasonRequest;
+
+export const zClosePurchaseOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed order.
+ */
+export const zClosePurchaseOrderResponse = zPurchaseOrder;
