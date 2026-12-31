@@ -10,11 +10,15 @@ import { router } from '@/app/router'
 import { guardSession } from '@/app/session-guard'
 import { configureApiClient } from '@/shared/api/api-client'
 import { usePreferencesStore } from '@/shared/composables/use-preferences-store'
+import { RESET_SAMPLE_DATA } from '@/shared/composables/use-sample-data'
 import { i18n } from '@/shared/i18n/i18n'
 
+const app = createApp(App)
+
 if (import.meta.env.VITE_API_MODE === 'mock') {
-  const { startMockApi } = await import('#mock-api/browser.ts')
+  const { resetSampleData, startMockApi } = await import('#mock-api/browser.ts')
   await startMockApi()
+  app.provide(RESET_SAMPLE_DATA, resetSampleData)
 }
 
 configureApiClient(() => {
@@ -23,7 +27,6 @@ configureApiClient(() => {
 })
 guardSession(router, queryClient)
 
-const app = createApp(App)
 app.use(createPinia()).use(VueQueryPlugin, { queryClient }).use(i18n).use(router)
 usePreferencesStore()
 await router.isReady()
