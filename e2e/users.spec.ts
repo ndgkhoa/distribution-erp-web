@@ -159,8 +159,9 @@ test('someone who cannot sign in can reset the sample data', async ({ page }) =>
   await page.getByRole('menuitem', { name: 'Đăng xuất' }).click()
 
   await page.getByRole('button', { name: 'Đặt lại dữ liệu mẫu' }).click()
+  const reload = page.waitForEvent('load')
   await page.getByRole('alertdialog').getByRole('button', { name: 'Đặt lại dữ liệu mẫu' }).click()
-  await expect(page.getByRole('alertdialog')).toBeHidden()
+  await reload
 
   await openAs(page, '/account', { email: 'sales@erp.example' })
   await expect(page.getByRole('heading', { name: 'Tài khoản của tôi' })).toBeVisible()
