@@ -1,0 +1,37 @@
+info:
+  name: post delivery
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/deliveries/:id/post'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  params:
+    - name: id
+      value: '{{deliveryId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 1
+      }
+  auth:
+    type: bearer
+    token: '{{salesKeeperToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("takes the goods out", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("posted");
+          expect(res.body.lines[0].open).to.equal(10);
+        });
+
+settings:
+  encodeUrl: true

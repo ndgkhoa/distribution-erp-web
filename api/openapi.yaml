@@ -2171,6 +2171,184 @@ paths:
                 $ref: '#/components/schemas/SalesOrder'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/deliveries:
+    get:
+      operationId: listDeliveries
+      tags: [sales]
+      summary: List deliveries, the latest first
+      description: |-
+        Needs `sale.read`. Warehouse staff see deliveries of their own warehouses, sales staff those of their own orders.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the number, of the number of the order or of the customer.
+          schema:
+            type: string
+            maxLength: 100
+        - name: order_id
+          in: query
+          schema:
+            type: string
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/DeliveryStatus'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of deliveries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createDelivery
+      tags: [sales]
+      summary: Write a delivery for a confirmed order
+      description: |-
+        Needs `stock.ship` in the warehouse of the order. A draft changes no stock.
+
+        Error codes: validation_failed (400), idempotency_key_missing (400), forbidden (403), not_found (404), invalid_state (409), delivery_has_no_goods (422), product_repeated (422), line_not_found (422), over_delivery (422), idempotency_key_reused (422).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryRequest'
+      responses:
+        '201':
+          description: The new delivery.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/deliveries/{id}:
+    get:
+      operationId: getDelivery
+      tags: [sales]
+      summary: Get a delivery with its lines and history
+      description: |-
+        Needs `sale.read`. Outside the scope of the user it is not_found.
+
+        Error codes: forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The delivery.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateDelivery
+      tags: [sales]
+      summary: Replace the content of a draft
+      description: |-
+        Needs `stock.ship`. The lines sent replace all lines.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), delivery_has_no_goods (422), product_repeated (422), line_not_found (422), over_delivery (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDeliveryRequest'
+      responses:
+        '200':
+          description: The changed delivery.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/deliveries/{id}/post:
+    post:
+      operationId: postDelivery
+      tags: [sales]
+      summary: Post the delivery
+      description: |-
+        Needs `stock.ship`. The goods leave the warehouse at their average cost, and the order no longer reserves them.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), over_delivery (422), idempotency_key_missing (400), idempotency_key_reused (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepRequest'
+      responses:
+        '200':
+          description: The posted delivery.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/deliveries/{id}/cancel:
+    post:
+      operationId: cancelDelivery
+      tags: [sales]
+      summary: Cancel the delivery
+      description: |-
+        A draft needs `stock.ship`; a posted delivery needs `sale.override`, and its goods come back at the cost they left with. The order reserves them again while it is open.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The cancelled delivery.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     Page:
@@ -3024,6 +3202,7 @@ components:
           post,
           confirm,
           deliver,
+          undo_delivery,
           close,
           auto_approve,
           cancel,
@@ -3671,6 +3850,220 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PurchaseOrderSummary'
+        total:
+          type: integer
+    DeliveryStatus:
+      type: string
+      enum: [draft, posted, cancelled]
+    DeliveryAction:
+      type: string
+      enum: [edit, post, cancel]
+    DeliveryAllowedAction:
+      type: object
+      required: [action, allowed]
+      properties:
+        action:
+          $ref: '#/components/schemas/DeliveryAction'
+        allowed:
+          type: boolean
+        reason:
+          type: string
+    DeliveryRequestLine:
+      type: object
+      required: [product_id, quantity]
+      properties:
+        product_id:
+          type: string
+          minLength: 1
+        quantity:
+          type: integer
+          description: In base units.
+          minimum: 0
+          maximum: 10000000
+    DeliveryRequest:
+      type: object
+      required: [order_id, recipient, note, lines]
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+        recipient:
+          type: [string, 'null']
+          description: Who takes the goods, for the printed voucher.
+          maxLength: 100
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/DeliveryRequestLine'
+    UpdateDeliveryRequest:
+      type: object
+      required: [version, recipient, note, lines]
+      properties:
+        version:
+          type: integer
+        recipient:
+          type: [string, 'null']
+          description: Who takes the goods, for the printed voucher.
+          maxLength: 100
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/DeliveryRequestLine'
+    DeliveryLine:
+      type: object
+      required: [product, ordered, open, requested, quantity]
+      properties:
+        product:
+          $ref: '#/components/schemas/StockProduct'
+        ordered:
+          type: integer
+        open:
+          type: integer
+          description: Still to deliver on the order now.
+        requested:
+          type: integer
+          description: What the order was waiting for when the delivery was posted; until then, what it waits for now.
+        quantity:
+          type: integer
+          description: In base units.
+        value:
+          type: integer
+          description: Cost of the goods, in dong. Only once posted, with `product.cost`.
+    DeliverySummary:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          order,
+          customer,
+          salesperson,
+          warehouse,
+          recipient,
+          created_by,
+          created_at,
+          posted_at,
+          line_count,
+        ]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/DeliveryStatus'
+        order:
+          description: Its name is the number of the order.
+          $ref: '#/components/schemas/NamedReference'
+        customer:
+          $ref: '#/components/schemas/NamedReference'
+        warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        salesperson:
+          description: Who wrote the order.
+          $ref: '#/components/schemas/NamedReference'
+        recipient:
+          type: [string, 'null']
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        posted_at:
+          type: [string, 'null']
+          format: date-time
+        line_count:
+          type: integer
+    Delivery:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          order,
+          customer,
+          salesperson,
+          warehouse,
+          recipient,
+          created_by,
+          created_at,
+          posted_at,
+          line_count,
+          delivery_address,
+          version,
+          note,
+          lines,
+          history,
+          allowed_actions,
+        ]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/DeliveryStatus'
+        order:
+          description: Its name is the number of the order.
+          $ref: '#/components/schemas/NamedReference'
+        customer:
+          $ref: '#/components/schemas/NamedReference'
+        warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        salesperson:
+          description: Who wrote the order.
+          $ref: '#/components/schemas/NamedReference'
+        recipient:
+          type: [string, 'null']
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        posted_at:
+          type: [string, 'null']
+          format: date-time
+        line_count:
+          type: integer
+        delivery_address:
+          type: string
+        version:
+          type: integer
+        note:
+          type: [string, 'null']
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryLine'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentHistoryEntry'
+        allowed_actions:
+          type: array
+          description: What this user may do now. The screen shows these and decides nothing itself.
+          items:
+            $ref: '#/components/schemas/DeliveryAllowedAction'
+    DeliveryPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliverySummary'
         total:
           type: integer
     SalesOrderStatus:

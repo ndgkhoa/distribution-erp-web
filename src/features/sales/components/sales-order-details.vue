@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import OrderDeliveries from '@/features/sales/components/order-deliveries.vue'
 import SalesOrderActions from '@/features/sales/components/sales-order-actions.vue'
 import SalesOrderLines from '@/features/sales/components/sales-order-lines.vue'
 import SalesOrderSheet from '@/features/sales/components/sales-order-sheet.vue'
@@ -61,6 +62,7 @@ const facts = computed(() => {
         </dl>
       </section>
       <SalesOrderLines :order="order" />
+      <OrderDeliveries :order-id="order.id" />
       <DocumentHistory :entries="order.history" />
     </template>
   </QueryState>

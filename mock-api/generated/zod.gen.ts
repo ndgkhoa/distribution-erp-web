@@ -372,6 +372,7 @@ export const zDocumentAction = z.enum([
     'post',
     'confirm',
     'deliver',
+    'undo_delivery',
     'close',
     'auto_approve',
     'cancel'
@@ -661,6 +662,93 @@ export const zPurchaseOrder = z.object({
 
 export const zPurchaseOrderPage = z.object({
     items: z.array(zPurchaseOrderSummary),
+    total: z.int()
+});
+
+export const zDeliveryStatus = z.enum([
+    'draft',
+    'posted',
+    'cancelled'
+]);
+
+export const zDeliveryAction = z.enum([
+    'edit',
+    'post',
+    'cancel'
+]);
+
+export const zDeliveryAllowedAction = z.object({
+    action: zDeliveryAction,
+    allowed: z.boolean(),
+    reason: z.string().optional()
+});
+
+export const zDeliveryRequestLine = z.object({
+    product_id: z.string().min(1),
+    quantity: z.int().gte(0).lte(10000000)
+});
+
+export const zDeliveryRequest = z.object({
+    order_id: z.string().min(1),
+    recipient: z.string().max(100).nullable(),
+    note: z.string().max(500).nullable(),
+    lines: z.array(zDeliveryRequestLine).min(1).max(200)
+});
+
+export const zUpdateDeliveryRequest = z.object({
+    version: z.int(),
+    recipient: z.string().max(100).nullable(),
+    note: z.string().max(500).nullable(),
+    lines: z.array(zDeliveryRequestLine).min(1).max(200)
+});
+
+export const zDeliveryLine = z.object({
+    product: zStockProduct,
+    ordered: z.int(),
+    open: z.int(),
+    requested: z.int(),
+    quantity: z.int(),
+    value: z.int().optional()
+});
+
+export const zDeliverySummary = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zDeliveryStatus,
+    order: zNamedReference,
+    customer: zNamedReference,
+    warehouse: zNamedReference,
+    salesperson: zNamedReference,
+    recipient: z.string().nullable(),
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    posted_at: z.iso.datetime().nullable(),
+    line_count: z.int()
+});
+
+export const zDelivery = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zDeliveryStatus,
+    order: zNamedReference,
+    customer: zNamedReference,
+    warehouse: zNamedReference,
+    salesperson: zNamedReference,
+    recipient: z.string().nullable(),
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    posted_at: z.iso.datetime().nullable(),
+    line_count: z.int(),
+    delivery_address: z.string(),
+    version: z.int(),
+    note: z.string().nullable(),
+    lines: z.array(zDeliveryLine),
+    history: z.array(zDocumentHistoryEntry),
+    allowed_actions: z.array(zDeliveryAllowedAction)
+});
+
+export const zDeliveryPage = z.object({
+    items: z.array(zDeliverySummary),
     total: z.int()
 });
 
@@ -1743,3 +1831,74 @@ export const zCloseSalesOrderPath = z.object({
  * The changed order.
  */
 export const zCloseSalesOrderResponse = zSalesOrder;
+
+export const zListDeliveriesQuery = z.object({
+    q: z.string().max(100).optional(),
+    order_id: z.string().optional(),
+    warehouse_id: z.string().optional(),
+    status: zDeliveryStatus.optional(),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of deliveries.
+ */
+export const zListDeliveriesResponse = zDeliveryPage;
+
+export const zCreateDeliveryBody = zDeliveryRequest;
+
+export const zCreateDeliveryHeaders = z.object({
+    'Idempotency-Key': z.string().min(1).max(100)
+});
+
+/**
+ * The new delivery.
+ */
+export const zCreateDeliveryResponse = zDelivery;
+
+export const zGetDeliveryPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The delivery.
+ */
+export const zGetDeliveryResponse = zDelivery;
+
+export const zUpdateDeliveryBody = zUpdateDeliveryRequest;
+
+export const zUpdateDeliveryPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed delivery.
+ */
+export const zUpdateDeliveryResponse = zDelivery;
+
+export const zPostDeliveryBody = zDocumentStepRequest;
+
+export const zPostDeliveryHeaders = z.object({
+    'Idempotency-Key': z.string().min(1).max(100)
+});
+
+export const zPostDeliveryPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The posted delivery.
+ */
+export const zPostDeliveryResponse = zDelivery;
+
+export const zCancelDeliveryBody = zDocumentStepWithReasonRequest;
+
+export const zCancelDeliveryPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The cancelled delivery.
+ */
+export const zCancelDeliveryResponse = zDelivery;

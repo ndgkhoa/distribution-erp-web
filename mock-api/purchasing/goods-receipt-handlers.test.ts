@@ -153,6 +153,26 @@ describe('/v1/goods-receipts', () => {
     expect((await currentOrder()).receipt_status).toBe('partial')
   })
 
+  it('cannot be cancelled while its goods are promised to a customer', async () => {
+    const receipt = await receive(168)
+    const [onHand] = await stockIn('wh-hcm')
+    const cartons = Math.floor(onHand / 24)
+    const lines = [{ product_id: WATER, unit_id: 'unit-carton', quantity: cartons, discount_percent: 0 }]
+    const body = {
+      customer_id: 'partner-8',
+      warehouse_id: 'wh-hcm',
+      delivery_address: '12 Lê Lợi',
+      expected_on: null,
+      note: null,
+      lines,
+    }
+    const { id } = await (await sendAs('sales', 'POST /v1/sales-orders', body)).json()
+    await sendAs('sales', `POST /v1/sales-orders/${id}/confirm`, { version: 1 })
+
+    expect(await codeFrom(sendStep('manager', receipt, 'cancel'))).toBe('stock_reserved')
+    expect((await stockIn('wh-hcm'))[0]).toBe(onHand)
+  })
+
   it('keeps receiving with the warehouse and its costs from the warehouse', async () => {
     const receipt = await receive(10)
     const path = `GET /v1/goods-receipts/${receipt.id}`

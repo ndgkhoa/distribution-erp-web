@@ -73,6 +73,9 @@ function showFailure(failure: unknown): void {
       <Button v-if="actions.has('edit')" variant="outline" as-child>
         <RouterLink :to="`/sales-orders/${order.id}/edit`">{{ t('sales.edit') }}</RouterLink>
       </Button>
+      <Button v-if="actions.has('deliver')" as-child>
+        <RouterLink :to="`/deliveries/new?order=${order.id}`">{{ t('deliveries.create') }}</RouterLink>
+      </Button>
       <Button
         v-if="actions.has('confirm')"
         type="button"

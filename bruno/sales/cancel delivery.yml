@@ -1,0 +1,34 @@
+info:
+  name: cancel delivery
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/deliveries/:id/cancel'
+  params:
+    - name: id
+      value: '{{deliveryId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 3,
+        "reason": "Customer was closed"
+      }
+  auth:
+    type: bearer
+    token: '{{salesManagerToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("brings the goods back", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("cancelled");
+        });
+
+settings:
+  encodeUrl: true

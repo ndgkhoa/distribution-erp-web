@@ -61,6 +61,34 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/deliveries/': RouteRecordInfo<
+      '/deliveries/',
+      '/deliveries',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/deliveries/[id]/': RouteRecordInfo<
+      '/deliveries/[id]/',
+      '/deliveries/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/deliveries/[id]/edit': RouteRecordInfo<
+      '/deliveries/[id]/edit',
+      '/deliveries/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/deliveries/new': RouteRecordInfo<
+      '/deliveries/new',
+      '/deliveries/new',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/login': RouteRecordInfo<
       '/login',
       '/login',
@@ -325,6 +353,38 @@ declare module 'vue-router/auto-routes' {
     'src/pages/change-password.vue': {
       routes:
         | '/change-password'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/deliveries/index.vue': {
+      routes:
+        | '/deliveries/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/deliveries/[id]/index.vue': {
+      routes:
+        | '/deliveries/[id]/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/deliveries/[id]/edit.vue': {
+      routes:
+        | '/deliveries/[id]/edit'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/deliveries/new.vue': {
+      routes:
+        | '/deliveries/new'
       views:
         | never
       pathParamNames:

@@ -1,0 +1,35 @@
+info:
+  name: deliver more than ordered
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/deliveries'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "order_id": "{{deliveredOrderId}}",
+        "recipient": "Ly Hoang Phuc",
+        "note": null,
+        "lines": [{ "product_id": "product-gv-004", "quantity": 41 }]
+      }
+  auth:
+    type: bearer
+    token: '{{salesKeeperToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("refuses more than is open", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.code).to.equal("over_delivery");
+        });
+
+settings:
+  encodeUrl: true

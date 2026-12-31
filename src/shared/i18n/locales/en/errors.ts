@@ -35,9 +35,11 @@ export const problems: Messages['problems'] = {
   supplier_inactive: 'The supplier is no longer active. Choose another one.',
   already_received: 'Goods were received, so it cannot be cancelled. Close it to stop waiting for the rest.',
   invalid_amount: 'The amount is larger than the system can handle.',
+  over_delivery: 'More than the order still waits for. Reload the page to see the new figures.',
+  delivery_has_no_goods: 'The delivery has no goods.',
   over_receipt: 'More than the order still expects. Reload the page to see the new figures.',
   receipt_has_no_goods: 'The receipt has no goods yet.',
-  line_not_found: 'A product is not on the purchase order.',
+  line_not_found: 'A product is not on the order.',
   warehouse_holds_stock: 'The warehouse still holds stock. Move it elsewhere first.',
 }
 

@@ -80,6 +80,8 @@ Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `pa
 - Made from a confirmed sales order; partial deliveries are allowed; never more than the quantity still open.
 - Posting lowers stock on hand and the reservation together, and records the cost of goods at the average cost of that moment.
 - Cancelling returns the goods at the same cost, and reserves them again if the order is open.
+- **Decision:** warehouse staff write and post a delivery and may cancel their draft; a posted delivery is cancelled by someone with `sale.override`. Sales staff see the deliveries of their own orders and change none.
+- **Decision:** quantities are in base units, as on a receipt. The delivery goes to the address on the order and may name who takes the goods.
 
 ## Stock transfer
 
@@ -171,6 +173,7 @@ Receipt and delivery prints follow forms 01-VT and 02-VT of Circular 99/2025/TT-
 
 - Printed papers are in Vietnamese, whatever the language of the screen.
 - **Decision:** "Theo chứng từ" is what the supplier brought, accepted plus rejected; "Thực nhập" is what was accepted.
+- **Decision:** on a delivery "Yêu cầu" is what the order was still waiting for when it was posted, "Thực xuất" what left. The price is the cost of the goods, not the sale price, because the form records stock.
 - Debit and credit accounts, the deliverer, the place of the warehouse and the attachments stay dotted: v1 does not record them.
 - Without `product.cost` the price and amount stay blank, for the accountant to fill in.
 - A paper that is not valid says so under its title: a draft, an order waiting for approval, a cancelled document.

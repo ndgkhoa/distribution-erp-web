@@ -48,3 +48,22 @@ test('a confirmed sales order prints where it goes and what it costs', async ({ 
   await expect(sheet).toContainText('Giao đến:')
   await expect(sheet).not.toContainText('Bản nháp')
 })
+
+test('a delivery prints on form 02-VT with its cost', async ({ page }) => {
+  await openToPrint(page, '/deliveries/do-2026-00001', 'manager@erp.example')
+  const sheet = page.getByRole('article')
+
+  await expect(sheet.getByRole('heading', { name: 'PHIẾU XUẤT KHO' })).toBeVisible()
+  await expect(sheet).toContainText('Mẫu số 02 - VT')
+  await expect(sheet).toContainText('Lý Hoàng Phúc')
+  await expect(sheet).toContainText('bán hàng theo đơn số SO-2026-00001')
+  await expect(sheet).toContainText('Giám đốc')
+  await expect(sheet).toContainText(/ đồng/)
+})
+
+test('the delivery voucher of sales staff shows no cost', async ({ page }) => {
+  await openToPrint(page, '/deliveries/do-2026-00001', 'sales@erp.example')
+
+  await expect(page.getByRole('article')).toContainText('Nước rửa chén')
+  await expect(page.getByRole('article')).not.toContainText(/ đồng/)
+})

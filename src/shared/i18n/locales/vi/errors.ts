@@ -34,9 +34,11 @@ export const problems = {
   supplier_inactive: 'Nhà cung cấp đã ngừng giao dịch. Hãy chọn nhà cung cấp khác.',
   already_received: 'Đơn đã nhận hàng nên không hủy được. Hãy đóng đơn nếu không chờ phần còn lại.',
   invalid_amount: 'Số tiền vượt quá mức hệ thống tính được.',
+  over_delivery: 'Số giao vượt quá phần đơn còn phải giao. Hãy tải lại trang để xem số mới.',
+  delivery_has_no_goods: 'Phiếu chưa có hàng nào.',
   over_receipt: 'Số nhận vượt quá phần đơn còn chờ. Hãy tải lại trang để xem số mới.',
   receipt_has_no_goods: 'Phiếu chưa có hàng nào.',
-  line_not_found: 'Có sản phẩm không nằm trong đơn mua.',
+  line_not_found: 'Có sản phẩm không nằm trong đơn.',
   warehouse_holds_stock: 'Kho còn hàng nên chưa ngừng dùng được. Hãy chuyển hết hàng đi trước.',
 }
 

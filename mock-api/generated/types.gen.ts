@@ -483,7 +483,7 @@ export type DocumentHistoryChange = {
     to: string | null;
 };
 
-export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'take_back' | 'post' | 'confirm' | 'deliver' | 'close' | 'auto_approve' | 'cancel';
+export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'take_back' | 'post' | 'confirm' | 'deliver' | 'undo_delivery' | 'close' | 'auto_approve' | 'cancel';
 
 export type DocumentHistoryEntry = {
     id: string;
@@ -845,6 +845,121 @@ export type PurchaseOrder = {
 
 export type PurchaseOrderPage = {
     items: Array<PurchaseOrderSummary>;
+    total: number;
+};
+
+export type DeliveryStatus = 'draft' | 'posted' | 'cancelled';
+
+export type DeliveryAction = 'edit' | 'post' | 'cancel';
+
+export type DeliveryAllowedAction = {
+    action: DeliveryAction;
+    allowed: boolean;
+    reason?: string;
+};
+
+export type DeliveryRequestLine = {
+    product_id: string;
+    /**
+     * In base units.
+     */
+    quantity: number;
+};
+
+export type DeliveryRequest = {
+    order_id: string;
+    /**
+     * Who takes the goods, for the printed voucher.
+     */
+    recipient: string | null;
+    note: string | null;
+    lines: Array<DeliveryRequestLine>;
+};
+
+export type UpdateDeliveryRequest = {
+    version: number;
+    /**
+     * Who takes the goods, for the printed voucher.
+     */
+    recipient: string | null;
+    note: string | null;
+    lines: Array<DeliveryRequestLine>;
+};
+
+export type DeliveryLine = {
+    product: StockProduct;
+    ordered: number;
+    /**
+     * Still to deliver on the order now.
+     */
+    open: number;
+    /**
+     * What the order was waiting for when the delivery was posted; until then, what it waits for now.
+     */
+    requested: number;
+    /**
+     * In base units.
+     */
+    quantity: number;
+    /**
+     * Cost of the goods, in dong. Only once posted, with `product.cost`.
+     */
+    value?: number;
+};
+
+export type DeliverySummary = {
+    id: string;
+    number: string;
+    status: DeliveryStatus;
+    /**
+     * Its name is the number of the order.
+     */
+    order: NamedReference;
+    customer: NamedReference;
+    warehouse: NamedReference;
+    /**
+     * Who wrote the order.
+     */
+    salesperson: NamedReference;
+    recipient: string | null;
+    created_by: NamedReference;
+    created_at: string;
+    posted_at: string | null;
+    line_count: number;
+};
+
+export type Delivery = {
+    id: string;
+    number: string;
+    status: DeliveryStatus;
+    /**
+     * Its name is the number of the order.
+     */
+    order: NamedReference;
+    customer: NamedReference;
+    warehouse: NamedReference;
+    /**
+     * Who wrote the order.
+     */
+    salesperson: NamedReference;
+    recipient: string | null;
+    created_by: NamedReference;
+    created_at: string;
+    posted_at: string | null;
+    line_count: number;
+    delivery_address: string;
+    version: number;
+    note: string | null;
+    lines: Array<DeliveryLine>;
+    history: Array<DocumentHistoryEntry>;
+    /**
+     * What this user may do now. The screen shows these and decides nothing itself.
+     */
+    allowed_actions: Array<DeliveryAllowedAction>;
+};
+
+export type DeliveryPage = {
+    items: Array<DeliverySummary>;
     total: number;
 };
 
@@ -3390,3 +3505,183 @@ export type CloseSalesOrderResponses = {
 };
 
 export type CloseSalesOrderResponse = CloseSalesOrderResponses[keyof CloseSalesOrderResponses];
+
+export type ListDeliveriesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the number, of the number of the order or of the customer.
+         */
+        q?: string;
+        order_id?: string;
+        warehouse_id?: string;
+        status?: DeliveryStatus;
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/deliveries';
+};
+
+export type ListDeliveriesErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListDeliveriesError = ListDeliveriesErrors[keyof ListDeliveriesErrors];
+
+export type ListDeliveriesResponses = {
+    /**
+     * One page of deliveries.
+     */
+    200: DeliveryPage;
+};
+
+export type ListDeliveriesResponse = ListDeliveriesResponses[keyof ListDeliveriesResponses];
+
+export type CreateDeliveryData = {
+    body: DeliveryRequest;
+    headers: {
+        /**
+         * A new random value for every document; a repeat with the same value returns the first result.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/deliveries';
+};
+
+export type CreateDeliveryErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CreateDeliveryError = CreateDeliveryErrors[keyof CreateDeliveryErrors];
+
+export type CreateDeliveryResponses = {
+    /**
+     * The new delivery.
+     */
+    201: Delivery;
+};
+
+export type CreateDeliveryResponse = CreateDeliveryResponses[keyof CreateDeliveryResponses];
+
+export type GetDeliveryData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/deliveries/{id}';
+};
+
+export type GetDeliveryErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetDeliveryError = GetDeliveryErrors[keyof GetDeliveryErrors];
+
+export type GetDeliveryResponses = {
+    /**
+     * The delivery.
+     */
+    200: Delivery;
+};
+
+export type GetDeliveryResponse = GetDeliveryResponses[keyof GetDeliveryResponses];
+
+export type UpdateDeliveryData = {
+    body: UpdateDeliveryRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/deliveries/{id}';
+};
+
+export type UpdateDeliveryErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdateDeliveryError = UpdateDeliveryErrors[keyof UpdateDeliveryErrors];
+
+export type UpdateDeliveryResponses = {
+    /**
+     * The changed delivery.
+     */
+    200: Delivery;
+};
+
+export type UpdateDeliveryResponse = UpdateDeliveryResponses[keyof UpdateDeliveryResponses];
+
+export type PostDeliveryData = {
+    body: DocumentStepRequest;
+    headers: {
+        /**
+         * A new random value for every document; a repeat with the same value returns the first result.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/deliveries/{id}/post';
+};
+
+export type PostDeliveryErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type PostDeliveryError = PostDeliveryErrors[keyof PostDeliveryErrors];
+
+export type PostDeliveryResponses = {
+    /**
+     * The posted delivery.
+     */
+    200: Delivery;
+};
+
+export type PostDeliveryResponse = PostDeliveryResponses[keyof PostDeliveryResponses];
+
+export type CancelDeliveryData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/deliveries/{id}/cancel';
+};
+
+export type CancelDeliveryErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CancelDeliveryError = CancelDeliveryErrors[keyof CancelDeliveryErrors];
+
+export type CancelDeliveryResponses = {
+    /**
+     * The cancelled delivery.
+     */
+    200: Delivery;
+};
+
+export type CancelDeliveryResponse = CancelDeliveryResponses[keyof CancelDeliveryResponses];

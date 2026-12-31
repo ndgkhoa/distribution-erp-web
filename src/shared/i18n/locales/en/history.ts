@@ -7,6 +7,7 @@ export const history: Messages['history'] = {
   empty: 'empty',
   fields: {
     receipt: 'Receipt',
+    delivery: 'Delivery',
     supplier: 'Supplier',
     customer: 'Customer',
     delivery_address: 'Delivery address',
@@ -24,6 +25,7 @@ export const history: Messages['history'] = {
     receive: 'Received',
     confirm: 'Confirmed',
     deliver: 'Goods delivered',
+    undo_delivery: 'Delivery cancelled',
     close: 'Closed',
     auto_approve: 'Approved, being below the limit',
     open: 'Opened',

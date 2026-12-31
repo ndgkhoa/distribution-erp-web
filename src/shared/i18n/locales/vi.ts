@@ -1,4 +1,5 @@
 import { counts } from '@/shared/i18n/locales/vi/counts'
+import { deliveries } from '@/shared/i18n/locales/vi/deliveries'
 import { problems, validation } from '@/shared/i18n/locales/vi/errors'
 import { history } from '@/shared/i18n/locales/vi/history'
 import { orders } from '@/shared/i18n/locales/vi/orders'
@@ -163,6 +164,7 @@ export const vi = {
   orders,
   receipts,
   sales,
+  deliveries,
   prints,
   print: 'In',
   transfers,

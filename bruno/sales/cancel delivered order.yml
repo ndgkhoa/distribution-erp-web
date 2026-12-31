@@ -1,0 +1,33 @@
+info:
+  name: cancel delivered order
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/sales-orders/:id/cancel'
+  params:
+    - name: id
+      value: '{{deliveredOrderId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": {{deliveredOrderVersion}},
+        "reason": "End of the check"
+      }
+  auth:
+    type: bearer
+    token: '{{salesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("releases the goods for the next run", function() {
+          expect(res.status).to.equal(200);
+        });
+
+settings:
+  encodeUrl: true

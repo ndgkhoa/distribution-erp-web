@@ -1,0 +1,36 @@
+info:
+  name: create delivery
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/deliveries'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "order_id": "{{deliveredOrderId}}",
+        "recipient": "Ly Hoang Phuc",
+        "note": null,
+        "lines": [{ "product_id": "product-gv-004", "quantity": 30 }]
+      }
+  auth:
+    type: bearer
+    token: '{{salesKeeperToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("writes a draft", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.status).to.equal("draft");
+          bru.setVar("deliveryId", res.body.id);
+        });
+
+settings:
+  encodeUrl: true

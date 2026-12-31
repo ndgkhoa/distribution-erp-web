@@ -1,0 +1,39 @@
+info:
+  name: create sales order to deliver
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/sales-orders'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "customer_id": "partner-10",
+        "warehouse_id": "wh-hcm",
+        "delivery_address": "12 Le Loi",
+        "expected_on": null,
+        "note": null,
+        "lines": [
+          { "product_id": "product-gv-004", "unit_id": "unit-carton", "quantity": 1, "discount_percent": 0 }
+        ]
+      }
+  auth:
+    type: bearer
+    token: '{{salesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("writes an order", function() {
+          expect(res.status).to.equal(201);
+          bru.setVar("deliveredOrderId", res.body.id);
+        });
+
+settings:
+  encodeUrl: true

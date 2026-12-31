@@ -1,0 +1,32 @@
+info:
+  name: confirm sales order to deliver
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/sales-orders/:id/confirm'
+  params:
+    - name: id
+      value: '{{deliveredOrderId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 1
+      }
+  auth:
+    type: bearer
+    token: '{{salesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("reserves the goods", function() {
+          expect(res.status).to.equal(200);
+        });
+
+settings:
+  encodeUrl: true

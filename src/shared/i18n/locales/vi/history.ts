@@ -5,6 +5,7 @@ export const history = {
   empty: 'trống',
   fields: {
     receipt: 'Phiếu nhập',
+    delivery: 'Phiếu xuất',
     supplier: 'Nhà cung cấp',
     customer: 'Khách hàng',
     delivery_address: 'Địa chỉ giao',
@@ -22,6 +23,7 @@ export const history = {
     receive: 'Nhận hàng',
     confirm: 'Xác nhận đơn',
     deliver: 'Giao hàng',
+    undo_delivery: 'Hủy giao hàng',
     close: 'Đóng đơn',
     auto_approve: 'Tự duyệt vì dưới mức cần duyệt',
     open: 'Mở phiếu',

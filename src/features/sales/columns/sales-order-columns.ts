@@ -37,7 +37,7 @@ export function createSalesOrderColumns({
       id: 'customer',
       header: t('sales.customer'),
       enableSorting: false,
-      cell: ({ getValue }) => h('span', { class: 'block min-w-36 whitespace-normal' }, getValue()),
+      cell: ({ getValue }) => h('span', { class: 'block min-w-32 whitespace-normal' }, getValue()),
     }),
     column.accessor('warehouse.name', {
       id: 'warehouse',

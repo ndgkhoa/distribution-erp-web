@@ -1,6 +1,6 @@
 # Phase 7: Sales
 
-**Status:** In progress (5/9)
+**Status:** Done (9/9)
 
 **Screens:** 14–17, 23–24
 **Rules:** [sales order](../../docs/business-rules.md#sales-order), [delivery](../../docs/business-rules.md#delivery)
@@ -19,13 +19,13 @@
 ## Done when
 - [x] A transfer cannot take goods reserved for a sales order
 - [x] Two orders for the last units: one is confirmed, the other is refused naming the short line
-- [ ] Reserved equals the open quantity of confirmed orders after any sequence
+- [x] Reserved equals the open quantity of confirmed orders after any sequence
 - [x] A discount above the limit is refused without `sale.override`
 - [x] Sales staff cannot open a colleague's order, even by URL
 - [x] Sales orders can be written, confirmed, closed, cancelled and printed on screen
-- [ ] Goods are delivered in parts and taken back at the same cost
-- [ ] A delivery prints on form 02-VT
-- [ ] Playwright: the full flow from buying to delivering
+- [x] Goods are delivered in parts and taken back at the same cost
+- [x] A delivery prints on form 02-VT
+- [x] Playwright: the full flow from buying to delivering
 
 ## Risks
 - Copying purchasing and diverging. Extract what is truly the same only now, with two real cases.
