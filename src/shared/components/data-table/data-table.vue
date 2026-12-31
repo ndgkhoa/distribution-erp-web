@@ -29,6 +29,7 @@ const props = defineProps<{
   name: string
   label: string
   columns: ListColumn<Row>[]
+  numericColumns?: readonly string[]
   rows: readonly Row[] | undefined
   total: number
   page: number
@@ -86,6 +87,10 @@ function toggleColumn(id: string): void {
   visibility.value = { ...visibility.value, [id]: visibility.value[id] === false }
 }
 
+function isNumeric(id: string): boolean {
+  return props.numericColumns?.includes(id) ?? false
+}
+
 function sortBy(id: string): void {
   emit('sort', props.sort === id ? `-${id}` : id)
 }
@@ -108,6 +113,7 @@ function sortBy(id: string): void {
               v-for="header in group.headers"
               :key="header.id"
               class="px-4"
+              :class="isNumeric(header.column.id) && 'text-right'"
               :aria-sort="ARIA_SORT[header.column.getIsSorted() || 'none']"
             >
               <SortableHeader
@@ -126,7 +132,12 @@ function sortBy(id: string): void {
         </TableHeader>
         <TableBody class="transition-opacity" :class="isFetching && rows && 'opacity-60'">
           <TableRow v-for="row in table.getRowModel().rows" :key="row.id">
-            <TableCell v-for="cell in row.getVisibleCells()" :key="cell.id" class="h-11 px-4 py-1">
+            <TableCell
+              v-for="cell in row.getVisibleCells()"
+              :key="cell.id"
+              class="h-11 px-4 py-1"
+              :class="isNumeric(cell.column.id) && 'text-right tabular-nums'"
+            >
               <FlexRender :cell="cell" />
             </TableCell>
             <TableCell v-if="$slots.actions" class="px-4 py-1 text-right">

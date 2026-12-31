@@ -19,6 +19,7 @@ export const SAMPLE_CATEGORIES: readonly ReferenceRecord[] = [
 export const SAMPLE_UNITS: readonly ReferenceRecord[] = [
   { id: 'unit-bottle', name: 'Chai', isActive: true },
   { id: 'unit-can', name: 'Lon', isActive: true },
+  { id: 'unit-pack', name: 'Lốc', isActive: true },
   { id: 'unit-packet', name: 'Gói', isActive: true },
   { id: 'unit-box', name: 'Hộp', isActive: true },
   { id: 'unit-carton', name: 'Thùng', isActive: true },

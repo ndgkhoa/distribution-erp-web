@@ -68,6 +68,34 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/products/': RouteRecordInfo<
+      '/products/',
+      '/products',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/products/[id]/': RouteRecordInfo<
+      '/products/[id]/',
+      '/products/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/products/[id]/edit': RouteRecordInfo<
+      '/products/[id]/edit',
+      '/products/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/products/new': RouteRecordInfo<
+      '/products/new',
+      '/products/new',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/settings': RouteRecordInfo<
       '/settings',
       '/settings',
@@ -130,6 +158,38 @@ declare module 'vue-router/auto-routes' {
     'src/pages/login.vue': {
       routes:
         | '/login'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/products/index.vue': {
+      routes:
+        | '/products/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/products/[id]/index.vue': {
+      routes:
+        | '/products/[id]/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/products/[id]/edit.vue': {
+      routes:
+        | '/products/[id]/edit'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/products/new.vue': {
+      routes:
+        | '/products/new'
       views:
         | never
       pathParamNames:

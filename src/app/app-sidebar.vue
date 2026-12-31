@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { menuFor } from '@/app/main-menu'
+import { locate, menuFor } from '@/app/main-menu'
 import AppLogo from '@/shared/components/app-logo.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
 import {
@@ -25,6 +25,7 @@ const router = useRouter()
 const { can } = useCurrentUser()
 const { setOpenMobile } = useSidebar()
 const groups = computed(() => menuFor(can))
+const openItemPath = computed(() => locate(route.path)?.item.path)
 
 function isBuilt(path: string): boolean {
   return router.resolve(path).name !== '/[...path]'
@@ -53,7 +54,7 @@ function isBuilt(path: string): boolean {
                 v-if="isBuilt(item.path)"
                 as-child
                 class="h-9 data-[active=true]:bg-sidebar-primary/15 dark:data-[active=true]:bg-sidebar-primary/25"
-                :is-active="route.path === item.path"
+                :is-active="openItemPath === item.path"
                 :tooltip="t(`menu.items.${item.key}`)"
               >
                 <RouterLink :to="item.path" @click="setOpenMobile(false)">

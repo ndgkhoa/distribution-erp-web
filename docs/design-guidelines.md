@@ -21,7 +21,7 @@ State is never shown by colour alone: add an icon or a word.
 ## Type
 - Be Vietnam Pro, served from our own bundle, because its Vietnamese marks stay clear at small sizes. Weights 400, 500, 600.
 - Page title `text-2xl`, section `text-base` or `text-lg`, body and tables `text-sm`, captions `text-xs`. Nothing smaller.
-- Money and quantities: `tabular-nums`, right-aligned.
+- Money and quantities: `tabular-nums`, right-aligned. In a `DataTable`, name the column in `numericColumns`.
 
 ## Space
 - Steps of 4 px. Page padding 16 px on phones, 24 px from `md`; 16 px between cards.
@@ -31,6 +31,8 @@ State is never shown by colour alone: add an icon or a word.
 ## Behaviour
 - One primary button per screen; the others are `outline` or `ghost`.
 - Lucide icons only, 16 px beside text. An icon without text needs an `aria-label`.
+- A long form is a page of its own, in one `FormSection` per subject; a short one is a dialog.
+- Entering a number field selects its content, so typing replaces it.
 - A label above every field; the error below it, with an icon. An error of the whole form goes above the fields.
 - A button that is working shows a spinner and is disabled.
 - The breadcrumb in the header reads group, menu entry, record. The group is plain text, because it has no page. On phones only the current page shows.

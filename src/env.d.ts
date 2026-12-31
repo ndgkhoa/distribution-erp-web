@@ -19,7 +19,11 @@ declare module 'vue-router' {
       | 'signIn.title'
       | 'notFound.title'
       | 'menu.items.users'
+      | 'menu.items.products'
       | 'menu.items.settings'
+      | 'products.create'
+      | 'products.details'
+      | 'products.edit'
       | 'temporaryPassword.title'
   }
 }

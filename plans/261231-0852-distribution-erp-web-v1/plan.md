@@ -1,8 +1,8 @@
 # distribution-erp-web v1
 
-**Now:** phase 4, products.
+**Now:** phase 4, partners.
 
-**Next:** partners, then stock (phase 5).
+**Next:** stock (phase 5).
 
 The status of a phase is counted from its ticked items by `bun run plan`; a commit where they differ is refused.
 
@@ -11,7 +11,7 @@ The status of a phase is counted from its ticked items by `bun run plan`; a comm
 | 1 | [Project setup](phase-01-project-setup.md): Vite, TypeScript, lint and boundaries, Tailwind, shadcn-vue, i18n, test runners, Docker, CI | Done (5/5) |
 | 2 | [Contract, kernel, and mock API base](phase-02-api-foundation-and-identity.md): errors, idempotency, transactions, sessions, permissions, seed, HTTP server, Bruno | Done (7/7) |
 | 3 | [App shell](phase-03-app-shell-and-shared-components.md): sign in, refresh, guards, layout, DataTable, form fields, page states | Done (22/22) |
-| 4 | [Catalogue, partners, users, settings](phase-04-settings-catalog-partners-users.md) | In progress (7/14) |
+| 4 | [Catalogue, partners, users, settings](phase-04-settings-catalog-partners-users.md) | In progress (11/14) |
 | 5 | [Stock](phase-05-inventory.md): ledger, balances, average cost, counts, transfers | Not started (0/6) |
 | 6 | [Purchasing](phase-06-purchasing.md): orders, approval, receipts, print | Not started (0/8) |
 | 7 | [Sales](phase-07-sales.md): orders, reservation, deliveries, print | Not started (0/5) |

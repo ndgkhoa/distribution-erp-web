@@ -1,6 +1,6 @@
 # Phase 4: Settings, catalogue, partners, users
 
-**Status:** In progress (7/14)
+**Status:** In progress (11/14)
 
 **Goal:** the records that documents refer to.
 **Screens:** 4–6 products, 18–19 partners, 20 users, 30 settings
@@ -25,13 +25,13 @@ For each area: contract → service → handlers → Bruno → screens. Plain re
 - [x] Settings: warehouses, categories, units, VAT rates over time, limits
 - [x] Settings: delete what nothing uses, confirm before a warehouse goes out of use, row actions in a menu
 - [x] Products, API: search, create, change, stop, delete, image; a category or unit on a product cannot be deleted
-- [ ] Products, list: search, category and status filters, image
-- [ ] Products, form: units, prices, VAT, image
-- [ ] Products, detail
+- [x] Products, list: search, category and status filters, image
+- [x] Products, form: units, prices, VAT, image
+- [x] Products, detail: facts, prices per unit; stock and movements join it in phase 5
 - [ ] Partners
 
 ## Done when
-- [ ] Without `product.cost`, no response contains a cost
+- [x] Without `product.cost`, no product response contains a cost
 - [ ] Unique SKU, barcode and tax code, refused by the API with the error on the field
 - [ ] A record in use can be deactivated, not deleted; a used conversion factor cannot change
 - [x] VAT periods of one category cannot overlap

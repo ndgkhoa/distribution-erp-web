@@ -14,6 +14,8 @@ test.beforeEach(async ({ page }) => {
 
 for (const { path, action } of [
   { path: '/users', action: 'Thêm người dùng' },
+  { path: '/products', action: 'Cột' },
+  { path: '/products/product-du-005', action: 'Thao tác với Nước cam Vườn Nắng 330 ml' },
   { path: '/settings?tab=warehouses', action: 'Thêm kho' },
   { path: '/settings?tab=categories', action: 'Thêm nhóm hàng' },
   { path: '/settings?tab=units', action: 'Thêm đơn vị tính' },

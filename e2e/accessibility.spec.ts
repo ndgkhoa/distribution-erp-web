@@ -5,6 +5,9 @@ import { expect, test } from '@playwright/test'
 const SCREENS = [
   { path: '/', shows: 'Hệ thống' },
   { path: '/users', shows: 'Đỗ Văn Nam' },
+  { path: '/products', shows: 'Bánh quy bơ' },
+  { path: '/products/product-du-005', shows: 'Nước cam Vườn Nắng' },
+  { path: '/products/product-du-005/edit', shows: 'Số lượng quy đổi' },
   { path: '/account', shows: 'admin@erp.example' },
   { path: '/settings?tab=warehouses', shows: 'Kho Long Biên' },
   { path: '/settings?tab=vat', shows: 'Đang áp dụng' },

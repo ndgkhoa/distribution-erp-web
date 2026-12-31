@@ -1,3 +1,4 @@
+import { products } from '@/shared/i18n/locales/vi/products'
 import { settings } from '@/shared/i18n/locales/vi/settings'
 
 export const vi = {
@@ -139,7 +140,10 @@ export const vi = {
     description: 'Bạn đang dùng mật khẩu tạm. Hãy đổi mật khẩu để bắt đầu làm việc.',
   },
   delete: 'Xóa',
+  products,
   settings,
+  money: '{amount} đ',
+  choose: 'Chọn…',
   signOut: 'Đăng xuất',
   roles: {
     admin: 'Quản trị',
@@ -156,7 +160,9 @@ export const vi = {
     forbidden: 'Bạn không có quyền làm việc này',
     self_change_forbidden: 'Bạn không thể tự khóa hoặc tự đổi vai trò của mình',
     password_unchanged: 'Mật khẩu mới phải khác mật khẩu hiện tại',
-    record_in_use: 'Đang được dùng nên không xóa được. Hãy chọn Ngừng dùng.',
+    record_in_use: 'Đang được dùng nên không xóa được. Bạn có thể ngừng dùng thay vì xóa.',
+    image_too_large: 'Hình lớn hơn 2 MB. Hãy chọn hình nhỏ hơn.',
+    image_format_unsupported: 'Chỉ nhận hình JPG, PNG hoặc WebP.',
     rate_started: 'Mức thuế đã có hiệu lực nên không xóa được',
     rate_ended: 'Mức thuế đã hết hạn nên không sửa được',
     not_found: 'Không còn tìm thấy mục này. Hãy tải lại trang.',
@@ -172,6 +178,10 @@ export const vi = {
     period_overlaps: 'Trùng với một mức thuế khác. Hãy đặt ngày kết thúc cho mức đó trước.',
     in_the_past: 'Phải từ hôm nay trở đi',
     before_start: 'Phải từ ngày bắt đầu trở đi',
+    not_available: 'Không còn dùng được. Hãy chọn mục khác.',
+    unit_repeated: 'Mỗi đơn vị chỉ được dùng một lần, kể cả đơn vị cơ bản',
+    conversion_incomplete: 'Mỗi dòng cần một đơn vị và số lượng từ 2 trở lên',
+    number_too_small: 'Phải từ {minimum} trở lên',
     invalid_format: 'Không đúng định dạng',
     too_small: 'Cần ít nhất {minimum} ký tự',
   },

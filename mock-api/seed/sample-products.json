@@ -95,7 +95,7 @@
     "baseUnit": "unit-can",
     "conversions": [
       {
-        "unit": "unit-packet",
+        "unit": "unit-pack",
         "factor": 6
       },
       {
@@ -121,7 +121,7 @@
     "baseUnit": "unit-can",
     "conversions": [
       {
-        "unit": "unit-packet",
+        "unit": "unit-pack",
         "factor": 6
       },
       {
