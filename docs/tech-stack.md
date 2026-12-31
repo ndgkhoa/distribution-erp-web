@@ -39,7 +39,7 @@ Installed together, generated, type-checked and built in a scratch project on 20
 
 **TanStack Query.** Pass options as a `computed` so the key follows its refs; `placeholderData: keepPreviousData` when paging. Use the generated `…Options()` and `…QueryKey()`; never write a key by hand.
 
-**TanStack Form.** Zod 4 schemas go straight into `validators`; `@tanstack/zod-form-adapter` is obsolete. Lines use `mode="array"` with `pushValue` and `removeValue`. API field errors return from `onSubmitAsync` as `{ fields: { 'lines[0].quantity': '…' } }`. Do not use VeeValidate: its Zod adapter needs Zod 3.
+**TanStack Form.** Take the field component out with `const { Field } = form`; `<form.Field>` in a template is rewritten by the casing rule and breaks. Zod 4 schemas go straight into `validators`; `@tanstack/zod-form-adapter` is obsolete. Lines use `mode="array"` with `pushValue` and `removeValue`. API field errors return from `onSubmitAsync` as `{ fields: { 'lines[0].quantity': '…' } }`. Do not use VeeValidate: its Zod adapter needs Zod 3.
 
 **Hey API.** Plugins: `@hey-api/client-fetch`, `@tanstack/vue-query`, `zod`. Auth goes in `client.interceptors`. Do not use `openapi-typescript`: it declares support for TypeScript 5 only.
 
@@ -52,6 +52,8 @@ Installed together, generated, type-checked and built in a scratch project on 20
 - `@mswjs/http-middleware` is deprecated; use `createServer` from `@msw/serve`.
 
 **Mock API on Node, not Bun.** `@msw/serve` 0.11 fails on Bun 1.3 with a `TypeError`. Under Node import `fake-indexeddb/auto` before Dexie. Imports inside `kernel/` and `mock-api/` use the `#kernel/*` and `#mock-api/*` maps in `package.json` with the `.ts` extension; the `@/` alias works only in `src/`.
+
+**Session.** `src/shared/api/authorized-fetch.ts` is the only place that calls `fetch`. On a 401 it renews the token once for all waiting requests and repeats them; a browser lock keeps two tabs from spending the same refresh token. The API keeps one access token per session, so tabs used in turn renew more often.
 
 **Dexie.** Await only Dexie calls inside a transaction; awaiting anything else ends it early.
 

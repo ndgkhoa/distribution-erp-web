@@ -214,7 +214,9 @@ One Dexie read-write transaction covers all of it; an exception rolls everything
 | Data from the API | TanStack Query, only |
 | Filters, sorting, page | The URL |
 | Form input | TanStack Form |
-| Session, theme, language, sidebar | Pinia |
+| Signed-in user and permissions | TanStack Query, through `useCurrentUser()` |
+| Access token | A module variable in `src/shared/api/access-token.ts`, never in storage |
+| Theme, language, sidebar | Pinia |
 | Open dialog, hover | The component's `ref` |
 
 Never copy API data into Pinia. After a mutation, invalidate what it changed: posting a receipt touches the order, receipts, stock and the dashboard. Sign-out clears the query cache and the stores.

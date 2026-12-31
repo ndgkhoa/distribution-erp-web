@@ -76,6 +76,7 @@ export default defineConfigWithVueTs(
       'simple-import-sort/imports': 'off',
       'simple-import-sort/exports': 'off',
       'vue/block-lang': 'off',
+      'vue/define-emits-declaration': 'off',
       'vue/define-macros-order': 'off',
       'vue/multi-word-component-names': 'off',
       'vue/require-default-prop': 'off',

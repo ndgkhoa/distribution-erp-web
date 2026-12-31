@@ -7,8 +7,6 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <main class="mx-auto flex min-h-svh max-w-lg flex-col justify-center gap-2 p-6">
-    <h1 class="text-2xl font-semibold">{{ t('app.name') }}</h1>
-    <ApiStatus />
-  </main>
+  <h1 class="text-2xl font-semibold">{{ t('dashboard.title') }}</h1>
+  <ApiStatus />
 </template>

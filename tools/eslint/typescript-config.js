@@ -29,6 +29,8 @@ export const typescriptConfig = [
         'error',
         { selector: 'typeLike', format: ['PascalCase'] },
         { selector: 'function', format: ['camelCase'] },
+        { selector: 'variable', modifiers: ['destructured'], format: null },
+        { selector: 'variable', modifiers: ['global', 'const', 'destructured'], format: null },
         { selector: 'variable', modifiers: ['global', 'const'], format: ['camelCase', 'UPPER_CASE'] },
         { selector: 'variable', format: ['camelCase'] },
         { selector: 'classMethod', format: ['camelCase'] },

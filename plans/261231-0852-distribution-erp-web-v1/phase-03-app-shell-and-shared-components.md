@@ -3,6 +3,17 @@
 **Goal:** the frame and parts every later screen reuses, so that all lists and forms look and behave alike.
 **Screens:** 1 sign in, 2 my account, 403, 404
 
+**Status:** in progress. Sign-in, session renewal, the guard and the layout work.
+
+## Todo
+- [x] Session renewal, sign in, sign out, return to the requested page
+- [x] Layout with header and menu, connection error with retry
+- [ ] Menu on small screens, language and theme switch
+- [ ] My account, change password, reset sample data
+- [ ] 403 page and `meta.permission`, menu built from permissions
+- [ ] Other form fields, page states, confirm dialog, toasts, status badge
+- [ ] `DataTable`
+
 ## Scope
 - Session store, one refresh for many 401s, return to the page asked for, cleared caches on sign-out.
 - Router guard on `meta.permission`; menu built from permissions; `can()`.
@@ -21,7 +32,8 @@
 
 ## Done when
 - [ ] Every role sees only its menu; a typed URL without permission shows 403
-- [ ] Ten parallel 401s cause one refresh; an expired session returns to the same page after sign-in
+- [x] Ten parallel 401s cause one refresh
+- [ ] An expired session returns to the same page after sign-in, tested in the browser
 - [ ] Reload and Back keep filters, sorting and page
 - [ ] Everything works by keyboard; axe finds nothing in light and dark
 

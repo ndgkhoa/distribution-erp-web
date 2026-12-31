@@ -5,7 +5,9 @@ import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 
 import App from '@/app/app.vue'
+import { queryClient } from '@/app/query-client'
 import { router } from '@/app/router'
+import { guardSession } from '@/app/session-guard'
 import { configureApiClient } from '@/shared/api/api-client'
 import { i18n } from '@/shared/i18n/i18n'
 
@@ -14,6 +16,13 @@ if (import.meta.env.VITE_API_MODE === 'mock') {
   await startMockApi()
 }
 
-configureApiClient()
+configureApiClient(() => {
+  queryClient.clear()
+  void router.push({ path: '/login', query: { next: router.currentRoute.value.fullPath } })
+})
+guardSession(router, queryClient)
 
-createApp(App).use(createPinia()).use(VueQueryPlugin).use(i18n).use(router).mount('#app')
+const app = createApp(App)
+app.use(createPinia()).use(VueQueryPlugin, { queryClient }).use(i18n).use(router)
+await router.isReady()
+app.mount('#app')

@@ -18,7 +18,7 @@ function mountApiStatus(): VueWrapper {
 
 describe('ApiStatus', () => {
   beforeAll(() => {
-    configureApiClient()
+    configureApiClient(vi.fn())
     server.listen()
   })
   afterEach(() => {

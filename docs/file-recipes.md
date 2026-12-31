@@ -10,10 +10,12 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Route | `src/pages/<route>.vue` | `src/pages/index.vue` |
 | Component | `src/features/<area>/components/<two-words>.vue` | `src/features/system/components/api-status.vue` |
 | Component test | next to it, `.test.ts` | `src/features/system/components/api-status.test.ts` |
-| Composable | `src/features/<area>/composables/use-<name>.ts` | `src/features/system/composables/use-api-status.ts` |
+| Composable that reads | `src/features/<area>/composables/use-<name>.ts` | `src/features/system/composables/use-api-status.ts` |
+| Composable that changes data | same | `src/features/identity/composables/use-sign-in.ts` |
+| Form | `src/features/<area>/components/<noun>-form.vue` | `src/features/identity/components/sign-in-form.vue` |
 | Table columns | `src/features/<area>/columns/<name>-columns.ts` | first one written |
 | Form schema | `src/features/<area>/schemas/<name>-schema.ts` | first one written |
-| Shared component | `src/shared/components/<two-words>.vue` | first one written |
+| Shared component | `src/shared/components/<two-words>.vue` | `src/shared/components/text-field.vue` |
 | Texts | `src/shared/i18n/locales/vi.ts`, `en.ts` | same |
 | Pure domain code for both sides | `kernel/<name>.ts` | `kernel/money.ts` |
 | Aggregate | `mock-api/<area>/<noun>.ts` | the `PurchaseOrder` sample in [architecture](architecture-and-patterns.md#reference-code) |
