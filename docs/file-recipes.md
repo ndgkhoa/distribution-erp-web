@@ -20,6 +20,7 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | List screen | `src/features/<area>/components/<noun>-list.vue`, with `DataTable` and `useListQuery` | `src/features/identity/components/user-list.vue` |
 | Form schema | `src/features/<area>/schemas/<name>-schema.ts`, extending the generated one | `src/features/identity/schemas/change-password-schema.ts` |
 | Shared component | `src/shared/components/<two-words>.vue` | `src/shared/components/text-field.vue` |
+| Shared component made of parts | a folder named after it; every part starts with that name: `data-table/data-table-pagination.vue` | `src/shared/components/data-table/data-table.vue` |
 | Page that needs a permission | `definePage({ meta: { permission: '…' } })`; `src/app/permission-gate.vue` shows the 403 message | same |
 | Menu entry | `src/app/main-menu.ts`, with the permissions that show it | same |
 | Texts | `src/shared/i18n/locales/vi.ts`, `en.ts`; an area with many has its own `vi/<area>.ts`, `en/<area>.ts` | `src/shared/i18n/locales/vi/settings.ts` |
@@ -55,7 +56,7 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 
 | Meaning | Name |
 |---|---|
-| List, detail, form component | `<noun>-list.vue`, `<noun>-detail.vue`, `<noun>-form.vue` |
+| List, detail, form component | `<noun>-list.vue`, `<noun>-details.vue`, `<noun>-form.vue` |
 | Composable for a list, one record | `use-<noun>-list.ts`, `use-<noun>.ts` |
 | Operations in OpenAPI | `list<Nouns>`, `get<Noun>`, `create<Noun>`, `update<Noun>`, then the business verb: `approvePurchaseOrder` |
 | Endpoints of a business action | `POST /v1/<nouns>/{id}/<verb>` |

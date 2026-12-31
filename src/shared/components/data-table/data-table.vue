@@ -6,9 +6,9 @@ import { useLocalStorage } from '@vueuse/core'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import ColumnMenu from '@/shared/components/data-table/column-menu.vue'
-import SortableHeader from '@/shared/components/data-table/sortable-header.vue'
-import TablePagination from '@/shared/components/data-table/table-pagination.vue'
+import DataTableColumnMenu from '@/shared/components/data-table/data-table-column-menu.vue'
+import DataTablePagination from '@/shared/components/data-table/data-table-pagination.vue'
+import DataTableSortableHeader from '@/shared/components/data-table/data-table-sortable-header.vue'
 import PageState from '@/shared/components/page-state.vue'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
 import type { ListColumn } from '@/shared/lib/list-table'
@@ -101,7 +101,7 @@ function sortBy(id: string): void {
     <div class="flex flex-wrap items-center gap-2">
       <slot name="filters" />
       <div class="ml-auto">
-        <ColumnMenu :columns="menuColumns.filter(({ canHide }) => canHide)" @toggle="toggleColumn" />
+        <DataTableColumnMenu :columns="menuColumns.filter(({ canHide }) => canHide)" @toggle="toggleColumn" />
       </div>
     </div>
     <div class="overflow-hidden rounded-lg border bg-card">
@@ -116,13 +116,13 @@ function sortBy(id: string): void {
               :class="isNumeric(header.column.id) && 'text-right'"
               :aria-sort="ARIA_SORT[header.column.getIsSorted() || 'none']"
             >
-              <SortableHeader
+              <DataTableSortableHeader
                 v-if="header.column.getCanSort()"
                 :direction="header.column.getIsSorted()"
                 @sort="sortBy(header.column.id)"
               >
                 <FlexRender :header="header" />
-              </SortableHeader>
+              </DataTableSortableHeader>
               <FlexRender v-else :header="header" />
             </TableHead>
             <TableHead v-if="$slots.actions" class="w-0 px-4">
@@ -167,7 +167,7 @@ function sortBy(id: string): void {
       </PageState>
       <PageState v-else-if="rows?.length === 0" :icon="Inbox" :title="t('list.empty')" />
     </div>
-    <TablePagination
+    <DataTablePagination
       v-if="rows?.length"
       :page="page"
       :page-size="pageSize"
