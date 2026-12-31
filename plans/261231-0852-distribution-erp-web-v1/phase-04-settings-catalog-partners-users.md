@@ -1,6 +1,6 @@
 # Phase 4: Settings, catalogue, partners, users
 
-**Status:** In progress (3/10)
+**Status:** In progress (5/10)
 
 **Goal:** the records that documents refer to.
 **Screens:** 4–6 products, 18–19 partners, 20 users, 30 settings
@@ -22,7 +22,7 @@ For each area: contract → service → handlers → Bruno → screens. Plain re
 ## Todo
 - [x] Users: list, role, warehouses, lock
 - [x] Users: create an account and reset a password, with a temporary password that must be replaced
-- [ ] Settings
+- [x] Settings: warehouses, categories, units, VAT rates over time, limits
 - [ ] Products
 - [ ] Partners
 
@@ -30,5 +30,5 @@ For each area: contract → service → handlers → Bruno → screens. Plain re
 - [ ] Without `product.cost`, no response contains a cost
 - [ ] Unique SKU, barcode and tax code, refused by the API with the error on the field
 - [ ] A record in use can be deactivated, not deleted; a used conversion factor cannot change
-- [ ] VAT periods of one category cannot overlap
+- [x] VAT periods of one category cannot overlap
 - [x] Nobody can lock or demote themselves; a changed role applies on the next request

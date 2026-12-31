@@ -1,3 +1,5 @@
+import { settings } from '@/shared/i18n/locales/vi/settings'
+
 export const vi = {
   app: { name: 'ERP phân phối' },
   apiStatus: {
@@ -136,6 +138,9 @@ export const vi = {
     title: 'Đặt mật khẩu của bạn',
     description: 'Bạn đang dùng mật khẩu tạm. Hãy đổi mật khẩu để bắt đầu làm việc.',
   },
+  edit: 'Sửa',
+  delete: 'Xóa',
+  settings,
   signOut: 'Đăng xuất',
   roles: {
     admin: 'Quản trị',
@@ -152,6 +157,9 @@ export const vi = {
     forbidden: 'Bạn không có quyền làm việc này',
     self_change_forbidden: 'Bạn không thể tự khóa hoặc tự đổi vai trò của mình',
     password_unchanged: 'Mật khẩu mới phải khác mật khẩu hiện tại',
+    rate_started: 'Mức thuế đã có hiệu lực nên không xóa được',
+    rate_ended: 'Mức thuế đã hết hạn nên không sửa được',
+    not_found: 'Không còn tìm thấy mục này. Hãy tải lại trang.',
     account_locked: 'Tài khoản đã bị khóa. Hãy liên hệ quản trị viên.',
   },
   validation: {
@@ -160,6 +168,10 @@ export const vi = {
     passwordMismatch: 'Hai mật khẩu mới không giống nhau',
     warehouseRequired: 'Chọn ít nhất một kho',
     already_used: 'Đã được sử dụng',
+    too_big: 'Lớn hơn mức cho phép',
+    period_overlaps: 'Trùng với một mức thuế khác. Hãy đặt ngày kết thúc cho mức đó trước.',
+    in_the_past: 'Phải từ hôm nay trở đi',
+    before_start: 'Phải từ ngày bắt đầu trở đi',
     invalid_format: 'Không đúng định dạng',
     too_small: 'Cần ít nhất {minimum} ký tự',
   },

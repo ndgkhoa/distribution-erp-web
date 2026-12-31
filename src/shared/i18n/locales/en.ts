@@ -1,3 +1,4 @@
+import { settings } from '@/shared/i18n/locales/en/settings'
 import type { Messages } from '@/shared/i18n/locales/vi'
 
 export const en: Messages = {
@@ -134,6 +135,9 @@ export const en: Messages = {
     title: 'Set your password',
     description: 'You are using a temporary password. Replace it to start working.',
   },
+  edit: 'Edit',
+  delete: 'Delete',
+  settings,
   signOut: 'Sign out',
   roles: {
     admin: 'Administrator',
@@ -150,6 +154,9 @@ export const en: Messages = {
     forbidden: 'You may not do this',
     self_change_forbidden: 'You cannot lock yourself or change your own role',
     password_unchanged: 'The new password must differ from the current one',
+    rate_started: 'The rate has started and cannot be deleted',
+    rate_ended: 'The rate has ended and cannot change',
+    not_found: 'This no longer exists. Reload the page.',
     account_locked: 'This account is locked. Contact an administrator.',
   },
   validation: {
@@ -158,6 +165,10 @@ export const en: Messages = {
     passwordMismatch: 'The new passwords are not the same',
     warehouseRequired: 'Choose at least one warehouse',
     already_used: 'Already in use',
+    too_big: 'More than allowed',
+    period_overlaps: 'Overlaps another rate. Give that one an end first.',
+    in_the_past: 'Must be today or later',
+    before_start: 'Must not be before the first day',
     invalid_format: 'The format is not valid',
     too_small: 'Use at least {minimum} characters',
   },

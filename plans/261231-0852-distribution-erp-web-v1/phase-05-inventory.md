@@ -1,6 +1,6 @@
 # Phase 5: Inventory
 
-**Status:** Not started (0/5)
+**Status:** Not started (0/6)
 
 **Goal:** a ledger that is always right. Purchasing and sales only post to it.
 **Screens:** 7–9, 25–29
@@ -19,6 +19,7 @@
 4. Property tests over random sequences of documents.
 
 ## Done when
+- [ ] A warehouse that still holds stock or has open documents cannot be taken out of use
 - [ ] On hand equals the sum of movements after any sequence, cancellations included
 - [ ] 10 at 100 then 10 at 120 averages 110, and an issue leaves it unchanged
 - [ ] A movement during a count is not lost by posting it

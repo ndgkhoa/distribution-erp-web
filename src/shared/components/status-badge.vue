@@ -3,7 +3,12 @@ import { Badge } from '@/shared/ui/badge'
 
 defineProps<{ tone: keyof typeof DOT_CLASSES; label: string }>()
 
-const DOT_CLASSES = { success: 'bg-success', destructive: 'bg-destructive' } as const
+const DOT_CLASSES = {
+  success: 'bg-success',
+  destructive: 'bg-destructive',
+  info: 'bg-primary',
+  neutral: 'bg-muted-foreground',
+} as const
 </script>
 
 <template>

@@ -3,7 +3,7 @@
 **Goal:** the frame and parts every later screen reuses, so that all lists and forms look and behave alike.
 **Screens:** 1 sign in, 2 my account, 403, 404
 
-**Status:** In progress (20/23)
+**Status:** In progress (21/24)
 
 ## Todo
 - [x] Session renewal, sign in, sign out, return to the requested page
@@ -17,9 +17,10 @@
 - [x] 403 page and `meta.permission`
 - [x] Breadcrumb built from the menu; a page adds its document number when documents exist
 - [x] Confirm dialog, toasts
-- [ ] Confirm dialog with a reason, with the first document that needs one
+- [ ] Confirm dialog with a reason: waits for rejecting and cancelling a purchase order
 - [x] Select and checkbox group fields
-- [ ] Number, money, date and search-as-you-type fields, with the first form that needs them
+- [x] Number, money, percent and date fields
+- [ ] Search-as-you-type field: waits for order lines, the first form that picks from a long list
 - [x] Page states: loading, empty, no results, error; status badge
 - [x] `DataTable`: API paging and sorting, filters in the URL, column visibility
 - [x] Reset sample data from the sign-in page, for whoever cannot sign in
@@ -46,7 +47,7 @@
 - [x] Ten parallel 401s cause one refresh
 - [x] An expired session returns to the same page after sign-in, tested in the browser
 - [x] Reload and Back keep filters, sorting and page
-- [ ] Everything works by keyboard; axe finds nothing in light and dark
+- [ ] Everything works by keyboard; axe finds nothing in light and dark: every screen has axe in light, dark and keyboard are still to do
 
 ## Risks
 - Building parts nobody needs. Users (phase 4) is the first real list: finish `DataTable` against it.

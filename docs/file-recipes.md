@@ -14,12 +14,14 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Composable that changes data | same | `src/features/identity/composables/use-sign-in.ts` |
 | Form | `src/features/<area>/components/<noun>-form.vue` | `src/features/identity/components/sign-in-form.vue` |
 | Table columns | `src/features/<area>/columns/<name>-columns.ts` | `src/features/identity/columns/user-columns.ts` |
+| Number, money or percent | `NumberField`: grouped digits, whole numbers only, `NaN` when it cannot be read | `src/features/settings/components/limit-form.vue` |
+| Form in a dialog | `FormDialog` around the form, `FormButtons` at its end | `src/features/identity/components/edit-user-dialog.vue` |
 | List screen | `src/features/<area>/components/<noun>-list.vue`, with `DataTable` and `useListQuery` | `src/features/identity/components/user-list.vue` |
 | Form schema | `src/features/<area>/schemas/<name>-schema.ts`, extending the generated one | `src/features/identity/schemas/change-password-schema.ts` |
 | Shared component | `src/shared/components/<two-words>.vue` | `src/shared/components/text-field.vue` |
 | Page that needs a permission | `definePage({ meta: { permission: '…' } })`; `src/app/permission-gate.vue` shows the 403 message | same |
 | Menu entry | `src/app/main-menu.ts`, with the permissions that show it | same |
-| Texts | `src/shared/i18n/locales/vi.ts`, `en.ts` | same |
+| Texts | `src/shared/i18n/locales/vi.ts`, `en.ts`; an area with many has its own `vi/<area>.ts`, `en/<area>.ts` | `src/shared/i18n/locales/vi/settings.ts` |
 | Pure domain code for both sides | `kernel/<name>.ts` | `kernel/money.ts` |
 | Aggregate | `mock-api/<area>/<noun>.ts` | the `PurchaseOrder` sample in [architecture](architecture-and-patterns.md#reference-code) |
 | Application service | `mock-api/<area>/<noun>-service.ts` | `mock-api/identity/session-service.ts` |

@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import UserForm from '@/features/identity/components/user-form.vue'
 import { useUpdateUser } from '@/features/identity/composables/use-update-user'
 import type { CreateUserRequest, User } from '@/shared/api/generated/types.gen'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
+import FormDialog from '@/shared/components/form-dialog.vue'
 
 const props = defineProps<{ user: User }>()
 const emit = defineEmits<{ close: [] }>()
@@ -27,20 +27,18 @@ function save({ role, warehouse_ids }: CreateUserRequest): void {
 </script>
 
 <template>
-  <Dialog open @update:open="$emit('close')">
-    <DialogContent class="sm:max-w-md">
-      <DialogHeader>
-        <DialogTitle>{{ t('users.edit') }}</DialogTitle>
-        <DialogDescription>{{ user.full_name }} · {{ user.email }}</DialogDescription>
-      </DialogHeader>
-      <UserForm
-        :user="user"
-        :is-saving="isPending"
-        :error="error"
-        :submit-label="t('save')"
-        @save="save"
-        @cancel="$emit('close')"
-      />
-    </DialogContent>
-  </Dialog>
+  <FormDialog
+    :title="t('users.edit')"
+    :description="`${user.full_name} · ${user.email}`"
+    @close="$emit('close')"
+  >
+    <UserForm
+      :user="user"
+      :is-saving="isPending"
+      :error="error"
+      :submit-label="t('save')"
+      @save="save"
+      @cancel="$emit('close')"
+    />
+  </FormDialog>
 </template>

@@ -1,7 +1,8 @@
 # distribution-erp-web v1
 
-**Now:** phase 4, settings.
-**Next:** products and partners. The items still open in phase 3 are form fields and checks that need a later screen; each names what it waits for.
+**Now:** phase 4, products.
+
+**Next:** partners, then stock (phase 5). What is open in phase 3 names what it waits for.
 
 The status of a phase is counted from its ticked items by `bun run plan`; a commit where they differ is refused.
 
@@ -9,9 +10,9 @@ The status of a phase is counted from its ticked items by `bun run plan`; a comm
 |---|---|---|
 | 1 | [Project setup](phase-01-project-setup.md): Vite, TypeScript, lint and boundaries, Tailwind, shadcn-vue, i18n, test runners, Docker, CI | Done (5/5) |
 | 2 | [Contract, kernel, and mock API base](phase-02-api-foundation-and-identity.md): errors, idempotency, transactions, sessions, permissions, seed, HTTP server, Bruno | Done (7/7) |
-| 3 | [App shell](phase-03-app-shell-and-shared-components.md): sign in, refresh, guards, layout, DataTable, form fields, page states | In progress (20/23) |
-| 4 | [Catalogue, partners, users, settings](phase-04-settings-catalog-partners-users.md) | In progress (3/10) |
-| 5 | [Stock](phase-05-inventory.md): ledger, balances, average cost, counts, transfers | Not started (0/5) |
+| 3 | [App shell](phase-03-app-shell-and-shared-components.md): sign in, refresh, guards, layout, DataTable, form fields, page states | In progress (21/24) |
+| 4 | [Catalogue, partners, users, settings](phase-04-settings-catalog-partners-users.md) | In progress (5/10) |
+| 5 | [Stock](phase-05-inventory.md): ledger, balances, average cost, counts, transfers | Not started (0/6) |
 | 6 | [Purchasing](phase-06-purchasing.md): orders, approval, receipts, print | Not started (0/6) |
 | 7 | [Sales](phase-07-sales.md): orders, reservation, deliveries, print | Not started (0/5) |
 | 8 | [Dashboard, `Ctrl+K`, CSV export](phase-08-dashboard-and-search.md) | Not started (0/6) |

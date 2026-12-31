@@ -7,8 +7,9 @@ import { Label } from '@/shared/ui/label'
 
 const props = defineProps<{
   label: string
-  type?: 'text' | 'email' | 'password'
+  type?: 'text' | 'email' | 'password' | 'date'
   autocomplete?: string
+  inputmode?: 'numeric'
   error?: string | undefined
   hint?: string
 }>()
@@ -31,6 +32,7 @@ const noteId = computed(() => (props.error || props.hint ? `${id}-note` : undefi
         :class="slots.default && 'pr-10'"
         :type="type ?? 'text'"
         :autocomplete="autocomplete"
+        :inputmode="inputmode"
         :aria-invalid="Boolean(error)"
         :aria-describedby="noteId"
         @blur="$emit('blur')"

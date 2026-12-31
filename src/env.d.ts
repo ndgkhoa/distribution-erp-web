@@ -19,6 +19,7 @@ declare module 'vue-router' {
       | 'signIn.title'
       | 'notFound.title'
       | 'menu.items.users'
+      | 'menu.items.settings'
       | 'temporaryPassword.title'
   }
 }

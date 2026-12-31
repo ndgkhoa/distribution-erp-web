@@ -18,6 +18,7 @@ const ALLOWED_PATHS = [
   `src/app/${NAME}${TEST}\\.(?:ts|vue)`,
   'src/shared/i18n/i18n\\.ts',
   'src/shared/i18n/locales/(?:vi|en)\\.ts',
+  `src/shared/i18n/locales/(?:vi|en)/${NAME}\\.ts`,
   `src/pages/(?:${ROUTE_SEGMENT}/)*(?:${ROUTE_SEGMENT}|\\[\\.\\.\\.path\\])\\.vue`,
   `src/features/${AREA}/components/${COMPOUND}(?:\\.vue|\\.test\\.ts)`,
   `src/features/${AREA}/composables/use-${NAME}${TEST}\\.ts`,
