@@ -1,0 +1,14 @@
+*
+!api
+!kernel
+!mock-api
+!public
+!src
+!deploy/nginx.conf
+!bun.lock
+!index.html
+!openapi-ts.config.ts
+!package.json
+!tsconfig*.json
+!vite.config.ts
+**/*.test.ts

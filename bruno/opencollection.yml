@@ -1,0 +1,6 @@
+opencollection: 1.0.0
+
+info:
+  name: distribution-erp-api
+  version: '1'
+bundled: false

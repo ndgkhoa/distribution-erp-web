@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/app/main.ts", "src/pages/**/*.vue", "src/shared/api/generated/*.gen.ts"],
+  "project": [
+    "src/**/*.{ts,vue,css}",
+    "kernel/**/*.ts",
+    "mock-api/**/*.ts",
+    "tools/**/*.{ts,js}",
+    "e2e/**/*.ts"
+  ],
+  "ignoreIssues": {
+    "src/shared/api/generated/**": ["exports", "types", "files", "duplicates"],
+    "src/shared/ui/**": ["exports", "types", "files", "duplicates"]
+  }
+}

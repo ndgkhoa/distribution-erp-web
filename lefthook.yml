@@ -1,0 +1,32 @@
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: '*.{ts,js,vue,css,html,json,yml,yaml}'
+      run: bunx prettier --check --ignore-unknown {staged_files}
+    lint:
+      glob: '*.{ts,js,vue}'
+      run: bunx eslint --max-warnings 0 --no-warn-ignored {staged_files}
+    structure:
+      run: bun run structure
+
+commit-msg:
+  commands:
+    commitlint:
+      run: bunx commitlint --edit {1}
+
+pre-push:
+  parallel: true
+  commands:
+    format:
+      run: bun run format:check
+    lint:
+      run: bun run lint
+    structure:
+      run: bun run structure
+    typecheck:
+      run: bun run typecheck
+    knip:
+      run: bun run knip
+    test:
+      run: bun run test

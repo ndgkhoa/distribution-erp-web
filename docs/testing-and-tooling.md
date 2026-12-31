@@ -31,7 +31,7 @@ Two images, one `compose.yaml`:
 | `web` | `oven/bun` builds, `nginxinc/nginx-unprivileged` serves | Static files; falls back to `index.html`; proxies `/v1` to `mock-api`, so there is no CORS |
 | `mock-api` | `node:24-alpine` | The handlers over HTTP; data is in memory and resets on restart |
 
-- In Docker the web build uses `VITE_API_MODE=http`. On Cloudflare it uses `mock`, with data in the visitor's browser.
+- In Docker the web build uses `VITE_API_MODE=http`. On Cloudflare it uses `mock`, with data in the visitor's browser. Without the variable the app calls a real API, so a forgotten setting can never ship the mock.
 - Non-root users, health checks, `.dockerignore`, pinned versions.
 - `index.html` and `mockServiceWorker.js` are never cached; hashed assets are cached for a year.
 

@@ -1,0 +1,10 @@
+bun.lock
+CHANGELOG.md
+dist/
+coverage/
+playwright-report/
+test-results/
+public/mockServiceWorker.js
+src/route-map.d.ts
+src/shared/api/generated/
+*.md
