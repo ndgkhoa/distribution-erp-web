@@ -8,13 +8,16 @@ import { getMe } from '@/shared/api/generated/sdk.gen'
 
 const onSessionExpired = vi.fn()
 const answerRefresh = vi.fn<() => Response>()
+const receiveMe = vi.fn()
 
 const server = setupServer(
-  http.get('/v1/me', ({ request }) =>
-    request.headers.get('Authorization') === 'Bearer fresh'
+  http.get('/v1/me', ({ request }) => {
+    const authorization = request.headers.get('Authorization')
+    receiveMe(authorization)
+    return authorization === 'Bearer fresh'
       ? HttpResponse.json({ id: 'u1' })
-      : HttpResponse.json({}, { status: 401 }),
-  ),
+      : HttpResponse.json({}, { status: 401 })
+  }),
   http.post('/v1/sessions/refresh', () => answerRefresh()),
 )
 
@@ -28,6 +31,7 @@ beforeAll(() => {
 beforeEach(() => {
   onSessionExpired.mockReset()
   answerRefresh.mockReset()
+  receiveMe.mockReset()
   setAccessToken('stale')
 })
 
@@ -44,6 +48,28 @@ describe('authorized fetch', () => {
     const results = await Promise.all(Array.from({ length: 10 }, () => getMe()))
 
     expect(results.map(({ response }) => response?.status)).toEqual(Array.from({ length: 10 }, () => 200))
+    expect(answerRefresh).toHaveBeenCalledOnce()
+  })
+
+  it('gets a token first when the page has none, so no request is refused', async () => {
+    setAccessToken(undefined)
+    answerRefresh.mockImplementation(() =>
+      HttpResponse.json({ access_token: 'fresh', token_type: 'Bearer', expires_in: 900 }),
+    )
+
+    await Promise.all([getMe(), getMe()])
+
+    expect(answerRefresh).toHaveBeenCalledOnce()
+    expect(receiveMe.mock.calls).toEqual([['Bearer fresh'], ['Bearer fresh']])
+  })
+
+  it('asks for a token only once when nobody is signed in', async () => {
+    setAccessToken(undefined)
+    answerRefresh.mockImplementation(() => HttpResponse.json({}, { status: 401 }))
+
+    const { response } = await getMe()
+
+    expect(response?.status).toBe(401)
     expect(answerRefresh).toHaveBeenCalledOnce()
   })
 

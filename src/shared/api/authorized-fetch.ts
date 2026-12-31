@@ -7,9 +7,10 @@ export function createAuthorizedFetch(onSessionExpired: () => void): typeof fetc
     const request = new Request(input, init)
     const retry = request.clone()
     const response = await globalThis.fetch(request)
-    if (response.status !== 401 || opensSession(request)) return response
+    const sentToken = request.headers.get('Authorization')
+    if (response.status !== 401 || !sentToken || opensSession(request)) return response
 
-    const isTokenStale = request.headers.get('Authorization') === toBearer(getAccessToken())
+    const isTokenStale = sentToken === toBearer(getAccessToken())
     if (isTokenStale && !(await renewAccessToken(onSessionExpired))) return response
 
     retry.headers.set('Authorization', toBearer(getAccessToken()) ?? '')

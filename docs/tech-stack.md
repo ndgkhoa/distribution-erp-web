@@ -53,7 +53,7 @@ Installed together, generated, type-checked and built in a scratch project on 20
 
 **Mock API on Node, not Bun.** `@msw/serve` 0.11 fails on Bun 1.3 with a `TypeError`. Under Node import `fake-indexeddb/auto` before Dexie. Imports inside `kernel/` and `mock-api/` use the `#kernel/*` and `#mock-api/*` maps in `package.json` with the `.ts` extension; the `@/` alias works only in `src/`.
 
-**Session.** `src/shared/api/authorized-fetch.ts` is the only place that calls `fetch`. On a 401 it renews the token once for all waiting requests and repeats them; a browser lock keeps two tabs from spending the same refresh token. The API keeps one access token per session, so tabs used in turn renew more often.
+**Session.** `src/shared/api/authorized-fetch.ts` is the only place that calls `fetch`. After a reload the page has no token, so `api-client.ts` asks for one before the first request that needs it. On a 401 it renews the token once for all waiting requests and repeats them; a browser lock keeps two tabs from spending the same refresh token. The API keeps one access token per session, so tabs used in turn renew more often.
 
 **Dexie.** Raise `SCHEMA_VERSION` in `mock-api/database.ts` with every change to stored rows or sample data: a browser that holds older data then starts again from the sample data. Await only Dexie calls inside a transaction; awaiting anything else ends it early.
 
