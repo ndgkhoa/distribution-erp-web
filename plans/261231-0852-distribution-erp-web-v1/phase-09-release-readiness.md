@@ -6,7 +6,6 @@
 - Demo on Cloudflare with the mock API in the browser; reset sample data.
 - semantic-release, Sentry without personal data, security headers and CSP.
 - README: purpose, screenshots, sample accounts, architecture, and that the demo only simulates security. LICENSE.
-- Smaller mock API image.
 
 ## Steps
 1. Playwright for each role and for errors: lost connection, expired session, stale version.

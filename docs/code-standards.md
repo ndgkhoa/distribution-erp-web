@@ -107,6 +107,6 @@ No `utils`, `helpers`, `common`, `manager`, `data` or `info` as a name. Say what
 |---|---|
 | `feat(purchasing): refuse approval by the order's creator` | `feat(app): update approval` |
 | `fix(inventory): keep the average cost when a delivery is cancelled` | `fix(mock-api): fix bug` |
-| `ci: run Bruno against the containers` | `ci(project): add workflow` |
+| `ci: deploy the demo to cloudflare once every job passes` | `ci(project): add workflow` |
 
 Checked against 300 recent commits in each of ten projects. [Vue](https://github.com/vuejs/core/blob/main/.github/commit-convention.md) names the module (`runtime-core`, `suspense`), [Angular](https://github.com/angular/angular/blob/main/contributing-docs/commit-message-guidelines.md) and [Vendure](https://github.com/vendurehq/vendure/blob/master/CONTRIBUTING.md) the package, Frappe CRM, the closest to this project, the area (`inbox`, `sla`, `permissions`). [n8n](https://github.com/n8n-io/n8n/blob/master/.github/pull_request_title_conventions.md), Angular and Vendure say to leave the scope out when none fits.

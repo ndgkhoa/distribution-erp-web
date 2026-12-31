@@ -18,7 +18,7 @@ These docs are the rules. When code and a doc disagree, one of them is a bug: fi
 | A screen | [screens and features](docs/screens-and-features.md) |
 | Anything visible | [design guidelines](docs/design-guidelines.md): colours, type, density, states |
 | Using a library | [tech stack](docs/tech-stack.md): verified usage and traps. Then check the library's current docs; do not write its API from memory |
-| Tests, Bruno, Docker, CI | [testing and tooling](docs/testing-and-tooling.md) |
+| Tests, Bruno, deployment, CI | [testing and tooling](docs/testing-and-tooling.md) |
 
 ## Workflow for one feature
 1. Find the rule in `docs/business-rules.md`. If it is missing or ambiguous, ask the owner; never invent a business rule.
@@ -39,7 +39,7 @@ These docs are the rules. When code and a doc disagree, one of them is a bug: fi
 | `bun run lint:fix`, `bun run format` | Fix what can be fixed |
 | `bun run generate` | The API client, after editing `api/openapi.yaml` |
 | `bun run e2e` | Playwright on a production build |
-| `docker compose up --build --wait`, then `bun run bruno --env docker` | The containers, checked over HTTP |
+| `bun run bruno --env local` | Bruno against a running `bun run mock-api` |
 
 ## Never
 - Invent a new shape for a kind of file that already has a reference, or disable a lint rule to get through.
