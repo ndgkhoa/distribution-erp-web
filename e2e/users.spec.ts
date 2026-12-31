@@ -81,7 +81,8 @@ test('an administrator changes the role of a user and locks another', async ({ p
   await expect(page.getByRole('row', { name: 'Nguyễn Minh Anh' })).toContainText('Bạn')
 
   await chooseAction(page, 'Bùi Ngọc Mai', 'Sửa vai trò và kho')
-  await choose(page, 'Vai trò', 'Nhân viên kho')
+  await page.getByRole('dialog').getByRole('combobox', { name: 'Vai trò' }).click()
+  await page.getByRole('option', { name: 'Nhân viên kho' }).click()
   await page.getByRole('button', { name: 'Lưu' }).click()
   await expect(page.getByText('Chọn ít nhất một kho')).toBeVisible()
   await expectAccessible(page)

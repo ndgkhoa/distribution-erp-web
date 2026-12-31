@@ -56,16 +56,17 @@ const { formatDate } = useLocalDate()
         <TableCell class="px-4 py-1 text-right">
           <RowActions
             v-if="rate.status !== 'ended'"
+            v-slot="{ afterClose }"
             :name="t('settings.vat.rateName', { percent: rate.percent, date: formatDate(rate.valid_from) })"
           >
-            <DropdownMenuItem @select="$emit('changeEnd', rate)">
+            <DropdownMenuItem @select="afterClose(() => $emit('changeEnd', rate))">
               <CalendarClock aria-hidden="true" />
               {{ t('settings.vat.changeEnd') }}
             </DropdownMenuItem>
             <DropdownMenuItem
               v-if="rate.status === 'upcoming'"
               variant="destructive"
-              @select="$emit('delete', rate)"
+              @select="afterClose(() => $emit('delete', rate))"
             >
               <Trash2 aria-hidden="true" />
               {{ t('delete') }}

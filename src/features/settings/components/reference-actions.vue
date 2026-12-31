@@ -22,20 +22,20 @@ function deactivate(): void {
 </script>
 
 <template>
-  <RowActions :name="record.name">
-    <DropdownMenuItem @select="$emit('edit')">
+  <RowActions v-slot="{ afterClose }" :name="record.name">
+    <DropdownMenuItem @select="afterClose(() => $emit('edit'))">
       <Pencil aria-hidden="true" />
       {{ t('settings.rename') }}
     </DropdownMenuItem>
-    <DropdownMenuItem v-if="record.is_active" @select="deactivate">
+    <DropdownMenuItem v-if="record.is_active" @select="afterClose(deactivate)">
       <CircleOff aria-hidden="true" />
       {{ t('settings.deactivate') }}
     </DropdownMenuItem>
-    <DropdownMenuItem v-else @select="$emit('changeActive', true)">
+    <DropdownMenuItem v-else @select="afterClose(() => $emit('changeActive', true))">
       <RotateCcw aria-hidden="true" />
       {{ t('settings.activate') }}
     </DropdownMenuItem>
-    <DropdownMenuItem variant="destructive" @select="isDeletionOpen = true">
+    <DropdownMenuItem variant="destructive" @select="afterClose(() => (isDeletionOpen = true))">
       <Trash2 aria-hidden="true" />
       {{ t('delete') }}
     </DropdownMenuItem>

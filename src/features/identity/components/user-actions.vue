@@ -13,20 +13,23 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <RowActions :name="user.full_name">
-    <DropdownMenuItem @select="$emit('edit')">
+  <RowActions v-slot="{ afterClose }" :name="user.full_name">
+    <DropdownMenuItem @select="afterClose(() => $emit('edit'))">
       <Pencil aria-hidden="true" />
       {{ t('users.edit') }}
     </DropdownMenuItem>
-    <DropdownMenuItem @select="$emit('resetPassword')">
+    <DropdownMenuItem @select="afterClose(() => $emit('resetPassword'))">
       <KeyRound aria-hidden="true" />
       {{ t('users.resetPassword') }}
     </DropdownMenuItem>
-    <DropdownMenuItem v-if="user.status === 'active'" @select="$emit('changeStatus', 'locked')">
+    <DropdownMenuItem
+      v-if="user.status === 'active'"
+      @select="afterClose(() => $emit('changeStatus', 'locked'))"
+    >
       <Lock aria-hidden="true" />
       {{ t('users.lock') }}
     </DropdownMenuItem>
-    <DropdownMenuItem v-else @select="$emit('changeStatus', 'active')">
+    <DropdownMenuItem v-else @select="afterClose(() => $emit('changeStatus', 'active'))">
       <LockOpen aria-hidden="true" />
       {{ t('users.unlock') }}
     </DropdownMenuItem>
