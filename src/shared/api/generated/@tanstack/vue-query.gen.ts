@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { client } from '../client.gen';
-import { changePassword, createSession, createUser, deleteCurrentSession, getHealth, getMe, listUsers, type Options, refreshSession, resetUserPassword, updateUser } from '../sdk.gen';
-import type { ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUserData, CreateUserError, CreateUserResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, ListUsersData, ListUsersError, ListUsersResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen';
+import { addVatRate, changePassword, createCategory, createSession, createUnit, createUser, createWarehouse, deleteCurrentSession, deleteVatRate, getHealth, getMe, getSettings, listCategories, listUnits, listUsers, listVatCategories, listWarehouses, type Options, refreshSession, resetUserPassword, updateCategory, updateSettings, updateUnit, updateUser, updateVatRate, updateWarehouse } from '../sdk.gen';
+import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -293,6 +293,306 @@ export const updateUserMutation = (options?: Partial<Options<UpdateUserData>>): 
     const mutationOptions: UseMutationOptions<UpdateUserResponse, UpdateUserError, Options<UpdateUserData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateUser({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listWarehousesQueryKey = (options?: Options<ListWarehousesData>) => createQueryKey('listWarehouses', options);
+
+/**
+ * List warehouses, inactive ones included
+ */
+export const listWarehousesOptions = (options?: Options<ListWarehousesData>) => queryOptions<ListWarehousesResponse, ListWarehousesError, ListWarehousesResponse, ReturnType<typeof listWarehousesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listWarehouses({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listWarehousesQueryKey(options)
+});
+
+/**
+ * Create a warehouse
+ *
+ * Needs `settings.manage`. Also creates the location for its rejected goods.
+ *
+ * Error codes: validation_failed (400; `code` with `already_used`), forbidden (403).
+ */
+export const createWarehouseMutation = (options?: Partial<Options<CreateWarehouseData>>): UseMutationOptions<CreateWarehouseResponse, CreateWarehouseError, Options<CreateWarehouseData>> => {
+    const mutationOptions: UseMutationOptions<CreateWarehouseResponse, CreateWarehouseError, Options<CreateWarehouseData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createWarehouse({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Rename, deactivate or reactivate a warehouse
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404).
+ */
+export const updateWarehouseMutation = (options?: Partial<Options<UpdateWarehouseData>>): UseMutationOptions<UpdateWarehouseResponse, UpdateWarehouseError, Options<UpdateWarehouseData>> => {
+    const mutationOptions: UseMutationOptions<UpdateWarehouseResponse, UpdateWarehouseError, Options<UpdateWarehouseData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateWarehouse({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listCategoriesQueryKey = (options?: Options<ListCategoriesData>) => createQueryKey('listCategories', options);
+
+/**
+ * List product categories, inactive ones included
+ */
+export const listCategoriesOptions = (options?: Options<ListCategoriesData>) => queryOptions<ListCategoriesResponse, ListCategoriesError, ListCategoriesResponse, ReturnType<typeof listCategoriesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listCategories({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listCategoriesQueryKey(options)
+});
+
+/**
+ * Create a product category
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: validation_failed (400; `name` with `already_used`), forbidden (403).
+ */
+export const createCategoryMutation = (options?: Partial<Options<CreateCategoryData>>): UseMutationOptions<CreateCategoryResponse, CreateCategoryError, Options<CreateCategoryData>> => {
+    const mutationOptions: UseMutationOptions<CreateCategoryResponse, CreateCategoryError, Options<CreateCategoryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createCategory({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Rename, deactivate or reactivate a product category
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404).
+ */
+export const updateCategoryMutation = (options?: Partial<Options<UpdateCategoryData>>): UseMutationOptions<UpdateCategoryResponse, UpdateCategoryError, Options<UpdateCategoryData>> => {
+    const mutationOptions: UseMutationOptions<UpdateCategoryResponse, UpdateCategoryError, Options<UpdateCategoryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateCategory({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listUnitsQueryKey = (options?: Options<ListUnitsData>) => createQueryKey('listUnits', options);
+
+/**
+ * List units of measure, inactive ones included
+ */
+export const listUnitsOptions = (options?: Options<ListUnitsData>) => queryOptions<ListUnitsResponse, ListUnitsError, ListUnitsResponse, ReturnType<typeof listUnitsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listUnits({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listUnitsQueryKey(options)
+});
+
+/**
+ * Create a unit of measure
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: validation_failed (400; `name` with `already_used`), forbidden (403).
+ */
+export const createUnitMutation = (options?: Partial<Options<CreateUnitData>>): UseMutationOptions<CreateUnitResponse, CreateUnitError, Options<CreateUnitData>> => {
+    const mutationOptions: UseMutationOptions<CreateUnitResponse, CreateUnitError, Options<CreateUnitData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createUnit({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Rename, deactivate or reactivate a unit of measure
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404).
+ */
+export const updateUnitMutation = (options?: Partial<Options<UpdateUnitData>>): UseMutationOptions<UpdateUnitResponse, UpdateUnitError, Options<UpdateUnitData>> => {
+    const mutationOptions: UseMutationOptions<UpdateUnitResponse, UpdateUnitError, Options<UpdateUnitData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateUnit({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listVatCategoriesQueryKey = (options?: Options<ListVatCategoriesData>) => createQueryKey('listVatCategories', options);
+
+/**
+ * List VAT categories with their rates over time
+ */
+export const listVatCategoriesOptions = (options?: Options<ListVatCategoriesData>) => queryOptions<ListVatCategoriesResponse, ListVatCategoriesError, ListVatCategoriesResponse, ReturnType<typeof listVatCategoriesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listVatCategories({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listVatCategoriesQueryKey(options)
+});
+
+/**
+ * Add a rate for a period
+ *
+ * Needs `settings.manage`. The period starts today or later and touches no other period of the category.
+ *
+ * Error codes: validation_failed (400; `valid_from` with `period_overlaps` or `in_the_past`, `valid_to` with `before_start`), forbidden (403), not_found (404).
+ */
+export const addVatRateMutation = (options?: Partial<Options<AddVatRateData>>): UseMutationOptions<AddVatRateResponse, AddVatRateError, Options<AddVatRateData>> => {
+    const mutationOptions: UseMutationOptions<AddVatRateResponse, AddVatRateError, Options<AddVatRateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addVatRate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a rate that has not started
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: forbidden (403), not_found (404), rate_started (422).
+ */
+export const deleteVatRateMutation = (options?: Partial<Options<DeleteVatRateData>>): UseMutationOptions<DeleteVatRateResponse, DeleteVatRateError, Options<DeleteVatRateData>> => {
+    const mutationOptions: UseMutationOptions<DeleteVatRateResponse, DeleteVatRateError, Options<DeleteVatRateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteVatRate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Change the last day of a rate
+ *
+ * Needs `settings.manage`. The percentage and the first day never change.
+ *
+ * Error codes: validation_failed (400; `valid_to` with `period_overlaps`, `in_the_past` or `before_start`), forbidden (403), not_found (404), rate_ended (422).
+ */
+export const updateVatRateMutation = (options?: Partial<Options<UpdateVatRateData>>): UseMutationOptions<UpdateVatRateResponse, UpdateVatRateError, Options<UpdateVatRateData>> => {
+    const mutationOptions: UseMutationOptions<UpdateVatRateResponse, UpdateVatRateError, Options<UpdateVatRateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateVatRate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getSettingsQueryKey = (options?: Options<GetSettingsData>) => createQueryKey('getSettings', options);
+
+/**
+ * Get the limits of the company
+ */
+export const getSettingsOptions = (options?: Options<GetSettingsData>) => queryOptions<GetSettingsResponse, GetSettingsError, GetSettingsResponse, ReturnType<typeof getSettingsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getSettings({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getSettingsQueryKey(options)
+});
+
+/**
+ * Change the limits of the company
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const updateSettingsMutation = (options?: Partial<Options<UpdateSettingsData>>): UseMutationOptions<UpdateSettingsResponse, UpdateSettingsError, Options<UpdateSettingsData>> => {
+    const mutationOptions: UseMutationOptions<UpdateSettingsResponse, UpdateSettingsError, Options<UpdateSettingsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateSettings({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

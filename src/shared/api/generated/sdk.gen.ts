@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateUserData, CreateUserErrors, CreateUserResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, ListUsersData, ListUsersErrors, ListUsersResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
+import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -144,6 +144,217 @@ export const resetUserPassword = <ThrowOnError extends boolean = false>(options:
 export const updateUser = <ThrowOnError extends boolean = false>(options: Options<UpdateUserData, ThrowOnError>): RequestResult<UpdateUserResponses, UpdateUserErrors, ThrowOnError> => (options.client ?? client).patch<UpdateUserResponses, UpdateUserErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/users/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List warehouses, inactive ones included
+ */
+export const listWarehouses = <ThrowOnError extends boolean = false>(options?: Options<ListWarehousesData, ThrowOnError>): RequestResult<ListWarehousesResponses, ListWarehousesErrors, ThrowOnError> => (options?.client ?? client).get<ListWarehousesResponses, ListWarehousesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/warehouses',
+    ...options
+});
+
+/**
+ * Create a warehouse
+ *
+ * Needs `settings.manage`. Also creates the location for its rejected goods.
+ *
+ * Error codes: validation_failed (400; `code` with `already_used`), forbidden (403).
+ */
+export const createWarehouse = <ThrowOnError extends boolean = false>(options: Options<CreateWarehouseData, ThrowOnError>): RequestResult<CreateWarehouseResponses, CreateWarehouseErrors, ThrowOnError> => (options.client ?? client).post<CreateWarehouseResponses, CreateWarehouseErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/warehouses',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Rename, deactivate or reactivate a warehouse
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404).
+ */
+export const updateWarehouse = <ThrowOnError extends boolean = false>(options: Options<UpdateWarehouseData, ThrowOnError>): RequestResult<UpdateWarehouseResponses, UpdateWarehouseErrors, ThrowOnError> => (options.client ?? client).patch<UpdateWarehouseResponses, UpdateWarehouseErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/warehouses/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List product categories, inactive ones included
+ */
+export const listCategories = <ThrowOnError extends boolean = false>(options?: Options<ListCategoriesData, ThrowOnError>): RequestResult<ListCategoriesResponses, ListCategoriesErrors, ThrowOnError> => (options?.client ?? client).get<ListCategoriesResponses, ListCategoriesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/categories',
+    ...options
+});
+
+/**
+ * Create a product category
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: validation_failed (400; `name` with `already_used`), forbidden (403).
+ */
+export const createCategory = <ThrowOnError extends boolean = false>(options: Options<CreateCategoryData, ThrowOnError>): RequestResult<CreateCategoryResponses, CreateCategoryErrors, ThrowOnError> => (options.client ?? client).post<CreateCategoryResponses, CreateCategoryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/categories',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Rename, deactivate or reactivate a product category
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404).
+ */
+export const updateCategory = <ThrowOnError extends boolean = false>(options: Options<UpdateCategoryData, ThrowOnError>): RequestResult<UpdateCategoryResponses, UpdateCategoryErrors, ThrowOnError> => (options.client ?? client).patch<UpdateCategoryResponses, UpdateCategoryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/categories/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List units of measure, inactive ones included
+ */
+export const listUnits = <ThrowOnError extends boolean = false>(options?: Options<ListUnitsData, ThrowOnError>): RequestResult<ListUnitsResponses, ListUnitsErrors, ThrowOnError> => (options?.client ?? client).get<ListUnitsResponses, ListUnitsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/units',
+    ...options
+});
+
+/**
+ * Create a unit of measure
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: validation_failed (400; `name` with `already_used`), forbidden (403).
+ */
+export const createUnit = <ThrowOnError extends boolean = false>(options: Options<CreateUnitData, ThrowOnError>): RequestResult<CreateUnitResponses, CreateUnitErrors, ThrowOnError> => (options.client ?? client).post<CreateUnitResponses, CreateUnitErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/units',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Rename, deactivate or reactivate a unit of measure
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404).
+ */
+export const updateUnit = <ThrowOnError extends boolean = false>(options: Options<UpdateUnitData, ThrowOnError>): RequestResult<UpdateUnitResponses, UpdateUnitErrors, ThrowOnError> => (options.client ?? client).patch<UpdateUnitResponses, UpdateUnitErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/units/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List VAT categories with their rates over time
+ */
+export const listVatCategories = <ThrowOnError extends boolean = false>(options?: Options<ListVatCategoriesData, ThrowOnError>): RequestResult<ListVatCategoriesResponses, ListVatCategoriesErrors, ThrowOnError> => (options?.client ?? client).get<ListVatCategoriesResponses, ListVatCategoriesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/vat-categories',
+    ...options
+});
+
+/**
+ * Add a rate for a period
+ *
+ * Needs `settings.manage`. The period starts today or later and touches no other period of the category.
+ *
+ * Error codes: validation_failed (400; `valid_from` with `period_overlaps` or `in_the_past`, `valid_to` with `before_start`), forbidden (403), not_found (404).
+ */
+export const addVatRate = <ThrowOnError extends boolean = false>(options: Options<AddVatRateData, ThrowOnError>): RequestResult<AddVatRateResponses, AddVatRateErrors, ThrowOnError> => (options.client ?? client).post<AddVatRateResponses, AddVatRateErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/vat-categories/{id}/rates',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a rate that has not started
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: forbidden (403), not_found (404), rate_started (422).
+ */
+export const deleteVatRate = <ThrowOnError extends boolean = false>(options: Options<DeleteVatRateData, ThrowOnError>): RequestResult<DeleteVatRateResponses, DeleteVatRateErrors, ThrowOnError> => (options.client ?? client).delete<DeleteVatRateResponses, DeleteVatRateErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/vat-rates/{id}',
+    ...options
+});
+
+/**
+ * Change the last day of a rate
+ *
+ * Needs `settings.manage`. The percentage and the first day never change.
+ *
+ * Error codes: validation_failed (400; `valid_to` with `period_overlaps`, `in_the_past` or `before_start`), forbidden (403), not_found (404), rate_ended (422).
+ */
+export const updateVatRate = <ThrowOnError extends boolean = false>(options: Options<UpdateVatRateData, ThrowOnError>): RequestResult<UpdateVatRateResponses, UpdateVatRateErrors, ThrowOnError> => (options.client ?? client).patch<UpdateVatRateResponses, UpdateVatRateErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/vat-rates/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get the limits of the company
+ */
+export const getSettings = <ThrowOnError extends boolean = false>(options?: Options<GetSettingsData, ThrowOnError>): RequestResult<GetSettingsResponses, GetSettingsErrors, ThrowOnError> => (options?.client ?? client).get<GetSettingsResponses, GetSettingsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/settings',
+    ...options
+});
+
+/**
+ * Change the limits of the company
+ *
+ * Needs `settings.manage`.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const updateSettings = <ThrowOnError extends boolean = false>(options: Options<UpdateSettingsData, ThrowOnError>): RequestResult<UpdateSettingsResponses, UpdateSettingsErrors, ThrowOnError> => (options.client ?? client).put<UpdateSettingsResponses, UpdateSettingsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/settings',
     ...options,
     headers: {
         'Content-Type': 'application/json',

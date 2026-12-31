@@ -1,0 +1,30 @@
+info:
+  name: update settings
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: '{{baseUrl}}/v1/settings'
+  auth:
+    type: bearer
+    token: '{{adminAccessToken}}'
+  body:
+    type: json
+    data: |-
+      {
+        "approval_threshold": 0,
+        "discount_limit_percent": 10
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("keeps the limits", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.discount_limit_percent).to.equal(10);
+        });
+
+settings:
+  encodeUrl: true

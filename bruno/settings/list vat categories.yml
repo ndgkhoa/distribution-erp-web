@@ -1,0 +1,23 @@
+info:
+  name: list vat categories
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/vat-categories'
+  auth:
+    type: bearer
+    token: '{{adminAccessToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("gives every category its rates", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body[0].rates.length).to.equal(2);
+        });
+
+settings:
+  encodeUrl: true

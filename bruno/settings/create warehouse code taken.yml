@@ -1,0 +1,30 @@
+info:
+  name: create warehouse code taken
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/warehouses'
+  auth:
+    type: bearer
+    token: '{{adminAccessToken}}'
+  body:
+    type: json
+    data: |-
+      {
+        "code": "HCM",
+        "name": "Kho mới"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("names the code field", function() {
+          expect(res.status).to.equal(400);
+          expect(res.body.errors[0].field).to.equal("code");
+        });
+
+settings:
+  encodeUrl: true

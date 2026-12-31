@@ -5,4 +5,6 @@ export interface WarehouseRecord {
   readonly code: string
   readonly name: string
   readonly kind: WarehouseKind
+  readonly quarantineId: string | null
+  readonly isActive: boolean
 }

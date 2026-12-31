@@ -8,6 +8,14 @@ import { createSessionHandlers } from '#mock-api/identity/session-handlers.ts'
 import { SessionService } from '#mock-api/identity/session-service.ts'
 import { createUserHandlers } from '#mock-api/identity/user-handlers.ts'
 import { UserService } from '#mock-api/identity/user-service.ts'
+import { createCompanySettingsHandlers } from '#mock-api/settings/company-settings-handlers.ts'
+import { CompanySettingsService } from '#mock-api/settings/company-settings-service.ts'
+import { createReferenceHandlers } from '#mock-api/settings/reference-handlers.ts'
+import { ReferenceService } from '#mock-api/settings/reference-service.ts'
+import { createVatHandlers } from '#mock-api/settings/vat-handlers.ts'
+import { VatService } from '#mock-api/settings/vat-service.ts'
+import { createWarehouseHandlers } from '#mock-api/settings/warehouse-handlers.ts'
+import { WarehouseService } from '#mock-api/settings/warehouse-service.ts'
 import { createHealthHandlers } from '#mock-api/system/health-handlers.ts'
 import { createUnknownEndpointHandlers } from '#mock-api/system/unknown-endpoint-handlers.ts'
 
@@ -21,6 +29,15 @@ export function createHandlers(database: Database, clock: Clock): HttpHandler[] 
     ...createSessionHandlers(sessions),
     ...createProfileHandlers(sessions, profiles),
     ...createUserHandlers(sessions, users),
+    ...createWarehouseHandlers(sessions, new WarehouseService(database)),
+    ...createReferenceHandlers(
+      sessions,
+      '/v1/categories',
+      new ReferenceService(database, database.categories),
+    ),
+    ...createReferenceHandlers(sessions, '/v1/units', new ReferenceService(database, database.units)),
+    ...createVatHandlers(sessions, new VatService(database, clock)),
+    ...createCompanySettingsHandlers(sessions, new CompanySettingsService(database)),
     ...createUnknownEndpointHandlers(),
   ]
 }

@@ -13,6 +13,8 @@ security:
 tags:
   - name: identity
     description: Sessions and the signed-in user.
+  - name: settings
+    description: Warehouses, units, categories, VAT and limits.
   - name: system
     description: The state of the service itself.
 paths:
@@ -245,6 +247,345 @@ paths:
                 $ref: '#/components/schemas/User'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/warehouses:
+    get:
+      operationId: listWarehouses
+      tags: [settings]
+      summary: List warehouses, inactive ones included
+      responses:
+        '200':
+          description: All warehouses.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Warehouse'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createWarehouse
+      tags: [settings]
+      summary: Create a warehouse
+      description: |-
+        Needs `settings.manage`. Also creates the location for its rejected goods.
+
+        Error codes: validation_failed (400; `code` with `already_used`), forbidden (403).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWarehouseRequest'
+      responses:
+        '201':
+          description: The new warehouse.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/warehouses/{id}:
+    patch:
+      operationId: updateWarehouse
+      tags: [settings]
+      summary: Rename, deactivate or reactivate a warehouse
+      description: |-
+        Needs `settings.manage`.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateReferenceRequest'
+      responses:
+        '200':
+          description: The changed warehouse.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/categories:
+    get:
+      operationId: listCategories
+      tags: [settings]
+      summary: List product categories, inactive ones included
+      responses:
+        '200':
+          description: All product categories.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReferenceRecord'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createCategory
+      tags: [settings]
+      summary: Create a product category
+      description: |-
+        Needs `settings.manage`.
+
+        Error codes: validation_failed (400; `name` with `already_used`), forbidden (403).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReferenceRequest'
+      responses:
+        '201':
+          description: The new product category.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceRecord'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/categories/{id}:
+    patch:
+      operationId: updateCategory
+      tags: [settings]
+      summary: Rename, deactivate or reactivate a product category
+      description: |-
+        Needs `settings.manage`.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateReferenceRequest'
+      responses:
+        '200':
+          description: The changed product category.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceRecord'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/units:
+    get:
+      operationId: listUnits
+      tags: [settings]
+      summary: List units of measure, inactive ones included
+      responses:
+        '200':
+          description: All units of measure.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReferenceRecord'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createUnit
+      tags: [settings]
+      summary: Create a unit of measure
+      description: |-
+        Needs `settings.manage`.
+
+        Error codes: validation_failed (400; `name` with `already_used`), forbidden (403).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReferenceRequest'
+      responses:
+        '201':
+          description: The new unit of measure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceRecord'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/units/{id}:
+    patch:
+      operationId: updateUnit
+      tags: [settings]
+      summary: Rename, deactivate or reactivate a unit of measure
+      description: |-
+        Needs `settings.manage`.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateReferenceRequest'
+      responses:
+        '200':
+          description: The changed unit of measure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceRecord'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/vat-categories:
+    get:
+      operationId: listVatCategories
+      tags: [settings]
+      summary: List VAT categories with their rates over time
+      responses:
+        '200':
+          description: All VAT categories.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VatCategory'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/vat-categories/{id}/rates:
+    post:
+      operationId: addVatRate
+      tags: [settings]
+      summary: Add a rate for a period
+      description: |-
+        Needs `settings.manage`. The period starts today or later and touches no other period of the category.
+
+        Error codes: validation_failed (400; `valid_from` with `period_overlaps` or `in_the_past`, `valid_to` with `before_start`), forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddVatRateRequest'
+      responses:
+        '201':
+          description: The new rate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VatRate'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/vat-rates/{id}:
+    patch:
+      operationId: updateVatRate
+      tags: [settings]
+      summary: Change the last day of a rate
+      description: |-
+        Needs `settings.manage`. The percentage and the first day never change.
+
+        Error codes: validation_failed (400; `valid_to` with `period_overlaps`, `in_the_past` or `before_start`), forbidden (403), not_found (404), rate_ended (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateVatRateRequest'
+      responses:
+        '200':
+          description: The changed rate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VatRate'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteVatRate
+      tags: [settings]
+      summary: Delete a rate that has not started
+      description: |-
+        Needs `settings.manage`.
+
+        Error codes: forbidden (403), not_found (404), rate_started (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: The rate is gone.
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get the limits of the company
+      responses:
+        '200':
+          description: The limits.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Change the limits of the company
+      description: |-
+        Needs `settings.manage`.
+
+        Error codes: validation_failed (400), forbidden (403).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Settings'
+      responses:
+        '200':
+          description: The new limits.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     Page:
@@ -459,6 +800,127 @@ components:
             type: string
         status:
           $ref: '#/components/schemas/UserStatus'
+    ReferenceRecord:
+      type: object
+      required: [id, name, is_active]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        is_active:
+          type: boolean
+          description: An inactive record stays on old documents and cannot be chosen for new ones.
+    Warehouse:
+      type: object
+      required: [id, code, name, is_active]
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+        is_active:
+          type: boolean
+    CreateReferenceRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: '\S'
+    CreateWarehouseRequest:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+          description: Printed on documents; never changes.
+          pattern: '^[A-Z0-9]{2,8}$'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: '\S'
+    UpdateReferenceRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: '\S'
+        is_active:
+          type: boolean
+    VatCategory:
+      type: object
+      required: [id, name, rates]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        rates:
+          type: array
+          description: Newest first.
+          items:
+            $ref: '#/components/schemas/VatRate'
+    VatRate:
+      type: object
+      required: [id, percent, valid_from, valid_to, status]
+      properties:
+        id:
+          type: string
+        percent:
+          type: integer
+        valid_from:
+          type: string
+          format: date
+        valid_to:
+          type: [string, 'null']
+          format: date
+          description: The last day; null while no end is known.
+        status:
+          type: string
+          enum: [ended, current, upcoming]
+    AddVatRateRequest:
+      type: object
+      required: [percent, valid_from, valid_to]
+      properties:
+        percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        valid_from:
+          type: string
+          format: date
+        valid_to:
+          type: [string, 'null']
+          format: date
+    UpdateVatRateRequest:
+      type: object
+      required: [valid_to]
+      properties:
+        valid_to:
+          type: [string, 'null']
+          format: date
+    Settings:
+      type: object
+      required: [approval_threshold, discount_limit_percent]
+      properties:
+        approval_threshold:
+          type: integer
+          description: A purchase order below this amount in dong is approved when submitted; 0 means every order needs approval.
+          minimum: 0
+          maximum: 1000000000000
+        discount_limit_percent:
+          type: integer
+          description: A larger discount on a sales order needs `sale.override`.
+          minimum: 0
+          maximum: 100
     WarehouseSummary:
       type: object
       required: [id, code, name]

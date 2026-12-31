@@ -43,6 +43,66 @@ export const zTemporaryPassword = z.object({
     temporary_password: z.string()
 });
 
+export const zReferenceRecord = z.object({
+    id: z.string(),
+    name: z.string(),
+    is_active: z.boolean()
+});
+
+export const zWarehouse = z.object({
+    id: z.string(),
+    code: z.string(),
+    name: z.string(),
+    is_active: z.boolean()
+});
+
+export const zCreateReferenceRequest = z.object({
+    name: z.string().min(1).max(60).regex(/\S/)
+});
+
+export const zCreateWarehouseRequest = z.object({
+    code: z.string().regex(/^[A-Z0-9]{2,8}$/),
+    name: z.string().min(1).max(60).regex(/\S/)
+});
+
+export const zUpdateReferenceRequest = z.object({
+    name: z.string().min(1).max(60).regex(/\S/).optional(),
+    is_active: z.boolean().optional()
+});
+
+export const zVatRate = z.object({
+    id: z.string(),
+    percent: z.int(),
+    valid_from: z.iso.date(),
+    valid_to: z.iso.date().nullable(),
+    status: z.enum([
+        'ended',
+        'current',
+        'upcoming'
+    ])
+});
+
+export const zVatCategory = z.object({
+    id: z.string(),
+    name: z.string(),
+    rates: z.array(zVatRate)
+});
+
+export const zAddVatRateRequest = z.object({
+    percent: z.int().gte(0).lte(100),
+    valid_from: z.iso.date(),
+    valid_to: z.iso.date().nullable()
+});
+
+export const zUpdateVatRateRequest = z.object({
+    valid_to: z.iso.date().nullable()
+});
+
+export const zSettings = z.object({
+    approval_threshold: z.int().gte(0).lte(1000000000000),
+    discount_limit_percent: z.int().gte(0).lte(100)
+});
+
 export const zWarehouseSummary = z.object({
     id: z.string(),
     code: z.string(),
@@ -207,3 +267,120 @@ export const zUpdateUserPath = z.object({
  * The changed user.
  */
 export const zUpdateUserResponse = zUser;
+
+/**
+ * All warehouses.
+ */
+export const zListWarehousesResponse = z.array(zWarehouse);
+
+export const zCreateWarehouseBody = zCreateWarehouseRequest;
+
+/**
+ * The new warehouse.
+ */
+export const zCreateWarehouseResponse = zWarehouse;
+
+export const zUpdateWarehouseBody = zUpdateReferenceRequest;
+
+export const zUpdateWarehousePath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed warehouse.
+ */
+export const zUpdateWarehouseResponse = zWarehouse;
+
+/**
+ * All product categories.
+ */
+export const zListCategoriesResponse = z.array(zReferenceRecord);
+
+export const zCreateCategoryBody = zCreateReferenceRequest;
+
+/**
+ * The new product category.
+ */
+export const zCreateCategoryResponse = zReferenceRecord;
+
+export const zUpdateCategoryBody = zUpdateReferenceRequest;
+
+export const zUpdateCategoryPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed product category.
+ */
+export const zUpdateCategoryResponse = zReferenceRecord;
+
+/**
+ * All units of measure.
+ */
+export const zListUnitsResponse = z.array(zReferenceRecord);
+
+export const zCreateUnitBody = zCreateReferenceRequest;
+
+/**
+ * The new unit of measure.
+ */
+export const zCreateUnitResponse = zReferenceRecord;
+
+export const zUpdateUnitBody = zUpdateReferenceRequest;
+
+export const zUpdateUnitPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed unit of measure.
+ */
+export const zUpdateUnitResponse = zReferenceRecord;
+
+/**
+ * All VAT categories.
+ */
+export const zListVatCategoriesResponse = z.array(zVatCategory);
+
+export const zAddVatRateBody = zAddVatRateRequest;
+
+export const zAddVatRatePath = z.object({
+    id: z.string()
+});
+
+/**
+ * The new rate.
+ */
+export const zAddVatRateResponse = zVatRate;
+
+export const zDeleteVatRatePath = z.object({
+    id: z.string()
+});
+
+/**
+ * The rate is gone.
+ */
+export const zDeleteVatRateResponse = z.void();
+
+export const zUpdateVatRateBody = zUpdateVatRateRequest;
+
+export const zUpdateVatRatePath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed rate.
+ */
+export const zUpdateVatRateResponse = zVatRate;
+
+/**
+ * The limits.
+ */
+export const zGetSettingsResponse = zSettings;
+
+export const zUpdateSettingsBody = zSettings;
+
+/**
+ * The new limits.
+ */
+export const zUpdateSettingsResponse = zSettings;

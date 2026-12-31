@@ -152,6 +152,12 @@ Receipt and delivery prints follow forms 01-VT and 02-VT of Circular 99/2025/TT-
 - Each document carries `allowed_actions`: `{ action, allowed, reason }`. Without the permission the action is absent and the button hidden. With `allowed: false` the button is disabled and shows the reason.
 - The API checks everything. The router and the UI only make it pleasant. In v1 the API runs in the browser, so this simulates security and does not provide it; the README must say so.
 
+## Settings
+- Warehouses, categories and units are taken out of use, never deleted: old documents still name them.
+- A warehouse code is printed on documents and never changes. Creating a warehouse also creates its location for rejected goods.
+- A VAT rate that has started keeps its percentage and first day; only its last day may move, to today or later. An ended rate never changes. A rate that has not started may be deleted. Periods of one category never overlap.
+- The sales discount limit starts at 10% in the sample data.
+
 ## Users
 - An administrator changes the role, the warehouses and the lock of others, never their own role or lock. So at least one administrator always remains.
 - Warehouse staff need at least one storage warehouse. For other roles the list is empty, because they are not limited.

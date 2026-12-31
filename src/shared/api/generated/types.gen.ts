@@ -122,6 +122,80 @@ export type UpdateUserRequest = {
     status?: UserStatus;
 };
 
+export type ReferenceRecord = {
+    id: string;
+    name: string;
+    /**
+     * An inactive record stays on old documents and cannot be chosen for new ones.
+     */
+    is_active: boolean;
+};
+
+export type Warehouse = {
+    id: string;
+    code: string;
+    name: string;
+    is_active: boolean;
+};
+
+export type CreateReferenceRequest = {
+    name: string;
+};
+
+export type CreateWarehouseRequest = {
+    /**
+     * Printed on documents; never changes.
+     */
+    code: string;
+    name: string;
+};
+
+export type UpdateReferenceRequest = {
+    name?: string;
+    is_active?: boolean;
+};
+
+export type VatCategory = {
+    id: string;
+    name: string;
+    /**
+     * Newest first.
+     */
+    rates: Array<VatRate>;
+};
+
+export type VatRate = {
+    id: string;
+    percent: number;
+    valid_from: string;
+    /**
+     * The last day; null while no end is known.
+     */
+    valid_to: string | null;
+    status: 'ended' | 'current' | 'upcoming';
+};
+
+export type AddVatRateRequest = {
+    percent: number;
+    valid_from: string;
+    valid_to: string | null;
+};
+
+export type UpdateVatRateRequest = {
+    valid_to: string | null;
+};
+
+export type Settings = {
+    /**
+     * A purchase order below this amount in dong is approved when submitted; 0 means every order needs approval.
+     */
+    approval_threshold: number;
+    /**
+     * A larger discount on a sales order needs `sale.override`.
+     */
+    discount_limit_percent: number;
+};
+
 export type WarehouseSummary = {
     id: string;
     code: string;
@@ -402,3 +476,390 @@ export type UpdateUserResponses = {
 };
 
 export type UpdateUserResponse = UpdateUserResponses[keyof UpdateUserResponses];
+
+export type ListWarehousesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/warehouses';
+};
+
+export type ListWarehousesErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListWarehousesError = ListWarehousesErrors[keyof ListWarehousesErrors];
+
+export type ListWarehousesResponses = {
+    /**
+     * All warehouses.
+     */
+    200: Array<Warehouse>;
+};
+
+export type ListWarehousesResponse = ListWarehousesResponses[keyof ListWarehousesResponses];
+
+export type CreateWarehouseData = {
+    body: CreateWarehouseRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/warehouses';
+};
+
+export type CreateWarehouseErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CreateWarehouseError = CreateWarehouseErrors[keyof CreateWarehouseErrors];
+
+export type CreateWarehouseResponses = {
+    /**
+     * The new warehouse.
+     */
+    201: Warehouse;
+};
+
+export type CreateWarehouseResponse = CreateWarehouseResponses[keyof CreateWarehouseResponses];
+
+export type UpdateWarehouseData = {
+    body: UpdateReferenceRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/warehouses/{id}';
+};
+
+export type UpdateWarehouseErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdateWarehouseError = UpdateWarehouseErrors[keyof UpdateWarehouseErrors];
+
+export type UpdateWarehouseResponses = {
+    /**
+     * The changed warehouse.
+     */
+    200: Warehouse;
+};
+
+export type UpdateWarehouseResponse = UpdateWarehouseResponses[keyof UpdateWarehouseResponses];
+
+export type ListCategoriesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/categories';
+};
+
+export type ListCategoriesErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListCategoriesError = ListCategoriesErrors[keyof ListCategoriesErrors];
+
+export type ListCategoriesResponses = {
+    /**
+     * All product categories.
+     */
+    200: Array<ReferenceRecord>;
+};
+
+export type ListCategoriesResponse = ListCategoriesResponses[keyof ListCategoriesResponses];
+
+export type CreateCategoryData = {
+    body: CreateReferenceRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/categories';
+};
+
+export type CreateCategoryErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CreateCategoryError = CreateCategoryErrors[keyof CreateCategoryErrors];
+
+export type CreateCategoryResponses = {
+    /**
+     * The new product category.
+     */
+    201: ReferenceRecord;
+};
+
+export type CreateCategoryResponse = CreateCategoryResponses[keyof CreateCategoryResponses];
+
+export type UpdateCategoryData = {
+    body: UpdateReferenceRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/categories/{id}';
+};
+
+export type UpdateCategoryErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdateCategoryError = UpdateCategoryErrors[keyof UpdateCategoryErrors];
+
+export type UpdateCategoryResponses = {
+    /**
+     * The changed product category.
+     */
+    200: ReferenceRecord;
+};
+
+export type UpdateCategoryResponse = UpdateCategoryResponses[keyof UpdateCategoryResponses];
+
+export type ListUnitsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/units';
+};
+
+export type ListUnitsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListUnitsError = ListUnitsErrors[keyof ListUnitsErrors];
+
+export type ListUnitsResponses = {
+    /**
+     * All units of measure.
+     */
+    200: Array<ReferenceRecord>;
+};
+
+export type ListUnitsResponse = ListUnitsResponses[keyof ListUnitsResponses];
+
+export type CreateUnitData = {
+    body: CreateReferenceRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/units';
+};
+
+export type CreateUnitErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CreateUnitError = CreateUnitErrors[keyof CreateUnitErrors];
+
+export type CreateUnitResponses = {
+    /**
+     * The new unit of measure.
+     */
+    201: ReferenceRecord;
+};
+
+export type CreateUnitResponse = CreateUnitResponses[keyof CreateUnitResponses];
+
+export type UpdateUnitData = {
+    body: UpdateReferenceRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/units/{id}';
+};
+
+export type UpdateUnitErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdateUnitError = UpdateUnitErrors[keyof UpdateUnitErrors];
+
+export type UpdateUnitResponses = {
+    /**
+     * The changed unit of measure.
+     */
+    200: ReferenceRecord;
+};
+
+export type UpdateUnitResponse = UpdateUnitResponses[keyof UpdateUnitResponses];
+
+export type ListVatCategoriesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/vat-categories';
+};
+
+export type ListVatCategoriesErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListVatCategoriesError = ListVatCategoriesErrors[keyof ListVatCategoriesErrors];
+
+export type ListVatCategoriesResponses = {
+    /**
+     * All VAT categories.
+     */
+    200: Array<VatCategory>;
+};
+
+export type ListVatCategoriesResponse = ListVatCategoriesResponses[keyof ListVatCategoriesResponses];
+
+export type AddVatRateData = {
+    body: AddVatRateRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/vat-categories/{id}/rates';
+};
+
+export type AddVatRateErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type AddVatRateError = AddVatRateErrors[keyof AddVatRateErrors];
+
+export type AddVatRateResponses = {
+    /**
+     * The new rate.
+     */
+    201: VatRate;
+};
+
+export type AddVatRateResponse = AddVatRateResponses[keyof AddVatRateResponses];
+
+export type DeleteVatRateData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/vat-rates/{id}';
+};
+
+export type DeleteVatRateErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type DeleteVatRateError = DeleteVatRateErrors[keyof DeleteVatRateErrors];
+
+export type DeleteVatRateResponses = {
+    /**
+     * The rate is gone.
+     */
+    204: void;
+};
+
+export type DeleteVatRateResponse = DeleteVatRateResponses[keyof DeleteVatRateResponses];
+
+export type UpdateVatRateData = {
+    body: UpdateVatRateRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/vat-rates/{id}';
+};
+
+export type UpdateVatRateErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdateVatRateError = UpdateVatRateErrors[keyof UpdateVatRateErrors];
+
+export type UpdateVatRateResponses = {
+    /**
+     * The changed rate.
+     */
+    200: VatRate;
+};
+
+export type UpdateVatRateResponse = UpdateVatRateResponses[keyof UpdateVatRateResponses];
+
+export type GetSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/settings';
+};
+
+export type GetSettingsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetSettingsError = GetSettingsErrors[keyof GetSettingsErrors];
+
+export type GetSettingsResponses = {
+    /**
+     * The limits.
+     */
+    200: Settings;
+};
+
+export type GetSettingsResponse = GetSettingsResponses[keyof GetSettingsResponses];
+
+export type UpdateSettingsData = {
+    body: Settings;
+    path?: never;
+    query?: never;
+    url: '/v1/settings';
+};
+
+export type UpdateSettingsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdateSettingsError = UpdateSettingsErrors[keyof UpdateSettingsErrors];
+
+export type UpdateSettingsResponses = {
+    /**
+     * The new limits.
+     */
+    200: Settings;
+};
+
+export type UpdateSettingsResponse = UpdateSettingsResponses[keyof UpdateSettingsResponses];

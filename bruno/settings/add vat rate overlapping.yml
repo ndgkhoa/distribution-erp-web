@@ -1,0 +1,31 @@
+info:
+  name: add vat rate overlapping
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/vat-categories/vat-1-standard/rates'
+  auth:
+    type: bearer
+    token: '{{adminAccessToken}}'
+  body:
+    type: json
+    data: |-
+      {
+        "percent": 8,
+        "valid_from": "2090-01-01",
+        "valid_to": null
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("refuses an overlapping period", function() {
+          expect(res.status).to.equal(400);
+          expect(res.body.errors[0].code).to.equal("period_overlaps");
+        });
+
+settings:
+  encodeUrl: true

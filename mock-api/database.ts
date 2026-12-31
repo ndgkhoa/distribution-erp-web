@@ -5,14 +5,22 @@ import type { HistoryRecord } from '#mock-api/documents/document-history.ts'
 import type { DocumentSequence } from '#mock-api/documents/document-numbers.ts'
 import type { IdempotencyRecord } from '#mock-api/documents/idempotency.ts'
 import type { SessionRecord, UserRecord } from '#mock-api/identity/identity-records.ts'
+import type { CompanySettingsRecord } from '#mock-api/settings/company-settings-record.ts'
+import type { ReferenceRecord } from '#mock-api/settings/reference-record.ts'
+import type { VatCategoryRecord, VatRateRecord } from '#mock-api/settings/vat-record.ts'
 import type { WarehouseRecord } from '#mock-api/settings/warehouse-record.ts'
 
-const SCHEMA_VERSION = 2
+const SCHEMA_VERSION = 3
 
 export class Database {
   readonly users: Table<UserRecord, string>
   readonly sessions: Table<SessionRecord, string>
   readonly warehouses: Table<WarehouseRecord, string>
+  readonly categories: Table<ReferenceRecord, string>
+  readonly units: Table<ReferenceRecord, string>
+  readonly vatCategories: Table<VatCategoryRecord, string>
+  readonly vatRates: Table<VatRateRecord, string>
+  readonly companySettings: Table<CompanySettingsRecord, string>
   readonly sequences: Table<DocumentSequence, string>
   readonly idempotency: Table<IdempotencyRecord, string>
   readonly history: EntityTable<HistoryRecord, 'id'>
@@ -26,6 +34,11 @@ export class Database {
         users: 'id, &email',
         sessions: 'id, &accessTokenHash, &refreshTokenHash, userId',
         warehouses: 'id, &code',
+        categories: 'id',
+        units: 'id',
+        vatCategories: 'id',
+        vatRates: 'id, categoryId, validFrom',
+        companySettings: 'id',
         sequences: 'id',
         idempotency: 'id',
         history: '++id, documentId',
@@ -36,6 +49,11 @@ export class Database {
     this.users = this.dexie.table('users')
     this.sessions = this.dexie.table('sessions')
     this.warehouses = this.dexie.table('warehouses')
+    this.categories = this.dexie.table('categories')
+    this.units = this.dexie.table('units')
+    this.vatCategories = this.dexie.table('vatCategories')
+    this.vatRates = this.dexie.table('vatRates')
+    this.companySettings = this.dexie.table('companySettings')
     this.sequences = this.dexie.table('sequences')
     this.idempotency = this.dexie.table('idempotency')
     this.history = this.dexie.table('history')
