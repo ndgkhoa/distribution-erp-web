@@ -76,7 +76,7 @@ describe('GET /v1/stock-movements', () => {
   })
 
   it.each([
-    { query: 'from=2026-12-15', total: 3 },
+    { query: 'from=2026-12-15&to=2026-12-15', total: 3 },
     { query: 'from=2026-12-15&to=2026-12-14', total: 0 },
     { query: 'q=sc-2026-00003', total: 3 },
     { query: 'document_type=delivery', total: 0 },

@@ -166,6 +166,34 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/stock/transfers/': RouteRecordInfo<
+      '/stock/transfers/',
+      '/stock/transfers',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/stock/transfers/[id]/': RouteRecordInfo<
+      '/stock/transfers/[id]/',
+      '/stock/transfers/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/stock/transfers/[id]/edit': RouteRecordInfo<
+      '/stock/transfers/[id]/edit',
+      '/stock/transfers/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/stock/transfers/new': RouteRecordInfo<
+      '/stock/transfers/new',
+      '/stock/transfers/new',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/users': RouteRecordInfo<
       '/users',
       '/users',
@@ -333,6 +361,38 @@ declare module 'vue-router/auto-routes' {
     'src/pages/stock/movements.vue': {
       routes:
         | '/stock/movements'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/stock/transfers/index.vue': {
+      routes:
+        | '/stock/transfers/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/stock/transfers/[id]/index.vue': {
+      routes:
+        | '/stock/transfers/[id]/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/stock/transfers/[id]/edit.vue': {
+      routes:
+        | '/stock/transfers/[id]/edit'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/stock/transfers/new.vue': {
+      routes:
+        | '/stock/transfers/new'
       views:
         | never
       pathParamNames:

@@ -17,6 +17,9 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Number, money or percent | `NumberField`: grouped digits, whole numbers only, `NaN` when it cannot be read | `src/features/settings/components/limit-form.vue` |
 | Actions of a row | `RowActions` with one `DropdownMenuItem` each, deleting last; `afterClose` runs the action once the menu is closed, so focus returns to the button after a dialog; its column has a hidden heading | `src/features/settings/components/reference-actions.vue` |
 | Form in a dialog | `FormDialog` around the form, `FormButtons` at its end | `src/features/identity/components/edit-user-dialog.vue` |
+| Choosing from a long list | `SearchPicker`: the feature loads the options for what is typed | `src/features/inventory/components/stock-transfer-line-fields.vue` |
+| Step of a document that needs a reason | `ReasonDialog` | `src/features/inventory/components/stock-transfer-actions.vue` |
+| Page of a document | Header with the steps from `allowed_actions`, facts, lines, `DocumentHistory` | `src/features/inventory/components/stock-transfer-details.vue` |
 | List screen | `src/features/<area>/components/<noun>-list.vue`, with `DataTable` and `useListQuery` | `src/features/identity/components/user-list.vue` |
 | Form schema | `src/features/<area>/schemas/<name>-schema.ts`, extending the generated one | `src/features/identity/schemas/change-password-schema.ts` |
 | Shared component | `src/shared/components/<two-words>.vue` | `src/shared/components/text-field.vue` |

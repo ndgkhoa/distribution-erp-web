@@ -1301,6 +1301,212 @@ paths:
                 $ref: '#/components/schemas/StockCount'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/stock-transfers:
+    get:
+      operationId: listStockTransfers
+      tags: [inventory]
+      summary: List stock transfers, the latest first
+      description: |-
+        Needs `stock.transfer`. Warehouse staff see transfers from and to their own warehouses.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the number.
+          schema:
+            type: string
+            maxLength: 100
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StockTransferStatus'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of stock transfers.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransferPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createStockTransfer
+      tags: [inventory]
+      summary: Plan a stock transfer
+      description: |-
+        Needs `stock.transfer` in the source warehouse. A draft moves nothing.
+
+        Error codes: validation_failed (400), idempotency_key_missing (400), forbidden (403), not_found (404), transfer_has_no_lines (422), product_repeated (422), idempotency_key_reused (422).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockTransferRequest'
+      responses:
+        '201':
+          description: The new transfer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/stock-transfers/{id}:
+    get:
+      operationId: getStockTransfer
+      tags: [inventory]
+      summary: Get a stock transfer with its lines and history
+      description: |-
+        Needs `stock.transfer` in one of its warehouses; otherwise not_found.
+
+        Error codes: forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The transfer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateStockTransfer
+      tags: [inventory]
+      summary: Replace the plan of a draft
+      description: |-
+        Needs `stock.transfer` in the source warehouse. The lines sent replace all lines.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), other_warehouse_must_act (422), product_repeated (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStockTransferRequest'
+      responses:
+        '200':
+          description: The changed transfer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/stock-transfers/{id}/dispatch:
+    post:
+      operationId: dispatchStockTransfer
+      tags: [inventory]
+      summary: Send the goods off
+      description: |-
+        Needs `stock.transfer` in the source warehouse. Moves the goods to the transit location at the average cost of the source.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), other_warehouse_must_act (422), insufficient_stock (422), idempotency_key_missing (400), idempotency_key_reused (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepRequest'
+      responses:
+        '200':
+          description: The changed transfer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/stock-transfers/{id}/receive:
+    post:
+      operationId: receiveStockTransfer
+      tags: [inventory]
+      summary: Take the goods in
+      description: |-
+        Needs `stock.transfer` in the destination warehouse. Takes in everything that was sent, at the cost it left with.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), other_warehouse_must_act (422), idempotency_key_missing (400), idempotency_key_reused (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepRequest'
+      responses:
+        '200':
+          description: The changed transfer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/stock-transfers/{id}/cancel:
+    post:
+      operationId: cancelStockTransfer
+      tags: [inventory]
+      summary: Cancel a stock transfer
+      description: |-
+        Needs `stock.transfer` in the source warehouse, before receipt. Goods on their way go back to the source.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), other_warehouse_must_act (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The changed transfer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+        default:
+          $ref: '#/components/responses/Problem'
+
 components:
   parameters:
     Page:
@@ -2125,7 +2331,7 @@ components:
           type: [string, 'null']
     DocumentAction:
       type: string
-      enum: [open, enter, submit, approve, reject, cancel]
+      enum: [create, open, enter, edit, submit, approve, reject, dispatch, receive, cancel]
     DocumentHistoryEntry:
       type: object
       required: [id, at, actor, action, reason, changes]
@@ -2315,6 +2521,172 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StockCountSummary'
+        total:
+          type: integer
+    StockTransferStatus:
+      type: string
+      enum: [draft, in_transit, received, cancelled]
+    StockTransferAction:
+      type: string
+      enum: [edit, dispatch, receive, cancel]
+    StockTransferAllowedAction:
+      type: object
+      required: [action, allowed]
+      properties:
+        action:
+          $ref: '#/components/schemas/StockTransferAction'
+        allowed:
+          type: boolean
+        reason:
+          type: string
+    StockTransferRequestLine:
+      type: object
+      required: [product_id, quantity]
+      properties:
+        product_id:
+          type: string
+          minLength: 1
+        quantity:
+          type: integer
+          description: In base units.
+          minimum: 1
+          maximum: 10000000
+    StockTransferRequest:
+      type: object
+      required: [from_warehouse_id, to_warehouse_id, note, lines]
+      properties:
+        from_warehouse_id:
+          type: string
+          minLength: 1
+        to_warehouse_id:
+          type: string
+          minLength: 1
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/StockTransferRequestLine'
+    UpdateStockTransferRequest:
+      type: object
+      required: [version, from_warehouse_id, to_warehouse_id, note, lines]
+      properties:
+        version:
+          type: integer
+        from_warehouse_id:
+          type: string
+          minLength: 1
+        to_warehouse_id:
+          type: string
+          minLength: 1
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/StockTransferRequestLine'
+    StockTransferLine:
+      type: object
+      required: [product, quantity]
+      properties:
+        product:
+          $ref: '#/components/schemas/StockProduct'
+        quantity:
+          type: integer
+        available:
+          type: integer
+          description: Available in the source warehouse now. Only for who works there.
+        value:
+          type: integer
+          description: The cost the goods left with, in dong. Only once sent, with `product.cost`.
+    StockTransferSummary:
+      type: object
+      required: [id, number, status, from_warehouse, to_warehouse, created_by, created_at, line_count]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/StockTransferStatus'
+        from_warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        to_warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        line_count:
+          type: integer
+    StockTransfer:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          from_warehouse,
+          to_warehouse,
+          created_by,
+          created_at,
+          line_count,
+          version,
+          note,
+          lines,
+          history,
+          allowed_actions,
+        ]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/StockTransferStatus'
+        from_warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        to_warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        line_count:
+          type: integer
+        version:
+          type: integer
+        note:
+          type: [string, 'null']
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockTransferLine'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentHistoryEntry'
+        allowed_actions:
+          type: array
+          description: What this user may do now. The screen shows these and decides nothing itself.
+          items:
+            $ref: '#/components/schemas/StockTransferAllowedAction'
+    StockTransferPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockTransferSummary'
         total:
           type: integer
     CreatePartnerRequest:

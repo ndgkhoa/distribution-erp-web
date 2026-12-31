@@ -4,6 +4,7 @@ import { partners } from '@/shared/i18n/locales/vi/partners'
 import { products } from '@/shared/i18n/locales/vi/products'
 import { settings } from '@/shared/i18n/locales/vi/settings'
 import { stock } from '@/shared/i18n/locales/vi/stock'
+import { transfers } from '@/shared/i18n/locales/vi/transfers'
 
 export const vi = {
   app: { name: 'ERP phân phối' },
@@ -149,12 +150,17 @@ export const vi = {
   settings,
   stock,
   counts,
+  transfers,
   history: {
     title: 'Lịch sử',
     change: '{field}: {from} → {to}',
     changeCount: '{count} dòng thay đổi',
     empty: 'trống',
     actions: {
+      create: 'Lập phiếu',
+      edit: 'Sửa phiếu',
+      dispatch: 'Xuất đi',
+      receive: 'Nhận hàng',
       open: 'Mở phiếu',
       enter: 'Lưu số đếm',
       submit: 'Gửi duyệt',

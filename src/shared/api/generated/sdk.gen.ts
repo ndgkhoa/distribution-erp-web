@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ApproveStockCountData, ApproveStockCountErrors, ApproveStockCountResponses, CancelStockCountData, CancelStockCountErrors, CancelStockCountResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreatePartnerData, CreatePartnerErrors, CreatePartnerResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeletePartnerData, DeletePartnerErrors, DeletePartnerResponses, DeleteProductData, DeleteProductErrors, DeleteProductResponses, DeleteUnitData, DeleteUnitErrors, DeleteUnitResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, DeleteWarehouseData, DeleteWarehouseErrors, DeleteWarehouseResponses, EnterStockCountData, EnterStockCountErrors, EnterStockCountResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetPartnerData, GetPartnerErrors, GetPartnerResponses, GetProductData, GetProductErrors, GetProductImageData, GetProductImageErrors, GetProductImageResponses, GetProductResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, GetStockCountData, GetStockCountErrors, GetStockCountResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListPartnersData, ListPartnersErrors, ListPartnersResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListStockCountsData, ListStockCountsErrors, ListStockCountsResponses, ListStockData, ListStockErrors, ListStockMovementsData, ListStockMovementsErrors, ListStockMovementsResponses, ListStockResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, OpenStockCountData, OpenStockCountErrors, OpenStockCountResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RejectStockCountData, RejectStockCountErrors, RejectStockCountResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, SubmitStockCountData, SubmitStockCountErrors, SubmitStockCountResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdatePartnerData, UpdatePartnerErrors, UpdatePartnerResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses, UploadProductImageData, UploadProductImageErrors, UploadProductImageResponses } from './types.gen';
+import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ApproveStockCountData, ApproveStockCountErrors, ApproveStockCountResponses, CancelStockCountData, CancelStockCountErrors, CancelStockCountResponses, CancelStockTransferData, CancelStockTransferErrors, CancelStockTransferResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreatePartnerData, CreatePartnerErrors, CreatePartnerResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateStockTransferData, CreateStockTransferErrors, CreateStockTransferResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeletePartnerData, DeletePartnerErrors, DeletePartnerResponses, DeleteProductData, DeleteProductErrors, DeleteProductResponses, DeleteUnitData, DeleteUnitErrors, DeleteUnitResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, DeleteWarehouseData, DeleteWarehouseErrors, DeleteWarehouseResponses, DispatchStockTransferData, DispatchStockTransferErrors, DispatchStockTransferResponses, EnterStockCountData, EnterStockCountErrors, EnterStockCountResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetPartnerData, GetPartnerErrors, GetPartnerResponses, GetProductData, GetProductErrors, GetProductImageData, GetProductImageErrors, GetProductImageResponses, GetProductResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, GetStockCountData, GetStockCountErrors, GetStockCountResponses, GetStockTransferData, GetStockTransferErrors, GetStockTransferResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListPartnersData, ListPartnersErrors, ListPartnersResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListStockCountsData, ListStockCountsErrors, ListStockCountsResponses, ListStockData, ListStockErrors, ListStockMovementsData, ListStockMovementsErrors, ListStockMovementsResponses, ListStockResponses, ListStockTransfersData, ListStockTransfersErrors, ListStockTransfersResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, OpenStockCountData, OpenStockCountErrors, OpenStockCountResponses, ReceiveStockTransferData, ReceiveStockTransferErrors, ReceiveStockTransferResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RejectStockCountData, RejectStockCountErrors, RejectStockCountResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, SubmitStockCountData, SubmitStockCountErrors, SubmitStockCountResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdatePartnerData, UpdatePartnerErrors, UpdatePartnerResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateStockTransferData, UpdateStockTransferErrors, UpdateStockTransferResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses, UploadProductImageData, UploadProductImageErrors, UploadProductImageResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -721,6 +721,117 @@ export const rejectStockCount = <ThrowOnError extends boolean = false>(options: 
 export const cancelStockCount = <ThrowOnError extends boolean = false>(options: Options<CancelStockCountData, ThrowOnError>): RequestResult<CancelStockCountResponses, CancelStockCountErrors, ThrowOnError> => (options.client ?? client).post<CancelStockCountResponses, CancelStockCountErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/stock-counts/{id}/cancel',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List stock transfers, the latest first
+ *
+ * Needs `stock.transfer`. Warehouse staff see transfers from and to their own warehouses.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listStockTransfers = <ThrowOnError extends boolean = false>(options?: Options<ListStockTransfersData, ThrowOnError>): RequestResult<ListStockTransfersResponses, ListStockTransfersErrors, ThrowOnError> => (options?.client ?? client).get<ListStockTransfersResponses, ListStockTransfersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock-transfers',
+    ...options
+});
+
+/**
+ * Plan a stock transfer
+ *
+ * Needs `stock.transfer` in the source warehouse. A draft moves nothing.
+ *
+ * Error codes: validation_failed (400), idempotency_key_missing (400), forbidden (403), not_found (404), transfer_has_no_lines (422), product_repeated (422), idempotency_key_reused (422).
+ */
+export const createStockTransfer = <ThrowOnError extends boolean = false>(options: Options<CreateStockTransferData, ThrowOnError>): RequestResult<CreateStockTransferResponses, CreateStockTransferErrors, ThrowOnError> => (options.client ?? client).post<CreateStockTransferResponses, CreateStockTransferErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock-transfers',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get a stock transfer with its lines and history
+ *
+ * Needs `stock.transfer` in one of its warehouses; otherwise not_found.
+ *
+ * Error codes: forbidden (403), not_found (404).
+ */
+export const getStockTransfer = <ThrowOnError extends boolean = false>(options: Options<GetStockTransferData, ThrowOnError>): RequestResult<GetStockTransferResponses, GetStockTransferErrors, ThrowOnError> => (options.client ?? client).get<GetStockTransferResponses, GetStockTransferErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock-transfers/{id}',
+    ...options
+});
+
+/**
+ * Replace the plan of a draft
+ *
+ * Needs `stock.transfer` in the source warehouse. The lines sent replace all lines.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), other_warehouse_must_act (422), product_repeated (422).
+ */
+export const updateStockTransfer = <ThrowOnError extends boolean = false>(options: Options<UpdateStockTransferData, ThrowOnError>): RequestResult<UpdateStockTransferResponses, UpdateStockTransferErrors, ThrowOnError> => (options.client ?? client).patch<UpdateStockTransferResponses, UpdateStockTransferErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock-transfers/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Send the goods off
+ *
+ * Needs `stock.transfer` in the source warehouse. Moves the goods to the transit location at the average cost of the source.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), other_warehouse_must_act (422), insufficient_stock (422), idempotency_key_missing (400), idempotency_key_reused (422).
+ */
+export const dispatchStockTransfer = <ThrowOnError extends boolean = false>(options: Options<DispatchStockTransferData, ThrowOnError>): RequestResult<DispatchStockTransferResponses, DispatchStockTransferErrors, ThrowOnError> => (options.client ?? client).post<DispatchStockTransferResponses, DispatchStockTransferErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock-transfers/{id}/dispatch',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Take the goods in
+ *
+ * Needs `stock.transfer` in the destination warehouse. Takes in everything that was sent, at the cost it left with.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), other_warehouse_must_act (422), idempotency_key_missing (400), idempotency_key_reused (422).
+ */
+export const receiveStockTransfer = <ThrowOnError extends boolean = false>(options: Options<ReceiveStockTransferData, ThrowOnError>): RequestResult<ReceiveStockTransferResponses, ReceiveStockTransferErrors, ThrowOnError> => (options.client ?? client).post<ReceiveStockTransferResponses, ReceiveStockTransferErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock-transfers/{id}/receive',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Cancel a stock transfer
+ *
+ * Needs `stock.transfer` in the source warehouse, before receipt. Goods on their way go back to the source.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), other_warehouse_must_act (422).
+ */
+export const cancelStockTransfer = <ThrowOnError extends boolean = false>(options: Options<CancelStockTransferData, ThrowOnError>): RequestResult<CancelStockTransferResponses, CancelStockTransferErrors, ThrowOnError> => (options.client ?? client).post<CancelStockTransferResponses, CancelStockTransferErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock-transfers/{id}/cancel',
     ...options,
     headers: {
         'Content-Type': 'application/json',

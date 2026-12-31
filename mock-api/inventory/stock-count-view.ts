@@ -1,7 +1,7 @@
 import type { Database } from '#mock-api/database.ts'
 import type { HistoryRecord } from '#mock-api/documents/document-history.ts'
+import { toHistoryEntries } from '#mock-api/documents/document-view.ts'
 import type {
-  DocumentHistoryEntry,
   NamedReference,
   StockCount as StockCountResponse,
   StockCountLine as StockCountLineResponse,
@@ -71,7 +71,10 @@ export class StockCountView {
       version,
       note,
       lines: lines.flatMap((line) => this.toLines(line)),
-      history: history.map((entry) => this.toHistoryEntry(entry)),
+      history: toHistoryEntries(history, {
+        users: this.names,
+        fields: new Map([...this.products].map(([id, { sku }]) => [id, sku])),
+      }),
       allowed_actions: listAllowedActions(this.actor, count),
     }
   }
@@ -91,21 +94,6 @@ export class StockCountView {
     ]
   }
 
-  private toHistoryEntry({ id, at, actorId, action, reason, changes }: HistoryRecord): DocumentHistoryEntry {
-    return {
-      id: String(id),
-      at,
-      actor: this.toReference(actorId),
-      action,
-      reason: reason ?? null,
-      changes: (changes ?? []).map(({ field, from, to }) => ({
-        field: this.products.get(field)?.sku ?? field,
-        from: toText(from),
-        to: toText(to),
-      })),
-    }
-  }
-
   private toReference(id: string): NamedReference {
     return { id, name: this.names.get(id) ?? '' }
   }
@@ -120,8 +108,4 @@ function estimateValue(line: StockCountLine): number {
     value: recordedValue,
   })
   return recorded.estimate(differenceOf(line) ?? 0, purchasePrice)
-}
-
-function toText(value: string | number | null): string | null {
-  return value === null ? null : String(value)
 }

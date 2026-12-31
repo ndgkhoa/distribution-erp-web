@@ -23,6 +23,9 @@ export const problems = {
   difference_reason_missing: 'Mỗi dòng lệch cần một lý do.',
   insufficient_stock: 'Kho không còn đủ hàng để ghi thay đổi này.',
   warehouse_has_open_documents: 'Kho còn phiếu chưa xong nên chưa ngừng dùng được.',
+  other_warehouse_must_act: 'Bước này do kho bên kia thực hiện.',
+  transfer_has_no_lines: 'Phiếu chưa có sản phẩm nào.',
+  product_repeated: 'Mỗi sản phẩm chỉ có một dòng.',
   warehouse_holds_stock: 'Kho còn hàng nên chưa ngừng dùng được. Hãy chuyển hết hàng đi trước.',
 }
 
@@ -45,5 +48,7 @@ export const validation = {
   role_required: 'Chọn ít nhất một vai trò',
   invalid_format: 'Không đúng định dạng',
   too_small: 'Cần ít nhất {minimum} ký tự',
+  same_warehouse: 'Kho nhận phải khác kho gửi',
+  lines_required: 'Thêm ít nhất một sản phẩm',
   unit_in_use: 'Sản phẩm đã có trong sổ kho nên không đổi được đơn vị cơ bản',
 }

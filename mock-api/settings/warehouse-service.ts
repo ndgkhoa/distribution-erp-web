@@ -7,7 +7,7 @@ import type {
 } from '#mock-api/generated/types.gen.ts'
 import { ValidationError } from '#mock-api/http/problem.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
-import { hasOpenDocuments, hasStockMovements, holdsStock } from '#mock-api/inventory/stock-usage.ts'
+import { hasOpenDocuments, holdsStock, isNamedInDocuments } from '#mock-api/inventory/stock-usage.ts'
 import { requireUniqueName } from '#mock-api/settings/unique-name.ts'
 import type { WarehouseRecord } from '#mock-api/settings/warehouse-record.ts'
 
@@ -79,8 +79,7 @@ export class WarehouseService {
   }
 
   private async isInUse(id: string): Promise<boolean> {
-    if ((await this.database.stockCounts.where({ warehouseId: id }).count()) > 0) return true
-    if (await hasStockMovements(this.database, { warehouseId: id })) return true
+    if (await isNamedInDocuments(this.database, id)) return true
     const users = await this.database.users.toArray()
     return users.some(({ warehouseIds }) => warehouseIds.includes(id))
   }

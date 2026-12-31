@@ -1,0 +1,36 @@
+info:
+  name: dispatch stock transfer
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/stock-transfers/:id/dispatch'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  params:
+    - name: id
+      value: '{{stockTransferId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 1
+      }
+  auth:
+    type: bearer
+    token: '{{inventorySourceToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("sends the goods off", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("in_transit");
+        });
+
+settings:
+  encodeUrl: true

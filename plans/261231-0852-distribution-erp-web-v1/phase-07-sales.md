@@ -1,6 +1,6 @@
 # Phase 7: Sales
 
-**Status:** Not started (0/5)
+**Status:** Not started (0/6)
 
 **Screens:** 14–17, 23–24
 **Rules:** [sales order](../../docs/business-rules.md#sales-order), [delivery](../../docs/business-rules.md#delivery)
@@ -17,6 +17,7 @@
 4. Screens, following purchasing file by file.
 
 ## Done when
+- [ ] A transfer cannot take goods reserved for a sales order
 - [ ] Two orders for the last units: one is confirmed, the other is refused naming the short line
 - [ ] Reserved equals the open quantity of confirmed orders after any sequence
 - [ ] A discount above the limit is refused without `sale.override`

@@ -1,0 +1,38 @@
+info:
+  name: create stock transfer
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/stock-transfers'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "from_warehouse_id": "wh-hcm",
+        "to_warehouse_id": "wh-hn",
+        "note": null,
+        "lines": [
+          { "product_id": "product-du-003", "quantity": 1 }
+        ]
+      }
+  auth:
+    type: bearer
+    token: '{{inventorySourceToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("plans a transfer", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.status).to.equal("draft");
+          bru.setVar("stockTransferId", res.body.id);
+        });
+
+settings:
+  encodeUrl: true

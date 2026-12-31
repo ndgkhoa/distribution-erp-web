@@ -1,0 +1,36 @@
+info:
+  name: receive stock transfer other warehouse
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/stock-transfers/:id/receive'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  params:
+    - name: id
+      value: '{{stockTransferId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 2
+      }
+  auth:
+    type: bearer
+    token: '{{inventorySourceToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("leaves the receipt to the destination", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.code).to.equal("other_warehouse_must_act");
+        });
+
+settings:
+  encodeUrl: true

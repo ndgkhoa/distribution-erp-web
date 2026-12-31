@@ -11,8 +11,10 @@ const { t } = useI18n()
 const { can } = useCurrentUser()
 const path = computed(() => {
   const { document_type, document_id } = props.movement
-  const canOpen = can('stock.count') || can('stock.count.approve')
-  return document_type === 'stock_count' && canOpen ? `/stock/counts/${document_id}` : undefined
+  const canSeeCounts = can('stock.count') || can('stock.count.approve')
+  if (document_type === 'stock_count' && canSeeCounts) return `/stock/counts/${document_id}`
+  if (document_type === 'stock_transfer' && can('stock.transfer')) return `/stock/transfers/${document_id}`
+  return undefined
 })
 </script>
 

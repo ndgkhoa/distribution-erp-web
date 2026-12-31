@@ -77,6 +77,8 @@ Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `pa
 
 - Dispatching moves goods from the source to a transit location; receiving moves them to the destination. Total stock never dips.
 - The source warehouse dispatches and the destination warehouse receives. The cost travels with the goods.
+- **Decision:** the source warehouse makes the transfer and may cancel it until it is received; goods on their way then go back at the cost they left with.
+- **Decision:** everything that was sent is received. What is missing or broken is corrected by a stock count at the destination, so the difference has a reason and an approval.
 
 ## Stock count
 

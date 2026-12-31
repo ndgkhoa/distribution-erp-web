@@ -1,7 +1,8 @@
 import type { Database } from '#mock-api/database.ts'
 import { StockCountRepository } from '#mock-api/inventory/stock-count-repository.ts'
+import { StockTransferRepository } from '#mock-api/inventory/stock-transfer-repository.ts'
 
-export async function hasStockMovements(
+async function hasStockMovements(
   database: Database,
   place: { readonly productId: string } | { readonly warehouseId: string },
 ): Promise<boolean> {
@@ -17,11 +18,20 @@ export async function holdsStock(database: Database, warehouseId: string): Promi
 }
 
 export async function hasOpenDocuments(database: Database, warehouseId: string): Promise<boolean> {
-  return (await new StockCountRepository(database).listOpenIn(warehouseId)).length > 0
+  if ((await new StockCountRepository(database).listOpenIn(warehouseId)).length > 0) return true
+  const transfers = await new StockTransferRepository(database).listNaming(warehouseId)
+  return transfers.some(({ isOpen }) => isOpen)
 }
 
 export async function isNamedInStock(database: Database, productId: string): Promise<boolean> {
   if (await hasStockMovements(database, { productId })) return true
   const counts = await database.stockCounts.toArray()
-  return counts.some(({ lines }) => lines.some((line) => line.productId === productId))
+  const transfers = await database.stockTransfers.toArray()
+  return [...counts, ...transfers].some(({ lines }) => lines.some((line) => line.productId === productId))
+}
+
+export async function isNamedInDocuments(database: Database, warehouseId: string): Promise<boolean> {
+  if (await hasStockMovements(database, { warehouseId })) return true
+  if ((await database.stockCounts.where({ warehouseId }).count()) > 0) return true
+  return (await new StockTransferRepository(database).listNaming(warehouseId)).length > 0
 }

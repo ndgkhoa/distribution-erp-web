@@ -24,6 +24,9 @@ export const problems: Messages['problems'] = {
   difference_reason_missing: 'Every difference needs a reason.',
   insufficient_stock: 'There is not enough stock left for this change.',
   warehouse_has_open_documents: 'The warehouse still has open documents.',
+  other_warehouse_must_act: 'The other warehouse does this step.',
+  transfer_has_no_lines: 'The transfer has no products yet.',
+  product_repeated: 'Every product has one line only.',
   warehouse_holds_stock: 'The warehouse still holds stock. Move it elsewhere first.',
 }
 
@@ -46,5 +49,7 @@ export const validation: Messages['validation'] = {
   role_required: 'Choose at least one role',
   invalid_format: 'The format is not valid',
   too_small: 'Use at least {minimum} characters',
+  same_warehouse: 'Must differ from the source',
+  lines_required: 'Add at least one product',
   unit_in_use: 'The product is in the stock ledger, so its base unit cannot change',
 }

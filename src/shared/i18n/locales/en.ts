@@ -4,6 +4,7 @@ import { partners } from '@/shared/i18n/locales/en/partners'
 import { products } from '@/shared/i18n/locales/en/products'
 import { settings } from '@/shared/i18n/locales/en/settings'
 import { stock } from '@/shared/i18n/locales/en/stock'
+import { transfers } from '@/shared/i18n/locales/en/transfers'
 import type { Messages } from '@/shared/i18n/locales/vi'
 
 export const en: Messages = {
@@ -146,12 +147,17 @@ export const en: Messages = {
   settings,
   stock,
   counts,
+  transfers,
   history: {
     title: 'History',
     change: '{field}: {from} → {to}',
     changeCount: '{count} lines changed',
     empty: 'empty',
     actions: {
+      create: 'Created',
+      edit: 'Changed',
+      dispatch: 'Sent',
+      receive: 'Received',
       open: 'Opened',
       enter: 'Saved counts',
       submit: 'Sent for approval',

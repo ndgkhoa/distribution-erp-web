@@ -22,6 +22,7 @@ for (const { path, action } of [
   { path: '/stock', action: 'Cột' },
   { path: '/stock/movements', action: 'Cột' },
   { path: '/stock/counts', action: 'Cột' },
+  { path: '/stock/transfers', action: 'Cột' },
   { path: '/settings?tab=warehouses', action: 'Thêm kho' },
   { path: '/settings?tab=categories', action: 'Thêm nhóm hàng' },
   { path: '/settings?tab=units', action: 'Thêm đơn vị tính' },

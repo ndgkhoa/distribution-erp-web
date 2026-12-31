@@ -3,9 +3,9 @@ import { h } from 'vue'
 import type { ComposerTranslation } from 'vue-i18n'
 
 import StockCountLink from '@/features/inventory/components/stock-count-link.vue'
-import StockCountOpening from '@/features/inventory/components/stock-count-opening.vue'
 import StockCountStatus from '@/features/inventory/components/stock-count-status.vue'
 import type { StockCountSummary } from '@/shared/api/generated/types.gen'
+import DocumentOrigin from '@/shared/components/document-origin.vue'
 import type { ListColumn, ListTableFeatures } from '@/shared/lib/list-table'
 
 const column = createColumnHelper<ListTableFeatures, StockCountSummary>()
@@ -48,7 +48,7 @@ export function createStockCountColumns(t: ComposerTranslation): ListColumn<Stoc
       id: 'counter',
       header: t('counts.openedBy'),
       enableSorting: false,
-      cell: ({ row }) => h(StockCountOpening, { count: row.original }),
+      cell: ({ row }) => h(DocumentOrigin, { actor: row.original.created_by, at: row.original.created_at }),
     }),
   ])
 }

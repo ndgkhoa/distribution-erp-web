@@ -6,6 +6,7 @@ import { toSearchText } from '#kernel/search-text.ts'
 import type { Database } from '#mock-api/database.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 import { DocumentHistory } from '#mock-api/documents/document-history.ts'
+import type { DocumentCommand } from '#mock-api/documents/document-version.ts'
 import { assertCurrentVersion } from '#mock-api/documents/document-version.ts'
 import type { IdempotentRequest } from '#mock-api/documents/idempotency.ts'
 import { Idempotency } from '#mock-api/documents/idempotency.ts'
@@ -25,12 +26,6 @@ import { StockLedger } from '#mock-api/inventory/stock-ledger.ts'
 import type { StockDocumentReference } from '#mock-api/inventory/stock-movement-record.ts'
 
 type CountQuery = z.output<typeof zListStockCountsQuery>
-
-export interface CountCommand {
-  readonly id: string
-  readonly version: number
-  readonly reason?: string
-}
 
 interface CountStep {
   readonly action: StockCountAction
@@ -86,7 +81,7 @@ export class StockCountService {
     )
   }
 
-  async submit(actor: Actor, command: CountCommand): Promise<StockCountResponse> {
+  async submit(actor: Actor, command: DocumentCommand): Promise<StockCountResponse> {
     return this.take(actor, command, {
       action: 'submit',
       perform: (count) => {
@@ -98,7 +93,7 @@ export class StockCountService {
 
   async approve(
     actor: Actor,
-    command: CountCommand,
+    command: DocumentCommand,
     request: IdempotentRequest,
   ): Promise<StockCountResponse> {
     await this.idempotency.createOnce(request, async () => {
@@ -108,14 +103,16 @@ export class StockCountService {
           count.approve(actor.userId)
           return undefined
         },
-        settle: (count) => this.ledger.post(toReference(count, actor), count.movements()),
+        settle: async (count) => {
+          await this.ledger.post(toReference(count, actor), count.movements())
+        },
       })
       return command.id
     })
     return this.get(actor, command.id)
   }
 
-  async reject(actor: Actor, command: CountCommand): Promise<StockCountResponse> {
+  async reject(actor: Actor, command: DocumentCommand): Promise<StockCountResponse> {
     return this.take(actor, command, {
       action: 'reject',
       perform: (count) => {
@@ -125,7 +122,7 @@ export class StockCountService {
     })
   }
 
-  async cancel(actor: Actor, command: CountCommand): Promise<StockCountResponse> {
+  async cancel(actor: Actor, command: DocumentCommand): Promise<StockCountResponse> {
     return this.take(actor, command, {
       action: 'cancel',
       perform: (count) => {
@@ -136,14 +133,14 @@ export class StockCountService {
     })
   }
 
-  private async take(actor: Actor, command: CountCommand, step: CountStep): Promise<StockCountResponse> {
+  private async take(actor: Actor, command: DocumentCommand, step: CountStep): Promise<StockCountResponse> {
     await this.database.transact(() => this.apply(actor, command, step))
     return this.get(actor, command.id)
   }
 
   private async apply(
     actor: Actor,
-    { id, version, reason }: CountCommand,
+    { id, version, reason }: DocumentCommand,
     { action, perform, settle }: CountStep,
   ): Promise<void> {
     const count = await this.load(actor, id)

@@ -14,6 +14,13 @@ export type StockChange =
   | (StockItem & { readonly direction: 'found'; readonly purchasePrice: number })
   | (StockItem & { readonly direction: 'out' })
   | (StockItem & { readonly direction: 'take_back'; readonly value: number })
+  | (StockItem & { readonly direction: 'move'; readonly toWarehouseId: string; readonly value?: number })
+
+type SingleChange = Exclude<StockChange, { readonly direction: 'move' }>
+
+export interface PostedMovement extends StockItem {
+  readonly value: number
+}
 
 export class StockLedger {
   private readonly database: Database
@@ -24,8 +31,8 @@ export class StockLedger {
     this.clock = clock
   }
 
-  async post(document: StockDocumentReference, changes: readonly StockChange[]): Promise<void> {
-    await this.append(document, changes, false)
+  async post(document: StockDocumentReference, changes: readonly StockChange[]): Promise<PostedMovement[]> {
+    return this.append(document, changes, false)
   }
 
   async reverse(document: StockDocumentReference): Promise<void> {
@@ -47,17 +54,41 @@ export class StockLedger {
     document: StockDocumentReference,
     changes: readonly StockChange[],
     isReversal: boolean,
-  ): Promise<void> {
-    await this.database.transact(async () => {
-      for (const change of changes) await this.applyChange(document, change, isReversal)
+  ): Promise<PostedMovement[]> {
+    return this.database.transact(async () => {
+      const posted: PostedMovement[] = []
+      for (const change of changes) {
+        if (change.direction === 'move') posted.push(...(await this.move(document, change)))
+        else posted.push(await this.applyChange(document, change, isReversal))
+      }
+      return posted
     })
+  }
+
+  private async move(
+    document: StockDocumentReference,
+    change: Extract<StockChange, { readonly direction: 'move' }>,
+  ): Promise<PostedMovement[]> {
+    const { warehouseId, toWarehouseId, productId, quantity, value } = change
+    const item = { warehouseId, productId, quantity }
+    const leaving = await this.applyChange(
+      document,
+      value === undefined ? { ...item, direction: 'out' } : { ...item, direction: 'take_back', value },
+      false,
+    )
+    const arriving = await this.applyChange(
+      document,
+      { ...item, warehouseId: toWarehouseId, direction: 'in', value: -leaving.value },
+      false,
+    )
+    return [leaving, arriving]
   }
 
   private async applyChange(
     document: StockDocumentReference,
-    change: StockChange,
+    change: SingleChange,
     isReversal: boolean,
-  ): Promise<void> {
+  ): Promise<PostedMovement> {
     const { warehouseId, productId } = change
     const stored = await this.database.stockBalances.get([warehouseId, productId])
     const balance = stored ? StockBalance.restore(stored) : StockBalance.empty(warehouseId, productId)
@@ -76,10 +107,11 @@ export class StockLedger {
       actorId: document.actorId,
       isReversal,
     })
+    return { warehouseId, productId, ...signed }
   }
 }
 
-function applyTo(balance: StockBalance, change: StockChange): { quantity: number; value: number } {
+function applyTo(balance: StockBalance, change: SingleChange): { quantity: number; value: number } {
   const { quantity } = change
   switch (change.direction) {
     case 'in':

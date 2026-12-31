@@ -356,11 +356,15 @@ export const zDocumentHistoryChange = z.object({
 });
 
 export const zDocumentAction = z.enum([
+    'create',
     'open',
     'enter',
+    'edit',
     'submit',
     'approve',
     'reject',
+    'dispatch',
+    'receive',
     'cancel'
 ]);
 
@@ -434,6 +438,85 @@ export const zStockCount = z.object({
 
 export const zStockCountPage = z.object({
     items: z.array(zStockCountSummary),
+    total: z.int()
+});
+
+export const zStockTransferStatus = z.enum([
+    'draft',
+    'in_transit',
+    'received',
+    'cancelled'
+]);
+
+export const zStockTransferAction = z.enum([
+    'edit',
+    'dispatch',
+    'receive',
+    'cancel'
+]);
+
+export const zStockTransferAllowedAction = z.object({
+    action: zStockTransferAction,
+    allowed: z.boolean(),
+    reason: z.string().optional()
+});
+
+export const zStockTransferRequestLine = z.object({
+    product_id: z.string().min(1),
+    quantity: z.int().gte(1).lte(10000000)
+});
+
+export const zStockTransferRequest = z.object({
+    from_warehouse_id: z.string().min(1),
+    to_warehouse_id: z.string().min(1),
+    note: z.string().max(500).nullable(),
+    lines: z.array(zStockTransferRequestLine).min(1).max(200)
+});
+
+export const zUpdateStockTransferRequest = z.object({
+    version: z.int(),
+    from_warehouse_id: z.string().min(1),
+    to_warehouse_id: z.string().min(1),
+    note: z.string().max(500).nullable(),
+    lines: z.array(zStockTransferRequestLine).min(1).max(200)
+});
+
+export const zStockTransferLine = z.object({
+    product: zStockProduct,
+    quantity: z.int(),
+    available: z.int().optional(),
+    value: z.int().optional()
+});
+
+export const zStockTransferSummary = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zStockTransferStatus,
+    from_warehouse: zNamedReference,
+    to_warehouse: zNamedReference,
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    line_count: z.int()
+});
+
+export const zStockTransfer = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zStockTransferStatus,
+    from_warehouse: zNamedReference,
+    to_warehouse: zNamedReference,
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    line_count: z.int(),
+    version: z.int(),
+    note: z.string().nullable(),
+    lines: z.array(zStockTransferLine),
+    history: z.array(zDocumentHistoryEntry),
+    allowed_actions: z.array(zStockTransferAllowedAction)
+});
+
+export const zStockTransferPage = z.object({
+    items: z.array(zStockTransferSummary),
     total: z.int()
 });
 
@@ -981,3 +1064,88 @@ export const zCancelStockCountPath = z.object({
  * The changed count.
  */
 export const zCancelStockCountResponse = zStockCount;
+
+export const zListStockTransfersQuery = z.object({
+    q: z.string().max(100).optional(),
+    warehouse_id: z.string().optional(),
+    status: zStockTransferStatus.optional(),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of stock transfers.
+ */
+export const zListStockTransfersResponse = zStockTransferPage;
+
+export const zCreateStockTransferBody = zStockTransferRequest;
+
+export const zCreateStockTransferHeaders = z.object({
+    'Idempotency-Key': z.string().min(1).max(100)
+});
+
+/**
+ * The new transfer.
+ */
+export const zCreateStockTransferResponse = zStockTransfer;
+
+export const zGetStockTransferPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The transfer.
+ */
+export const zGetStockTransferResponse = zStockTransfer;
+
+export const zUpdateStockTransferBody = zUpdateStockTransferRequest;
+
+export const zUpdateStockTransferPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed transfer.
+ */
+export const zUpdateStockTransferResponse = zStockTransfer;
+
+export const zDispatchStockTransferBody = zDocumentStepRequest;
+
+export const zDispatchStockTransferHeaders = z.object({
+    'Idempotency-Key': z.string().min(1).max(100)
+});
+
+export const zDispatchStockTransferPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed transfer.
+ */
+export const zDispatchStockTransferResponse = zStockTransfer;
+
+export const zReceiveStockTransferBody = zDocumentStepRequest;
+
+export const zReceiveStockTransferHeaders = z.object({
+    'Idempotency-Key': z.string().min(1).max(100)
+});
+
+export const zReceiveStockTransferPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed transfer.
+ */
+export const zReceiveStockTransferResponse = zStockTransfer;
+
+export const zCancelStockTransferBody = zDocumentStepWithReasonRequest;
+
+export const zCancelStockTransferPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed transfer.
+ */
+export const zCancelStockTransferResponse = zStockTransfer;

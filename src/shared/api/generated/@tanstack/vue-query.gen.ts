@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { client } from '../client.gen';
-import { addVatRate, approveStockCount, cancelStockCount, changePassword, createCategory, createPartner, createProduct, createSession, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deletePartner, deleteProduct, deleteUnit, deleteVatRate, deleteWarehouse, enterStockCount, getHealth, getMe, getPartner, getProduct, getProductImage, getSettings, getStockCount, listCategories, listPartners, listProducts, listStock, listStockCounts, listStockMovements, listUnits, listUsers, listVatCategories, listWarehouses, openStockCount, type Options, refreshSession, rejectStockCount, resetUserPassword, submitStockCount, updateCategory, updatePartner, updateProduct, updateSettings, updateUnit, updateUser, updateVatRate, updateWarehouse, uploadProductImage } from '../sdk.gen';
-import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ApproveStockCountData, ApproveStockCountError, ApproveStockCountResponse, CancelStockCountData, CancelStockCountError, CancelStockCountResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreatePartnerData, CreatePartnerError, CreatePartnerResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeletePartnerData, DeletePartnerError, DeletePartnerResponse, DeleteProductData, DeleteProductError, DeleteProductResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, EnterStockCountData, EnterStockCountError, EnterStockCountResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetPartnerData, GetPartnerError, GetPartnerResponse, GetProductData, GetProductError, GetProductImageData, GetProductImageError, GetProductImageResponse, GetProductResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, GetStockCountData, GetStockCountError, GetStockCountResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListPartnersData, ListPartnersError, ListPartnersResponse, ListProductsData, ListProductsError, ListProductsResponse, ListStockCountsData, ListStockCountsError, ListStockCountsResponse, ListStockData, ListStockError, ListStockMovementsData, ListStockMovementsError, ListStockMovementsResponse, ListStockResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, OpenStockCountData, OpenStockCountError, OpenStockCountResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RejectStockCountData, RejectStockCountError, RejectStockCountResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, SubmitStockCountData, SubmitStockCountError, SubmitStockCountResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdatePartnerData, UpdatePartnerError, UpdatePartnerResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse, UploadProductImageData, UploadProductImageError, UploadProductImageResponse } from '../types.gen';
+import { addVatRate, approveStockCount, cancelStockCount, cancelStockTransfer, changePassword, createCategory, createPartner, createProduct, createSession, createStockTransfer, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deletePartner, deleteProduct, deleteUnit, deleteVatRate, deleteWarehouse, dispatchStockTransfer, enterStockCount, getHealth, getMe, getPartner, getProduct, getProductImage, getSettings, getStockCount, getStockTransfer, listCategories, listPartners, listProducts, listStock, listStockCounts, listStockMovements, listStockTransfers, listUnits, listUsers, listVatCategories, listWarehouses, openStockCount, type Options, receiveStockTransfer, refreshSession, rejectStockCount, resetUserPassword, submitStockCount, updateCategory, updatePartner, updateProduct, updateSettings, updateStockTransfer, updateUnit, updateUser, updateVatRate, updateWarehouse, uploadProductImage } from '../sdk.gen';
+import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ApproveStockCountData, ApproveStockCountError, ApproveStockCountResponse, CancelStockCountData, CancelStockCountError, CancelStockCountResponse, CancelStockTransferData, CancelStockTransferError, CancelStockTransferResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreatePartnerData, CreatePartnerError, CreatePartnerResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateStockTransferData, CreateStockTransferError, CreateStockTransferResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeletePartnerData, DeletePartnerError, DeletePartnerResponse, DeleteProductData, DeleteProductError, DeleteProductResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, DispatchStockTransferData, DispatchStockTransferError, DispatchStockTransferResponse, EnterStockCountData, EnterStockCountError, EnterStockCountResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetPartnerData, GetPartnerError, GetPartnerResponse, GetProductData, GetProductError, GetProductImageData, GetProductImageError, GetProductImageResponse, GetProductResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, GetStockCountData, GetStockCountError, GetStockCountResponse, GetStockTransferData, GetStockTransferError, GetStockTransferResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListPartnersData, ListPartnersError, ListPartnersResponse, ListProductsData, ListProductsError, ListProductsResponse, ListStockCountsData, ListStockCountsError, ListStockCountsResponse, ListStockData, ListStockError, ListStockMovementsData, ListStockMovementsError, ListStockMovementsResponse, ListStockResponse, ListStockTransfersData, ListStockTransfersError, ListStockTransfersResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, OpenStockCountData, OpenStockCountError, OpenStockCountResponse, ReceiveStockTransferData, ReceiveStockTransferError, ReceiveStockTransferResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RejectStockCountData, RejectStockCountError, RejectStockCountResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, SubmitStockCountData, SubmitStockCountError, SubmitStockCountResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdatePartnerData, UpdatePartnerError, UpdatePartnerResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateStockTransferData, UpdateStockTransferError, UpdateStockTransferResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse, UploadProductImageData, UploadProductImageError, UploadProductImageResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -1297,6 +1297,189 @@ export const cancelStockCountMutation = (options?: Partial<Options<CancelStockCo
     const mutationOptions: UseMutationOptions<CancelStockCountResponse, CancelStockCountError, Options<CancelStockCountData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await cancelStockCount({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listStockTransfersQueryKey = (options?: Options<ListStockTransfersData>) => createQueryKey('listStockTransfers', options);
+
+/**
+ * List stock transfers, the latest first
+ *
+ * Needs `stock.transfer`. Warehouse staff see transfers from and to their own warehouses.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listStockTransfersOptions = (options?: Options<ListStockTransfersData>) => queryOptions<ListStockTransfersResponse, ListStockTransfersError, ListStockTransfersResponse, ReturnType<typeof listStockTransfersQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listStockTransfers({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listStockTransfersQueryKey(options)
+});
+
+export const listStockTransfersInfiniteQueryKey = (options?: Options<ListStockTransfersData>): QueryKey<Options<ListStockTransfersData>> => createQueryKey('listStockTransfers', options, true);
+
+/**
+ * List stock transfers, the latest first
+ *
+ * Needs `stock.transfer`. Warehouse staff see transfers from and to their own warehouses.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listStockTransfersInfiniteOptions = (options?: Options<ListStockTransfersData>) => {
+    const opts = infiniteQueryOptions<ListStockTransfersResponse, ListStockTransfersError, InfiniteData<ListStockTransfersResponse>, QueryKey<Options<ListStockTransfersData>>, number | Pick<QueryKey<Options<ListStockTransfersData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListStockTransfersData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listStockTransfers({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listStockTransfersInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Plan a stock transfer
+ *
+ * Needs `stock.transfer` in the source warehouse. A draft moves nothing.
+ *
+ * Error codes: validation_failed (400), idempotency_key_missing (400), forbidden (403), not_found (404), transfer_has_no_lines (422), product_repeated (422), idempotency_key_reused (422).
+ */
+export const createStockTransferMutation = (options?: Partial<Options<CreateStockTransferData>>): UseMutationOptions<CreateStockTransferResponse, CreateStockTransferError, Options<CreateStockTransferData>> => {
+    const mutationOptions: UseMutationOptions<CreateStockTransferResponse, CreateStockTransferError, Options<CreateStockTransferData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createStockTransfer({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getStockTransferQueryKey = (options: Options<GetStockTransferData>) => createQueryKey('getStockTransfer', options);
+
+/**
+ * Get a stock transfer with its lines and history
+ *
+ * Needs `stock.transfer` in one of its warehouses; otherwise not_found.
+ *
+ * Error codes: forbidden (403), not_found (404).
+ */
+export const getStockTransferOptions = (options: Options<GetStockTransferData>) => queryOptions<GetStockTransferResponse, GetStockTransferError, GetStockTransferResponse, ReturnType<typeof getStockTransferQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getStockTransfer({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getStockTransferQueryKey(options)
+});
+
+/**
+ * Replace the plan of a draft
+ *
+ * Needs `stock.transfer` in the source warehouse. The lines sent replace all lines.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), other_warehouse_must_act (422), product_repeated (422).
+ */
+export const updateStockTransferMutation = (options?: Partial<Options<UpdateStockTransferData>>): UseMutationOptions<UpdateStockTransferResponse, UpdateStockTransferError, Options<UpdateStockTransferData>> => {
+    const mutationOptions: UseMutationOptions<UpdateStockTransferResponse, UpdateStockTransferError, Options<UpdateStockTransferData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateStockTransfer({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Send the goods off
+ *
+ * Needs `stock.transfer` in the source warehouse. Moves the goods to the transit location at the average cost of the source.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), other_warehouse_must_act (422), insufficient_stock (422), idempotency_key_missing (400), idempotency_key_reused (422).
+ */
+export const dispatchStockTransferMutation = (options?: Partial<Options<DispatchStockTransferData>>): UseMutationOptions<DispatchStockTransferResponse, DispatchStockTransferError, Options<DispatchStockTransferData>> => {
+    const mutationOptions: UseMutationOptions<DispatchStockTransferResponse, DispatchStockTransferError, Options<DispatchStockTransferData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await dispatchStockTransfer({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Take the goods in
+ *
+ * Needs `stock.transfer` in the destination warehouse. Takes in everything that was sent, at the cost it left with.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), other_warehouse_must_act (422), idempotency_key_missing (400), idempotency_key_reused (422).
+ */
+export const receiveStockTransferMutation = (options?: Partial<Options<ReceiveStockTransferData>>): UseMutationOptions<ReceiveStockTransferResponse, ReceiveStockTransferError, Options<ReceiveStockTransferData>> => {
+    const mutationOptions: UseMutationOptions<ReceiveStockTransferResponse, ReceiveStockTransferError, Options<ReceiveStockTransferData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await receiveStockTransfer({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Cancel a stock transfer
+ *
+ * Needs `stock.transfer` in the source warehouse, before receipt. Goods on their way go back to the source.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), other_warehouse_must_act (422).
+ */
+export const cancelStockTransferMutation = (options?: Partial<Options<CancelStockTransferData>>): UseMutationOptions<CancelStockTransferResponse, CancelStockTransferError, Options<CancelStockTransferData>> => {
+    const mutationOptions: UseMutationOptions<CancelStockTransferResponse, CancelStockTransferError, Options<CancelStockTransferData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await cancelStockTransfer({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

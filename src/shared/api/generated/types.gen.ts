@@ -474,7 +474,7 @@ export type DocumentHistoryChange = {
     to: string | null;
 };
 
-export type DocumentAction = 'open' | 'enter' | 'submit' | 'approve' | 'reject' | 'cancel';
+export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'cancel';
 
 export type DocumentHistoryEntry = {
     id: string;
@@ -579,6 +579,87 @@ export type StockCount = {
 
 export type StockCountPage = {
     items: Array<StockCountSummary>;
+    total: number;
+};
+
+export type StockTransferStatus = 'draft' | 'in_transit' | 'received' | 'cancelled';
+
+export type StockTransferAction = 'edit' | 'dispatch' | 'receive' | 'cancel';
+
+export type StockTransferAllowedAction = {
+    action: StockTransferAction;
+    allowed: boolean;
+    reason?: string;
+};
+
+export type StockTransferRequestLine = {
+    product_id: string;
+    /**
+     * In base units.
+     */
+    quantity: number;
+};
+
+export type StockTransferRequest = {
+    from_warehouse_id: string;
+    to_warehouse_id: string;
+    note: string | null;
+    lines: Array<StockTransferRequestLine>;
+};
+
+export type UpdateStockTransferRequest = {
+    version: number;
+    from_warehouse_id: string;
+    to_warehouse_id: string;
+    note: string | null;
+    lines: Array<StockTransferRequestLine>;
+};
+
+export type StockTransferLine = {
+    product: StockProduct;
+    quantity: number;
+    /**
+     * Available in the source warehouse now. Only for who works there.
+     */
+    available?: number;
+    /**
+     * The cost the goods left with, in dong. Only once sent, with `product.cost`.
+     */
+    value?: number;
+};
+
+export type StockTransferSummary = {
+    id: string;
+    number: string;
+    status: StockTransferStatus;
+    from_warehouse: NamedReference;
+    to_warehouse: NamedReference;
+    created_by: NamedReference;
+    created_at: string;
+    line_count: number;
+};
+
+export type StockTransfer = {
+    id: string;
+    number: string;
+    status: StockTransferStatus;
+    from_warehouse: NamedReference;
+    to_warehouse: NamedReference;
+    created_by: NamedReference;
+    created_at: string;
+    line_count: number;
+    version: number;
+    note: string | null;
+    lines: Array<StockTransferLine>;
+    history: Array<DocumentHistoryEntry>;
+    /**
+     * What this user may do now. The screen shows these and decides nothing itself.
+     */
+    allowed_actions: Array<StockTransferAllowedAction>;
+};
+
+export type StockTransferPage = {
+    items: Array<StockTransferSummary>;
     total: number;
 };
 
@@ -2018,3 +2099,215 @@ export type CancelStockCountResponses = {
 };
 
 export type CancelStockCountResponse = CancelStockCountResponses[keyof CancelStockCountResponses];
+
+export type ListStockTransfersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the number.
+         */
+        q?: string;
+        warehouse_id?: string;
+        status?: StockTransferStatus;
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/stock-transfers';
+};
+
+export type ListStockTransfersErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListStockTransfersError = ListStockTransfersErrors[keyof ListStockTransfersErrors];
+
+export type ListStockTransfersResponses = {
+    /**
+     * One page of stock transfers.
+     */
+    200: StockTransferPage;
+};
+
+export type ListStockTransfersResponse = ListStockTransfersResponses[keyof ListStockTransfersResponses];
+
+export type CreateStockTransferData = {
+    body: StockTransferRequest;
+    headers: {
+        /**
+         * A new random value for every document; a repeat with the same value returns the first result.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/stock-transfers';
+};
+
+export type CreateStockTransferErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CreateStockTransferError = CreateStockTransferErrors[keyof CreateStockTransferErrors];
+
+export type CreateStockTransferResponses = {
+    /**
+     * The new transfer.
+     */
+    201: StockTransfer;
+};
+
+export type CreateStockTransferResponse = CreateStockTransferResponses[keyof CreateStockTransferResponses];
+
+export type GetStockTransferData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/stock-transfers/{id}';
+};
+
+export type GetStockTransferErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetStockTransferError = GetStockTransferErrors[keyof GetStockTransferErrors];
+
+export type GetStockTransferResponses = {
+    /**
+     * The transfer.
+     */
+    200: StockTransfer;
+};
+
+export type GetStockTransferResponse = GetStockTransferResponses[keyof GetStockTransferResponses];
+
+export type UpdateStockTransferData = {
+    body: UpdateStockTransferRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/stock-transfers/{id}';
+};
+
+export type UpdateStockTransferErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdateStockTransferError = UpdateStockTransferErrors[keyof UpdateStockTransferErrors];
+
+export type UpdateStockTransferResponses = {
+    /**
+     * The changed transfer.
+     */
+    200: StockTransfer;
+};
+
+export type UpdateStockTransferResponse = UpdateStockTransferResponses[keyof UpdateStockTransferResponses];
+
+export type DispatchStockTransferData = {
+    body: DocumentStepRequest;
+    headers: {
+        /**
+         * A new random value for every document; a repeat with the same value returns the first result.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/stock-transfers/{id}/dispatch';
+};
+
+export type DispatchStockTransferErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type DispatchStockTransferError = DispatchStockTransferErrors[keyof DispatchStockTransferErrors];
+
+export type DispatchStockTransferResponses = {
+    /**
+     * The changed transfer.
+     */
+    200: StockTransfer;
+};
+
+export type DispatchStockTransferResponse = DispatchStockTransferResponses[keyof DispatchStockTransferResponses];
+
+export type ReceiveStockTransferData = {
+    body: DocumentStepRequest;
+    headers: {
+        /**
+         * A new random value for every document; a repeat with the same value returns the first result.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/stock-transfers/{id}/receive';
+};
+
+export type ReceiveStockTransferErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ReceiveStockTransferError = ReceiveStockTransferErrors[keyof ReceiveStockTransferErrors];
+
+export type ReceiveStockTransferResponses = {
+    /**
+     * The changed transfer.
+     */
+    200: StockTransfer;
+};
+
+export type ReceiveStockTransferResponse = ReceiveStockTransferResponses[keyof ReceiveStockTransferResponses];
+
+export type CancelStockTransferData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/stock-transfers/{id}/cancel';
+};
+
+export type CancelStockTransferErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CancelStockTransferError = CancelStockTransferErrors[keyof CancelStockTransferErrors];
+
+export type CancelStockTransferResponses = {
+    /**
+     * The changed transfer.
+     */
+    200: StockTransfer;
+};
+
+export type CancelStockTransferResponse = CancelStockTransferResponses[keyof CancelStockTransferResponses];

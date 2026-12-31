@@ -1,9 +1,7 @@
 import { z } from 'zod'
 
 import type { StockCountEntry, StockCountLine } from '@/shared/api/generated/types.gen'
-
-const GROUPED_DIGITS = /^\d{1,3}(?:[.,\s]\d{3})*$|^\d+$/
-const MAX_QUANTITY = 10_000_000
+import { isBlank, isQuantity, toQuantity } from '@/shared/lib/quantity-text'
 
 const zCountedText = z.string().refine((text) => isBlank(text) || isQuantity(text), 'invalid')
 
@@ -40,16 +38,4 @@ export function toCountEntries(
       reason: isBlank(reason) ? null : reason.trim(),
     }
   })
-}
-
-function isBlank(text: string): boolean {
-  return text.trim() === ''
-}
-
-function isQuantity(text: string): boolean {
-  return GROUPED_DIGITS.test(text.trim()) && toQuantity(text) <= MAX_QUANTITY
-}
-
-function toQuantity(text: string): number {
-  return Number(text.replaceAll(/\D/g, ''))
 }

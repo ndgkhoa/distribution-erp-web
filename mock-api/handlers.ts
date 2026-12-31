@@ -19,6 +19,9 @@ import { StockCountService } from '#mock-api/inventory/stock-count-service.ts'
 import { createStockHandlers } from '#mock-api/inventory/stock-handlers.ts'
 import { StockMovementService } from '#mock-api/inventory/stock-movement-service.ts'
 import { StockService } from '#mock-api/inventory/stock-service.ts'
+import { StockTransferCreator } from '#mock-api/inventory/stock-transfer-creator.ts'
+import { createStockTransferHandlers } from '#mock-api/inventory/stock-transfer-handlers.ts'
+import { StockTransferService } from '#mock-api/inventory/stock-transfer-service.ts'
 import { createPartnerHandlers } from '#mock-api/partners/partner-handlers.ts'
 import { PartnerService } from '#mock-api/partners/partner-service.ts'
 import { createCompanySettingsHandlers } from '#mock-api/settings/company-settings-handlers.ts'
@@ -59,6 +62,10 @@ export function createHandlers(database: Database, clock: Clock): HttpHandler[] 
     ...createStockCountHandlers(sessions, {
       opener: new StockCountOpener(database, clock),
       counts: new StockCountService(database, clock),
+    }),
+    ...createStockTransferHandlers(sessions, {
+      creator: new StockTransferCreator(database, clock),
+      transfers: new StockTransferService(database, clock),
     }),
     ...createUnknownEndpointHandlers(),
   ]
