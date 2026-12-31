@@ -32,14 +32,14 @@
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0.5rem;
-  --sidebar: #0f1b33;
-  --sidebar-foreground: #c3cfe2;
-  --sidebar-primary: #3b82f6;
+  --sidebar: #eef3fb;
+  --sidebar-foreground: #3d4d66;
+  --sidebar-primary: #1d4ed8;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1f3157;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #22335a;
-  --sidebar-ring: #93c5fd;
+  --sidebar-accent: #dbe6fa;
+  --sidebar-accent-foreground: #0f2557;
+  --sidebar-border: #d5dfee;
+  --sidebar-ring: #2563eb;
   --success: #047857;
 }
 

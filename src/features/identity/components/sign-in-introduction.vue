@@ -18,19 +18,23 @@ const { t } = useI18n()
     :aria-label="t('app.name')"
     class="flex flex-col justify-between gap-12 bg-sidebar p-12 text-sidebar-foreground"
   >
-    <AppLogo class="text-white" />
+    <AppLogo class="text-sidebar-accent-foreground" />
     <div class="grid max-w-md gap-10">
-      <p class="text-3xl leading-snug font-semibold text-balance text-white">{{ t('signIn.tagline') }}</p>
+      <p class="text-3xl leading-snug font-semibold text-balance text-sidebar-accent-foreground">
+        {{ t('signIn.tagline') }}
+      </p>
       <ol class="grid">
         <li v-for="{ key, icon } in STEPS" :key="key" class="group/step flex gap-4">
           <div class="flex flex-col items-center">
-            <span class="grid size-10 place-items-center rounded-full bg-sidebar-accent text-white">
+            <span
+              class="grid size-10 place-items-center rounded-full bg-sidebar-accent text-sidebar-accent-foreground"
+            >
               <component :is="icon" aria-hidden="true" class="size-5" />
             </span>
             <span class="w-px grow bg-sidebar-border group-last/step:hidden" />
           </div>
           <div class="pb-8">
-            <p class="font-medium text-white">{{ t(`signIn.steps.${key}.title`) }}</p>
+            <p class="font-medium text-sidebar-accent-foreground">{{ t(`signIn.steps.${key}.title`) }}</p>
             <p class="text-sm leading-relaxed">{{ t(`signIn.steps.${key}.detail`) }}</p>
           </div>
         </li>

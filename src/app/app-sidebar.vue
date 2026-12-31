@@ -35,13 +35,16 @@ function isBuilt(path: string): boolean {
   <Sidebar collapsible="icon">
     <nav :aria-label="t('menu.label')" class="flex min-h-0 flex-1 flex-col">
       <SidebarHeader class="h-14 justify-center border-b border-sidebar-border px-2">
-        <RouterLink to="/" class="rounded-md text-white ring-sidebar-ring outline-none focus-visible:ring-2">
+        <RouterLink
+          to="/"
+          class="rounded-md text-sidebar-accent-foreground ring-sidebar-ring outline-none focus-visible:ring-2"
+        >
           <AppLogo />
         </RouterLink>
       </SidebarHeader>
       <SidebarContent class="gap-0 py-2">
         <SidebarGroup v-for="group in groups" :key="group.key" class="py-1">
-          <SidebarGroupLabel class="text-sidebar-foreground/80">
+          <SidebarGroupLabel class="text-sidebar-foreground">
             {{ t(`menu.groups.${group.key}`) }}
           </SidebarGroupLabel>
           <SidebarMenu>
@@ -49,7 +52,7 @@ function isBuilt(path: string): boolean {
               <SidebarMenuButton
                 v-if="isBuilt(item.path)"
                 as-child
-                class="h-9 data-[active=true]:bg-sidebar-primary/25"
+                class="h-9 data-[active=true]:bg-sidebar-primary/15 dark:data-[active=true]:bg-sidebar-primary/25"
                 :is-active="route.path === item.path"
                 :tooltip="t(`menu.items.${item.key}`)"
               >
@@ -63,7 +66,7 @@ function isBuilt(path: string): boolean {
                   <component :is="item.icon" aria-hidden="true" />
                   <span>{{ t(`menu.items.${item.key}`) }}</span>
                 </SidebarMenuButton>
-                <SidebarMenuBadge class="top-2 font-normal text-sidebar-foreground/70">{{
+                <SidebarMenuBadge class="top-2 font-normal text-sidebar-foreground/90">{{
                   t('menu.comingSoon')
                 }}</SidebarMenuBadge>
               </template>
