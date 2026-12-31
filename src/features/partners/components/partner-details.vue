@@ -38,13 +38,13 @@ const facts = computed(() => {
     <template v-if="partner">
       <PageHeader :title="partner.name">
         <div v-if="partner.is_editable" class="flex items-center gap-2">
+          <PartnerActions is-in-header :partner="partner" @deleted="router.push('/partners')" />
           <Button as-child>
             <RouterLink :to="`/partners/${partner.id}/edit`">
               <Pencil aria-hidden="true" />
               {{ t('partners.edit') }}
             </RouterLink>
           </Button>
-          <PartnerActions :partner="partner" @deleted="router.push('/partners')" />
         </div>
       </PageHeader>
       <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">

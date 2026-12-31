@@ -12,7 +12,7 @@ import RowActions from '@/shared/components/row-actions.vue'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
 import { DropdownMenuItem } from '@/shared/ui/dropdown-menu'
 
-const props = defineProps<{ product: Product }>()
+const props = defineProps<{ product: Product; isInHeader?: boolean }>()
 const emit = defineEmits<{ deleted: [] }>()
 
 const { t } = useI18n()
@@ -54,8 +54,8 @@ function showFailure(failure: unknown): void {
 </script>
 
 <template>
-  <RowActions v-slot="{ afterClose }" :name="product.name">
-    <DropdownMenuItem @select="router.push(`/products/${product.id}/edit`)">
+  <RowActions v-slot="{ afterClose }" :name="product.name" :is-in-header="isInHeader">
+    <DropdownMenuItem v-if="!isInHeader" @select="router.push(`/products/${product.id}/edit`)">
       <Pencil aria-hidden="true" />
       {{ t('products.edit') }}
     </DropdownMenuItem>

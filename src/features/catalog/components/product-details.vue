@@ -44,13 +44,13 @@ const facts = computed(() => {
     <template v-if="product">
       <PageHeader :title="product.name">
         <div v-if="can('product.write')" class="flex items-center gap-2">
+          <ProductActions is-in-header :product="product" @deleted="router.push('/products')" />
           <Button as-child>
             <RouterLink :to="`/products/${product.id}/edit`">
               <Pencil aria-hidden="true" />
               {{ t('products.edit') }}
             </RouterLink>
           </Button>
-          <ProductActions :product="product" @deleted="router.push('/products')" />
         </div>
       </PageHeader>
       <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">

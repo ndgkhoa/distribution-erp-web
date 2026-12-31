@@ -32,6 +32,8 @@ State is never shown by colour alone: add an icon or a word.
 - One primary button per screen; the others are `outline` or `ghost`.
 - Lucide icons only, 16 px beside text. An icon without text needs an `aria-label`.
 - A long form is a page of its own, in one `FormSection` per subject; a short one is a dialog.
+- A form page uses the full width: what defines the record in two thirds on the left, what supports it (image, prices, terms) in one third on the right, one below the other under `xl` ([Shopify](https://polaris.shopify.com/patterns/resource-details-layout)). `FormSection` is a container: its fields go side by side with `@lg:`, by its own width.
+- The main button of a page header is always the last on the right, so it keeps its place from one page to the next; the menu with the other actions, outlined, stands before it.
 - Entering a number field selects its content, so typing replaces it.
 - A label above every field; the error below it, with an icon. An error of the whole form goes above the fields.
 - A button that is working shows a spinner and is disabled.

@@ -9,7 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/shared
 
 type Action = () => void
 
-defineProps<{ name: string }>()
+defineProps<{ name: string; isInHeader?: boolean }>()
 defineSlots<{ default: (props: { afterClose: (action: Action) => void }) => unknown }>()
 
 const { t } = useI18n()
@@ -35,7 +35,7 @@ function runChosenAction(event: Event): void {
     <DropdownMenuTrigger as-child>
       <Button
         ref="trigger"
-        variant="ghost"
+        :variant="isInHeader ? 'outline' : 'ghost'"
         size="icon"
         type="button"
         :aria-label="t('list.actionsFor', { name })"

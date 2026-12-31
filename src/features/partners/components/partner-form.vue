@@ -45,98 +45,104 @@ function errorOf(name: string, errors: readonly unknown[]): string | undefined {
 </script>
 
 <template>
-  <form class="grid max-w-3xl grid-cols-1 gap-4" novalidate @submit.prevent="form.handleSubmit()">
+  <form class="grid grid-cols-1 gap-4" novalidate @submit.prevent="form.handleSubmit()">
     <FormAlert v-if="error && !hasFieldErrors(error)" :message="toMessage(error)" />
-    <FormSection :title="t('partners.sections.identity')">
-      <Field v-slot="{ field, state }" name="name">
-        <TextField
-          class="sm:col-span-2"
-          :model-value="state.value"
-          autocomplete="off"
-          :label="t('partners.name')"
-          :error="errorOf('name', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="kind">
-        <SelectField
-          :model-value="state.value"
-          :label="t('partners.kind')"
-          :options="kinds"
-          @update:model-value="field.handleChange(zPartnerKind.parse($event))"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="tax_code">
-        <TextField
-          :model-value="state.value"
-          autocomplete="off"
-          :label="t('partners.taxCode')"
-          :hint="t(`partners.taxCodeHints.${kind}`)"
-          :error="errorOf('tax_code', state.meta.errors)"
-          @update:model-value="field.handleChange($event.trim())"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="roles">
-        <CheckboxGroup
-          :model-value="state.value"
-          :label="t('partners.role')"
-          :options="roleOptions"
-          :error="errorOf('roles', state.meta.errors)"
-          @update:model-value="field.handleChange($event.map((role) => zPartnerRole.parse(role)))"
-        />
-      </Field>
-    </FormSection>
-    <FormSection :title="t('partners.sections.contact')">
-      <Field v-slot="{ field, state }" name="phone">
-        <TextField
-          :model-value="state.value"
-          autocomplete="off"
-          :label="t('partners.phone')"
-          :error="errorOf('phone', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="email">
-        <TextField
-          :model-value="state.value"
-          type="email"
-          autocomplete="off"
-          :label="t('partners.email')"
-          :error="errorOf('email', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="billing_address">
-        <TextField
-          class="sm:col-span-2"
-          :model-value="state.value"
-          autocomplete="off"
-          :label="t('partners.billingAddress')"
-          :error="errorOf('billing_address', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-      <Field v-if="roles.includes('customer')" v-slot="{ field, state }" name="delivery_addresses">
-        <DeliveryAddressFields
-          class="sm:col-span-2"
-          :model-value="state.value"
-          :error="errorOf('delivery_addresses', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-    </FormSection>
-    <FormSection :title="t('partners.sections.payment')">
-      <Field v-slot="{ field, state }" name="payment_terms_days">
-        <NumberField
-          :model-value="state.value"
-          :suffix="t('partners.days')"
-          :label="t('partners.paymentTerms')"
-          :hint="t('partners.paymentTermsHint')"
-          :error="errorOf('payment_terms_days', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-    </FormSection>
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <div class="grid grid-cols-1 content-start gap-4 xl:col-span-2">
+        <FormSection :title="t('partners.sections.identity')">
+          <Field v-slot="{ field, state }" name="name">
+            <TextField
+              class="@lg:col-span-2"
+              :model-value="state.value"
+              autocomplete="off"
+              :label="t('partners.name')"
+              :error="errorOf('name', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+          <Field v-slot="{ field, state }" name="kind">
+            <SelectField
+              :model-value="state.value"
+              :label="t('partners.kind')"
+              :options="kinds"
+              @update:model-value="field.handleChange(zPartnerKind.parse($event))"
+            />
+          </Field>
+          <Field v-slot="{ field, state }" name="tax_code">
+            <TextField
+              :model-value="state.value"
+              autocomplete="off"
+              :label="t('partners.taxCode')"
+              :hint="t(`partners.taxCodeHints.${kind}`)"
+              :error="errorOf('tax_code', state.meta.errors)"
+              @update:model-value="field.handleChange($event.trim())"
+            />
+          </Field>
+        </FormSection>
+        <FormSection :title="t('partners.sections.contact')">
+          <Field v-slot="{ field, state }" name="phone">
+            <TextField
+              :model-value="state.value"
+              autocomplete="off"
+              :label="t('partners.phone')"
+              :error="errorOf('phone', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+          <Field v-slot="{ field, state }" name="email">
+            <TextField
+              :model-value="state.value"
+              type="email"
+              autocomplete="off"
+              :label="t('partners.email')"
+              :error="errorOf('email', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+          <Field v-slot="{ field, state }" name="billing_address">
+            <TextField
+              class="@lg:col-span-2"
+              :model-value="state.value"
+              autocomplete="off"
+              :label="t('partners.billingAddress')"
+              :error="errorOf('billing_address', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+          <Field v-if="roles.includes('customer')" v-slot="{ field, state }" name="delivery_addresses">
+            <DeliveryAddressFields
+              class="@lg:col-span-2"
+              :model-value="state.value"
+              :error="errorOf('delivery_addresses', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+        </FormSection>
+      </div>
+      <div class="grid grid-cols-1 content-start gap-4">
+        <FormSection :title="t('partners.sections.dealing')">
+          <Field v-slot="{ field, state }" name="roles">
+            <CheckboxGroup
+              :model-value="state.value"
+              :label="t('partners.role')"
+              :options="roleOptions"
+              :error="errorOf('roles', state.meta.errors)"
+              @update:model-value="field.handleChange($event.map((role) => zPartnerRole.parse(role)))"
+            />
+          </Field>
+          <Field v-slot="{ field, state }" name="payment_terms_days">
+            <NumberField
+              :model-value="state.value"
+              :suffix="t('partners.days')"
+              :label="t('partners.paymentTerms')"
+              :hint="t('partners.paymentTermsHint')"
+              :error="errorOf('payment_terms_days', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+        </FormSection>
+      </div>
+    </div>
     <FormButtons :submit-label="t('save')" :is-saving="isSaving" @cancel="$emit('cancel')" />
   </form>
 </template>

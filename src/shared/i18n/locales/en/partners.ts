@@ -43,5 +43,5 @@ export const partners: Messages['partners'] = {
   deleteTitle: 'Delete {name}?',
   deleteEffect: 'Only a partner that is on no order can be deleted. This cannot be undone.',
   none: 'None',
-  sections: { identity: 'General', contact: 'Contact and addresses', payment: 'Payment' },
+  sections: { identity: 'General', contact: 'Contact and addresses', dealing: 'Dealing' },
 }

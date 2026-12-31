@@ -41,5 +41,5 @@ export const partners = {
   deleteTitle: 'Xóa {name}?',
   deleteEffect: 'Chỉ xóa được đối tác chưa có đơn hàng nào. Không thể hoàn tác.',
   none: 'Chưa có',
-  sections: { identity: 'Thông tin chung', contact: 'Liên hệ và địa chỉ', payment: 'Thanh toán' },
+  sections: { identity: 'Thông tin chung', contact: 'Liên hệ và địa chỉ', dealing: 'Giao dịch' },
 }

@@ -63,118 +63,121 @@ function errorOf(name: string, errors: readonly unknown[]): string | undefined {
 </script>
 
 <template>
-  <form class="grid max-w-3xl grid-cols-1 gap-4" novalidate @submit.prevent="form.handleSubmit()">
+  <form class="grid grid-cols-1 gap-4" novalidate @submit.prevent="form.handleSubmit()">
     <FormAlert v-if="error && !hasFieldErrors(error)" :message="toMessage(error)" />
-    <FormSection :title="t('products.sections.identity')">
-      <Field v-slot="{ field, state }" name="image">
-        <ImageField
-          class="sm:col-span-2"
-          :model-value="state.value"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="name">
-        <TextField
-          class="sm:col-span-2"
-          :model-value="state.value"
-          autocomplete="off"
-          :label="t('products.name')"
-          :error="errorOf('name', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="sku">
-        <TextField
-          :model-value="state.value"
-          autocomplete="off"
-          :label="t('products.sku')"
-          :hint="t('products.skuHint')"
-          :error="errorOf('sku', state.meta.errors)"
-          @update:model-value="field.handleChange($event.toUpperCase())"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="barcode">
-        <TextField
-          :model-value="state.value"
-          autocomplete="off"
-          inputmode="numeric"
-          :label="t('products.barcode')"
-          :hint="t('products.barcodeHint')"
-          :error="errorOf('barcode', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="category_id">
-        <SelectField
-          :model-value="state.value"
-          :label="t('products.category')"
-          :options="categories"
-          :error="errorOf('category_id', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-    </FormSection>
-    <FormSection :title="t('products.sections.units')">
-      <Field v-slot="{ field, state }" name="base_unit_id">
-        <SelectField
-          :model-value="state.value"
-          :label="t('products.baseUnit')"
-          :options="units"
-          :error="errorOf('base_unit_id', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="reorder_point">
-        <NumberField
-          :model-value="state.value"
-          :suffix="baseUnitName"
-          :label="t('products.reorderPoint')"
-          :hint="t('products.reorderPointHint')"
-          :error="errorOf('reorder_point', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="conversions">
-        <ConversionFields
-          class="sm:col-span-2"
-          :model-value="state.value"
-          :units="units"
-          :base-unit-name="baseUnitName"
-          :error="errorOf('conversions', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-    </FormSection>
-    <FormSection :title="t('products.sections.prices')" :description="t('products.pricesHint')">
-      <Field v-slot="{ field, state }" name="purchase_price">
-        <NumberField
-          :model-value="state.value"
-          suffix="đ"
-          :label="t('products.purchasePrice')"
-          :error="errorOf('purchase_price', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="sale_price">
-        <NumberField
-          :model-value="state.value"
-          suffix="đ"
-          :label="t('products.salePrice')"
-          :error="errorOf('sale_price', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-      <Field v-slot="{ field, state }" name="vat_category_id">
-        <SelectField
-          class="sm:col-span-2"
-          :model-value="state.value"
-          :label="t('products.vatCategory')"
-          :options="vatCategories"
-          :error="errorOf('vat_category_id', state.meta.errors)"
-          @update:model-value="field.handleChange"
-        />
-      </Field>
-    </FormSection>
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <div class="grid grid-cols-1 content-start gap-4 xl:col-span-2">
+        <FormSection :title="t('products.sections.identity')">
+          <Field v-slot="{ field, state }" name="name">
+            <TextField
+              class="@lg:col-span-2"
+              :model-value="state.value"
+              autocomplete="off"
+              :label="t('products.name')"
+              :error="errorOf('name', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+          <Field v-slot="{ field, state }" name="sku">
+            <TextField
+              :model-value="state.value"
+              autocomplete="off"
+              :label="t('products.sku')"
+              :hint="t('products.skuHint')"
+              :error="errorOf('sku', state.meta.errors)"
+              @update:model-value="field.handleChange($event.toUpperCase())"
+            />
+          </Field>
+          <Field v-slot="{ field, state }" name="barcode">
+            <TextField
+              :model-value="state.value"
+              autocomplete="off"
+              inputmode="numeric"
+              :label="t('products.barcode')"
+              :hint="t('products.barcodeHint')"
+              :error="errorOf('barcode', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+          <Field v-slot="{ field, state }" name="category_id">
+            <SelectField
+              :model-value="state.value"
+              :label="t('products.category')"
+              :options="categories"
+              :error="errorOf('category_id', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+        </FormSection>
+        <FormSection :title="t('products.sections.units')">
+          <Field v-slot="{ field, state }" name="base_unit_id">
+            <SelectField
+              :model-value="state.value"
+              :label="t('products.baseUnit')"
+              :options="units"
+              :error="errorOf('base_unit_id', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+          <Field v-slot="{ field, state }" name="reorder_point">
+            <NumberField
+              :model-value="state.value"
+              :suffix="baseUnitName"
+              :label="t('products.reorderPoint')"
+              :hint="t('products.reorderPointHint')"
+              :error="errorOf('reorder_point', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+          <Field v-slot="{ field, state }" name="conversions">
+            <ConversionFields
+              class="@lg:col-span-2"
+              :model-value="state.value"
+              :units="units"
+              :base-unit-name="baseUnitName"
+              :error="errorOf('conversions', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+        </FormSection>
+      </div>
+      <div class="grid grid-cols-1 content-start gap-4">
+        <FormSection :title="t('products.image')">
+          <Field v-slot="{ field, state }" name="image">
+            <ImageField :model-value="state.value" @update:model-value="field.handleChange" />
+          </Field>
+        </FormSection>
+        <FormSection :title="t('products.sections.prices')" :description="t('products.pricesHint')">
+          <Field v-slot="{ field, state }" name="purchase_price">
+            <NumberField
+              :model-value="state.value"
+              suffix="đ"
+              :label="t('products.purchasePrice')"
+              :error="errorOf('purchase_price', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+          <Field v-slot="{ field, state }" name="sale_price">
+            <NumberField
+              :model-value="state.value"
+              suffix="đ"
+              :label="t('products.salePrice')"
+              :error="errorOf('sale_price', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+          <Field v-slot="{ field, state }" name="vat_category_id">
+            <SelectField
+              :model-value="state.value"
+              :label="t('products.vatCategory')"
+              :options="vatCategories"
+              :error="errorOf('vat_category_id', state.meta.errors)"
+              @update:model-value="field.handleChange"
+            />
+          </Field>
+        </FormSection>
+      </div>
+    </div>
     <FormButtons :submit-label="t('save')" :is-saving="isSaving" @cancel="$emit('cancel')" />
   </form>
 </template>
