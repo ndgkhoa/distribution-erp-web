@@ -33,16 +33,19 @@ async function expectAccessible(page: Page): Promise<void> {
 }
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`every screen is accessible in ${colorScheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme })
-    await page.goto('/login')
-    await expect(page.getByRole('button', { name: 'Đăng nhập' })).toBeVisible()
-    await expectAccessible(page)
-    await signInByKeyboard(page)
+  test.describe(`in ${colorScheme}`, () => {
+    test.use({ colorScheme })
+
+    test('/login is accessible', async ({ page }) => {
+      await page.goto('/login')
+      await expect(page.getByRole('button', { name: 'Đăng nhập' })).toBeVisible()
+      await expectAccessible(page)
+    })
 
     for (const { path, shows } of SCREENS) {
-      await test.step(path, async () => {
+      test(`${path} is accessible`, async ({ page }) => {
         await page.goto(path)
+        await signInByKeyboard(page)
         await expect(page.getByRole('main').getByText(shows).first()).toBeVisible()
         await expectAccessible(page)
       })
