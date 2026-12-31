@@ -7,6 +7,7 @@ import { useDeliveryList } from '@/features/sales/composables/use-delivery-list'
 import { zDeliveryStatus, zListDeliveriesQuery } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
 import DateFilter from '@/shared/components/date-filter.vue'
+import ExportButton from '@/shared/components/export-button.vue'
 import ListTotal from '@/shared/components/list-total.vue'
 import SearchField from '@/shared/components/search-field.vue'
 import SelectFilter from '@/shared/components/select-filter.vue'
@@ -20,7 +21,7 @@ const { formatDateTime } = useLocalDate()
 const { formatMoney } = useMoney()
 const { warehouseOptions } = useWarehouseOptions()
 const { query, hasFilters, change, search, clearFilters } = useListQuery(zListDeliveriesQuery)
-const { deliveryPage, isFetching, error, reload } = useDeliveryList(query)
+const { deliveryPage, isFetching, error, reload, exportFile } = useDeliveryList(query)
 const columns = computed(() => createDeliveryColumns({ t, formatDateTime, formatMoney }))
 const statuses = computed(() =>
   zDeliveryStatus.options.map((status) => ({ value: status, label: t(`deliveries.statuses.${status}`) })),
@@ -45,6 +46,9 @@ const statuses = computed(() =>
     @clear-filters="clearFilters"
     @retry="reload"
   >
+    <template #tools>
+      <ExportButton :name="t('menu.items.deliveries')" :load="exportFile" />
+    </template>
     <template #filters>
       <SearchField
         class="w-full sm:w-84"

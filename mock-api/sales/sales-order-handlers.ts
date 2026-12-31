@@ -4,11 +4,13 @@ import { http, HttpResponse } from 'msw/http'
 import {
   zDocumentStepRequest,
   zDocumentStepWithReasonRequest,
+  zExportSalesOrdersQuery,
   zGetSalesOrderPath,
   zListSalesOrdersQuery,
   zSalesOrderRequest,
   zUpdateSalesOrderRequest,
 } from '#mock-api/generated/zod.gen.ts'
+import { EXPORT_PAGE, toCsvResponse } from '#mock-api/http/csv-file.ts'
 import { authenticatedEndpoint } from '#mock-api/http/endpoint.ts'
 import { toIdempotentRequest } from '#mock-api/http/idempotent-request.ts'
 import { parseInput } from '#mock-api/http/parse-input.ts'
@@ -16,6 +18,7 @@ import { readBody } from '#mock-api/http/read-body.ts'
 import { readQuery } from '#mock-api/http/read-query.ts'
 import type { SessionService } from '#mock-api/identity/session-service.ts'
 import type { SalesOrderCreator } from '#mock-api/sales/sales-order-creator.ts'
+import { SALES_ORDER_COLUMNS } from '#mock-api/sales/sales-order-export.ts'
 import type { SalesOrderService } from '#mock-api/sales/sales-order-service.ts'
 
 interface OrderServices {
@@ -33,6 +36,15 @@ export function createSalesOrderHandlers(
       authenticatedEndpoint(sessions, async ({ request }, actor) =>
         HttpResponse.json(await orders.list(actor, readQuery(request, zListSalesOrdersQuery))),
       ),
+    ),
+
+    http.get(
+      '/v1/sales-orders/export',
+      authenticatedEndpoint(sessions, async ({ request }, actor) => {
+        const filters = readQuery(request, zExportSalesOrdersQuery)
+        const page = await orders.list(actor, { ...filters, ...EXPORT_PAGE })
+        return toCsvResponse('sales-orders', SALES_ORDER_COLUMNS, page)
+      }),
     ),
 
     http.post(

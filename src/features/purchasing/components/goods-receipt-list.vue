@@ -9,6 +9,7 @@ import {
 import { useGoodsReceiptList } from '@/features/purchasing/composables/use-goods-receipt-list'
 import { zGoodsReceiptStatus, zListGoodsReceiptsQuery } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
+import ExportButton from '@/shared/components/export-button.vue'
 import SearchField from '@/shared/components/search-field.vue'
 import SelectFilter from '@/shared/components/select-filter.vue'
 import { useListQuery } from '@/shared/composables/use-list-query'
@@ -19,7 +20,7 @@ const { t } = useI18n()
 const { formatDateTime } = useLocalDate()
 const { warehouseOptions } = useWarehouseOptions()
 const { query, hasFilters, change, search, clearFilters } = useListQuery(zListGoodsReceiptsQuery)
-const { receiptPage, isFetching, error, reload } = useGoodsReceiptList(query)
+const { receiptPage, isFetching, error, reload, exportFile } = useGoodsReceiptList(query)
 const columns = computed(() => createGoodsReceiptColumns({ t, formatDateTime }))
 const statuses = computed(() =>
   zGoodsReceiptStatus.options.map((status) => ({ value: status, label: t(`receipts.statuses.${status}`) })),
@@ -44,6 +45,9 @@ const statuses = computed(() =>
     @clear-filters="clearFilters"
     @retry="reload"
   >
+    <template #tools>
+      <ExportButton :name="t('menu.items.receipts')" :load="exportFile" />
+    </template>
     <template #filters>
       <SearchField
         class="w-full sm:w-84"

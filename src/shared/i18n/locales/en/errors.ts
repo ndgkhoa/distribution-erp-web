@@ -8,6 +8,7 @@ export const problems: Messages['problems'] = {
   forbidden: 'You may not do this',
   self_change_forbidden: 'You cannot lock yourself or change your own role',
   password_unchanged: 'The new password must differ from the current one',
+  export_too_large: 'The list has more than 10,000 rows. Filter it, then export again.',
   record_in_use: 'It is in use and cannot be deleted. You can stop using it instead.',
   image_too_large: 'The image is over 2 MB. Choose a smaller one.',
   image_format_unsupported: 'Only JPG, PNG and WebP images are accepted.',

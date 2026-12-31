@@ -36,6 +36,7 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Repository | `mock-api/<area>/<noun>-repository.ts` | `mock-api/inventory/stock-count-repository.ts` |
 | Policy | `mock-api/<area>/<noun>-policy.ts` | `mock-api/inventory/stock-count-policy.ts` |
 | Handlers | `mock-api/<area>/<noun>-handlers.ts` | `mock-api/identity/session-handlers.ts` |
+| CSV of a list | `mock-api/<area>/<noun>-export.ts`, only its columns; a column that is `undefined` in every row is left out | `mock-api/sales/delivery-export.ts` |
 | Handler test | next to it, `.test.ts`, through `TestApi` | `mock-api/identity/session-handlers.test.ts` |
 | Stored row | `mock-api/<area>/<noun>-record.ts` | `mock-api/settings/warehouse-record.ts` |
 | What all endpoints share | `mock-api/http/<name>.ts` | `mock-api/http/endpoint.ts` |

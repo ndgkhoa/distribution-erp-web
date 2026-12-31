@@ -6,6 +6,7 @@ export const problems = {
   forbidden: 'Bạn không có quyền làm việc này',
   self_change_forbidden: 'Bạn không thể tự khóa hoặc tự đổi vai trò của mình',
   password_unchanged: 'Mật khẩu mới phải khác mật khẩu hiện tại',
+  export_too_large: 'Danh sách dài hơn 10.000 dòng. Hãy lọc bớt rồi xuất lại.',
   record_in_use: 'Đang được dùng nên không xóa được. Bạn có thể ngừng dùng thay vì xóa.',
   image_too_large: 'Hình lớn hơn 2 MB. Hãy chọn hình nhỏ hơn.',
   image_format_unsupported: 'Chỉ nhận hình JPG, PNG hoặc WebP.',

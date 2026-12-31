@@ -6,6 +6,7 @@ import { createStockColumns, STOCK_FIGURES } from '@/features/inventory/columns/
 import { useStockList } from '@/features/inventory/composables/use-stock-list'
 import { zListStockQuery, zStockLevel } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
+import ExportButton from '@/shared/components/export-button.vue'
 import ListTotal from '@/shared/components/list-total.vue'
 import SearchField from '@/shared/components/search-field.vue'
 import SelectFilter from '@/shared/components/select-filter.vue'
@@ -19,7 +20,7 @@ const { formatMoney } = useMoney()
 const { can } = useCurrentUser()
 const { warehouseOptions } = useWarehouseOptions()
 const { query, hasFilters, change, search, clearFilters } = useListQuery(zListStockQuery)
-const { stockPage, isFetching, error, reload } = useStockList(query)
+const { stockPage, isFetching, error, reload, exportFile } = useStockList(query)
 const columns = computed(() =>
   createStockColumns({
     t,
@@ -53,6 +54,9 @@ const levels = computed(() =>
     @clear-filters="clearFilters"
     @retry="reload"
   >
+    <template #tools>
+      <ExportButton :name="t('menu.items.stock')" :load="exportFile" />
+    </template>
     <template #filters>
       <SearchField class="w-full sm:w-72" :text="query.q ?? ''" :label="t('stock.search')" @search="search" />
       <SelectFilter

@@ -6,6 +6,7 @@ import { createSalesOrderColumns, SALE_FIGURES } from '@/features/sales/columns/
 import { useSalesOrderList } from '@/features/sales/composables/use-sales-order-list'
 import { zListSalesOrdersQuery, zSalesOrderStatus } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
+import ExportButton from '@/shared/components/export-button.vue'
 import SearchField from '@/shared/components/search-field.vue'
 import SelectFilter from '@/shared/components/select-filter.vue'
 import { useListQuery } from '@/shared/composables/use-list-query'
@@ -18,7 +19,7 @@ const { formatDate } = useLocalDate()
 const { formatMoney } = useMoney()
 const { warehouseOptions } = useWarehouseOptions()
 const { query, hasFilters, change, search, clearFilters } = useListQuery(zListSalesOrdersQuery)
-const { orderPage, isFetching, error, reload } = useSalesOrderList(query)
+const { orderPage, isFetching, error, reload, exportFile } = useSalesOrderList(query)
 const columns = computed(() => createSalesOrderColumns({ t, formatDate, formatMoney }))
 const statuses = computed(() =>
   zSalesOrderStatus.options.map((status) => ({ value: status, label: t(`sales.statuses.${status}`) })),
@@ -43,6 +44,9 @@ const statuses = computed(() =>
     @clear-filters="clearFilters"
     @retry="reload"
   >
+    <template #tools>
+      <ExportButton :name="t('menu.items.salesOrders')" :load="exportFile" />
+    </template>
     <template #filters>
       <SearchField class="w-full sm:w-84" :text="query.q ?? ''" :label="t('sales.search')" @search="search" />
       <SelectFilter

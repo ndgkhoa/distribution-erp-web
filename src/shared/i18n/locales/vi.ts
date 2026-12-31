@@ -102,6 +102,7 @@ export const vi = {
   },
   save: 'Lưu',
   list: {
+    export: 'Xuất CSV',
     actionsFor: 'Thao tác với {name}',
     columns: 'Cột',
     actions: 'Thao tác',

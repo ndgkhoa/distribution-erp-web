@@ -8,6 +8,7 @@ import { useProductChoices } from '@/features/catalog/composables/use-product-ch
 import { useProductList } from '@/features/catalog/composables/use-product-list'
 import { zListProductsQuery, zProductStatus } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
+import ExportButton from '@/shared/components/export-button.vue'
 import SearchField from '@/shared/components/search-field.vue'
 import SelectFilter from '@/shared/components/select-filter.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
@@ -19,7 +20,7 @@ const { formatMoney } = useMoney()
 const { can } = useCurrentUser()
 const { choices } = useProductChoices()
 const { query, hasFilters, change, search, clearFilters } = useListQuery(zListProductsQuery)
-const { productPage, isFetching, error, reload } = useProductList(query)
+const { productPage, isFetching, error, reload, exportFile } = useProductList(query)
 const columns = computed(() => createProductColumns({ t, formatMoney, canSeeCost: can('product.cost') }))
 const categories = computed(
   () => choices.value?.categories.map(({ id, name }) => ({ value: id, label: name })) ?? [],
@@ -49,6 +50,9 @@ const statuses = computed(() =>
     @clear-filters="clearFilters"
     @retry="reload"
   >
+    <template #tools>
+      <ExportButton :name="t('menu.items.products')" :load="exportFile" />
+    </template>
     <template #filters>
       <SearchField
         class="w-full sm:w-72"

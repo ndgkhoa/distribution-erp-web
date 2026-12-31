@@ -9,6 +9,7 @@ import { usePartnerRoles } from '@/features/partners/composables/use-partner-rol
 import { usePaymentTerms } from '@/features/partners/composables/use-payment-terms'
 import { zListPartnersQuery, zPartnerStatus } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
+import ExportButton from '@/shared/components/export-button.vue'
 import SearchField from '@/shared/components/search-field.vue'
 import SelectFilter from '@/shared/components/select-filter.vue'
 import { useListQuery } from '@/shared/composables/use-list-query'
@@ -17,7 +18,7 @@ const { t } = useI18n()
 const { formatPaymentTerms } = usePaymentTerms()
 const { roleOptions } = usePartnerRoles()
 const { query, hasFilters, change, search, clearFilters } = useListQuery(zListPartnersQuery)
-const { partnerPage, isFetching, error, reload } = usePartnerList(query)
+const { partnerPage, isFetching, error, reload, exportFile } = usePartnerList(query)
 const columns = computed(() => createPartnerColumns({ t, formatPaymentTerms }))
 const statuses = computed(() =>
   zPartnerStatus.options.map((status) => ({ value: status, label: t(`partners.statuses.${status}`) })),
@@ -43,6 +44,9 @@ const statuses = computed(() =>
     @clear-filters="clearFilters"
     @retry="reload"
   >
+    <template #tools>
+      <ExportButton :name="t('menu.items.partners')" :load="exportFile" />
+    </template>
     <template #filters>
       <SearchField
         class="w-full sm:w-96"

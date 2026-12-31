@@ -103,6 +103,7 @@ export const en: Messages = {
   },
   save: 'Save',
   list: {
+    export: 'Export CSV',
     actionsFor: 'Actions for {name}',
     columns: 'Columns',
     actions: 'Actions',

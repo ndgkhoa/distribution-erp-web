@@ -5,10 +5,12 @@ import {
   zDeliveryRequest,
   zDocumentStepRequest,
   zDocumentStepWithReasonRequest,
+  zExportDeliveriesQuery,
   zGetDeliveryPath,
   zListDeliveriesQuery,
   zUpdateDeliveryRequest,
 } from '#mock-api/generated/zod.gen.ts'
+import { EXPORT_PAGE, toCsvResponse } from '#mock-api/http/csv-file.ts'
 import { authenticatedEndpoint } from '#mock-api/http/endpoint.ts'
 import { toIdempotentRequest } from '#mock-api/http/idempotent-request.ts'
 import { parseInput } from '#mock-api/http/parse-input.ts'
@@ -16,6 +18,7 @@ import { readBody } from '#mock-api/http/read-body.ts'
 import { readQuery } from '#mock-api/http/read-query.ts'
 import type { SessionService } from '#mock-api/identity/session-service.ts'
 import type { DeliveryCreator } from '#mock-api/sales/delivery-creator.ts'
+import { DELIVERY_COLUMNS } from '#mock-api/sales/delivery-export.ts'
 import type { DeliveryService } from '#mock-api/sales/delivery-service.ts'
 
 interface DeliveryServices {
@@ -33,6 +36,15 @@ export function createDeliveryHandlers(
       authenticatedEndpoint(sessions, async ({ request }, actor) =>
         HttpResponse.json(await deliveries.list(actor, readQuery(request, zListDeliveriesQuery))),
       ),
+    ),
+
+    http.get(
+      '/v1/deliveries/export',
+      authenticatedEndpoint(sessions, async ({ request }, actor) => {
+        const filters = readQuery(request, zExportDeliveriesQuery)
+        const page = await deliveries.list(actor, { ...filters, ...EXPORT_PAGE })
+        return toCsvResponse('deliveries', DELIVERY_COLUMNS, page)
+      }),
     ),
 
     http.post(

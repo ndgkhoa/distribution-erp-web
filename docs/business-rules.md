@@ -142,6 +142,12 @@ Moving average per product and warehouse ([ERPNext](https://docs.frappe.io/erpne
 - **Decision:** the stock value is that of now, whatever the period, and leaves out goods on their way between warehouses.
 - Each figure equals the total of the list it opens. The work list counts only what this user may do, with the filter of the list it opens.
 
+## Export
+- A CSV has every row the filters leave, under the permission and the scope of the list, and only the columns this user may see.
+- **Decision:** headers and states are in Vietnamese whatever the language of the screen, because the file goes to colleagues and accountants. Dates are `2026-12-31`, amounts plain numbers.
+- **Decision:** more than 10,000 rows are refused with `export_too_large`; a file that silently misses rows is worse than none.
+- Text that a spreadsheet would run as a formula gets a `'` in front ([OWASP](https://owasp.org/www-community/attacks/CSV_Injection)). Codes made only of digits are written as `="0312345678"`, or Excel drops the leading zero.
+
 ## Units
 Stock is kept in the base unit, as whole numbers. A product may have a purchase or sales unit with a conversion factor: 1 thùng = 24 chai. Documents store the unit, the factor at that time and the base quantity.
 

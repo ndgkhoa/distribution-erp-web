@@ -4,11 +4,13 @@ import { http, HttpResponse } from 'msw/http'
 import {
   zDocumentStepRequest,
   zDocumentStepWithReasonRequest,
+  zExportGoodsReceiptsQuery,
   zGetGoodsReceiptPath,
   zGoodsReceiptRequest,
   zListGoodsReceiptsQuery,
   zUpdateGoodsReceiptRequest,
 } from '#mock-api/generated/zod.gen.ts'
+import { EXPORT_PAGE, toCsvResponse } from '#mock-api/http/csv-file.ts'
 import { authenticatedEndpoint } from '#mock-api/http/endpoint.ts'
 import { toIdempotentRequest } from '#mock-api/http/idempotent-request.ts'
 import { parseInput } from '#mock-api/http/parse-input.ts'
@@ -16,6 +18,7 @@ import { readBody } from '#mock-api/http/read-body.ts'
 import { readQuery } from '#mock-api/http/read-query.ts'
 import type { SessionService } from '#mock-api/identity/session-service.ts'
 import type { GoodsReceiptCreator } from '#mock-api/purchasing/goods-receipt-creator.ts'
+import { GOODS_RECEIPT_COLUMNS } from '#mock-api/purchasing/goods-receipt-export.ts'
 import type { GoodsReceiptService } from '#mock-api/purchasing/goods-receipt-service.ts'
 
 interface ReceiptServices {
@@ -33,6 +36,15 @@ export function createGoodsReceiptHandlers(
       authenticatedEndpoint(sessions, async ({ request }, actor) =>
         HttpResponse.json(await receipts.list(actor, readQuery(request, zListGoodsReceiptsQuery))),
       ),
+    ),
+
+    http.get(
+      '/v1/goods-receipts/export',
+      authenticatedEndpoint(sessions, async ({ request }, actor) => {
+        const filters = readQuery(request, zExportGoodsReceiptsQuery)
+        const page = await receipts.list(actor, { ...filters, ...EXPORT_PAGE })
+        return toCsvResponse('goods-receipts', GOODS_RECEIPT_COLUMNS, page)
+      }),
     ),
 
     http.post(

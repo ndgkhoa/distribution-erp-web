@@ -1,15 +1,18 @@
 import type { HttpHandler } from 'msw/http'
 import { http, HttpResponse } from 'msw/http'
 
+import { PRODUCT_COLUMNS } from '#mock-api/catalog/product-export.ts'
 import type { ProductService } from '#mock-api/catalog/product-service.ts'
 import {
   zCreateProductRequest,
   zDeleteProductPath,
+  zExportProductsQuery,
   zGetProductPath,
   zListProductsQuery,
   zUpdateProductPath,
   zUpdateProductRequest,
 } from '#mock-api/generated/zod.gen.ts'
+import { EXPORT_PAGE, toCsvResponse } from '#mock-api/http/csv-file.ts'
 import { authenticatedEndpoint } from '#mock-api/http/endpoint.ts'
 import { parseInput } from '#mock-api/http/parse-input.ts'
 import { readBody } from '#mock-api/http/read-body.ts'
@@ -23,6 +26,15 @@ export function createProductHandlers(sessions: SessionService, products: Produc
       authenticatedEndpoint(sessions, async ({ request }, actor) =>
         HttpResponse.json(await products.list(actor, readQuery(request, zListProductsQuery))),
       ),
+    ),
+
+    http.get(
+      '/v1/products/export',
+      authenticatedEndpoint(sessions, async ({ request }, actor) => {
+        const filters = readQuery(request, zExportProductsQuery)
+        const page = await products.list(actor, { ...filters, ...EXPORT_PAGE })
+        return toCsvResponse('products', PRODUCT_COLUMNS, page)
+      }),
     ),
 
     http.post(

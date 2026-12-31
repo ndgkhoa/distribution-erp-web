@@ -722,6 +722,42 @@ paths:
                 $ref: '#/components/schemas/Product'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/products/export:
+    get:
+      operationId: exportProducts
+      tags: [catalog]
+      summary: Export the filtered products as CSV
+      description: |-
+        The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+
+        Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the name, SKU or barcode. Case and Vietnamese marks do not matter.
+          schema:
+            type: string
+            maxLength: 100
+        - name: category_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ProductStatus'
+        - name: sort
+          in: query
+          description: A field, with a minus sign for descending order.
+          schema:
+            type: string
+            enum: [name, -name, sku, -sku, sale_price, -sale_price]
+            default: name
+      responses:
+        '200':
+          $ref: '#/components/responses/CsvFile'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/products/{id}:
     get:
       operationId: getProduct
@@ -910,6 +946,42 @@ paths:
                 $ref: '#/components/schemas/Partner'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/partners/export:
+    get:
+      operationId: exportPartners
+      tags: [partners]
+      summary: Export the filtered partners as CSV
+      description: |-
+        The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+
+        Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the name, tax code or phone number. Case and Vietnamese marks do not matter.
+          schema:
+            type: string
+            maxLength: 100
+        - name: role
+          in: query
+          schema:
+            $ref: '#/components/schemas/PartnerRole'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PartnerStatus'
+        - name: sort
+          in: query
+          description: A field, with a minus sign for descending order.
+          schema:
+            type: string
+            enum: [name, -name]
+            default: name
+      responses:
+        '200':
+          $ref: '#/components/responses/CsvFile'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/partners/{id}:
     get:
       operationId: getPartner
@@ -1028,6 +1100,46 @@ paths:
                 $ref: '#/components/schemas/StockPage'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/stock/export:
+    get:
+      operationId: exportStock
+      tags: [inventory]
+      summary: Export the filtered stock figures as CSV
+      description: |-
+        The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+
+        Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the name, SKU or barcode of the product. Case and Vietnamese marks do not matter.
+          schema:
+            type: string
+            maxLength: 100
+        - name: product_id
+          in: query
+          schema:
+            type: string
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: level
+          in: query
+          schema:
+            $ref: '#/components/schemas/StockLevel'
+        - name: sort
+          in: query
+          description: A field, with a minus sign for descending order.
+          schema:
+            type: string
+            enum: [name, -name, on_hand, -on_hand, available, -available]
+            default: name
+      responses:
+        '200':
+          $ref: '#/components/responses/CsvFile'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/stock-movements:
     get:
       operationId: listStockMovements
@@ -1073,6 +1185,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StockMovementPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/stock-movements/export:
+    get:
+      operationId: exportStockMovements
+      tags: [inventory]
+      summary: Export the filtered stock movements as CSV
+      description: |-
+        The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+
+        Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the product name, SKU, or document number.
+          schema:
+            type: string
+            maxLength: 100
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: document_type
+          in: query
+          schema:
+            $ref: '#/components/schemas/StockDocumentType'
+        - name: from
+          in: query
+          description: The first day, in Vietnam.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: The last day, in Vietnam.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          $ref: '#/components/responses/CsvFile'
         default:
           $ref: '#/components/responses/Problem'
   /v1/stock-counts:
@@ -1583,6 +1736,43 @@ paths:
                 $ref: '#/components/schemas/PurchaseOrder'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/purchase-orders/export:
+    get:
+      operationId: exportPurchaseOrders
+      tags: [purchasing]
+      summary: Export the filtered purchase orders as CSV
+      description: |-
+        The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+
+        Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the number or of the name of the supplier.
+          schema:
+            type: string
+            maxLength: 100
+        - name: supplier_id
+          in: query
+          schema:
+            type: string
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: product_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PurchaseOrderStatus'
+      responses:
+        '200':
+          $ref: '#/components/responses/CsvFile'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/purchase-orders/{id}:
     get:
       operationId: getPurchaseOrder
@@ -1850,6 +2040,39 @@ paths:
                 $ref: '#/components/schemas/GoodsReceipt'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/goods-receipts/export:
+    get:
+      operationId: exportGoodsReceipts
+      tags: [purchasing]
+      summary: Export the filtered goods receipts as CSV
+      description: |-
+        The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+
+        Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the number, of the number of the order, of the supplier or of its delivery note.
+          schema:
+            type: string
+            maxLength: 100
+        - name: order_id
+          in: query
+          schema:
+            type: string
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/GoodsReceiptStatus'
+      responses:
+        '200':
+          $ref: '#/components/responses/CsvFile'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/goods-receipts/{id}:
     get:
       operationId: getGoodsReceipt
@@ -2030,6 +2253,43 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SalesOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/sales-orders/export:
+    get:
+      operationId: exportSalesOrders
+      tags: [sales]
+      summary: Export the filtered sales orders as CSV
+      description: |-
+        The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+
+        Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the number or of the name of the customer.
+          schema:
+            type: string
+            maxLength: 100
+        - name: customer_id
+          in: query
+          schema:
+            type: string
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: product_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/SalesOrderStatus'
+      responses:
+        '200':
+          $ref: '#/components/responses/CsvFile'
         default:
           $ref: '#/components/responses/Problem'
   /v1/sales-orders/{id}:
@@ -2249,6 +2509,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Delivery'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/deliveries/export:
+    get:
+      operationId: exportDeliveries
+      tags: [sales]
+      summary: Export the filtered deliveries as CSV
+      description: |-
+        The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+
+        Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the number, of the number of the order or of the customer.
+          schema:
+            type: string
+            maxLength: 100
+        - name: order_id
+          in: query
+          schema:
+            type: string
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/DeliveryStatus'
+        - name: from
+          in: query
+          description: Posted on this day or later, in Vietnam.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Posted on this day or earlier, in Vietnam.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          $ref: '#/components/responses/CsvFile'
         default:
           $ref: '#/components/responses/Problem'
   /v1/deliveries/{id}:
@@ -2485,6 +2790,17 @@ components:
       schema:
         type: string
   responses:
+    CsvFile:
+      description: A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+      headers:
+        Content-Disposition:
+          schema:
+            type: string
+      content:
+        text/csv:
+          schema:
+            type: string
+            format: binary
     Problem:
       description: An RFC 9457 problem.
       content:

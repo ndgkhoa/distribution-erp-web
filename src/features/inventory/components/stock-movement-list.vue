@@ -10,6 +10,7 @@ import { useStockMovementList } from '@/features/inventory/composables/use-stock
 import { zListStockMovementsQuery, zStockDocumentType } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
 import DateFilter from '@/shared/components/date-filter.vue'
+import ExportButton from '@/shared/components/export-button.vue'
 import SearchField from '@/shared/components/search-field.vue'
 import SelectFilter from '@/shared/components/select-filter.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
@@ -24,7 +25,7 @@ const { formatDateTime } = useLocalDate()
 const { can } = useCurrentUser()
 const { warehouseOptions } = useWarehouseOptions()
 const { query, hasFilters, change, search, clearFilters } = useListQuery(zListStockMovementsQuery)
-const { movementPage, isFetching, error, reload } = useStockMovementList(query)
+const { movementPage, isFetching, error, reload, exportFile } = useStockMovementList(query)
 const columns = computed(() =>
   createStockMovementColumns({
     t,
@@ -58,6 +59,9 @@ const documentTypes = computed(() =>
     @clear-filters="clearFilters"
     @retry="reload"
   >
+    <template #tools>
+      <ExportButton :name="t('menu.items.movements')" :load="exportFile" />
+    </template>
     <template #filters>
       <SearchField
         class="w-full sm:w-80"

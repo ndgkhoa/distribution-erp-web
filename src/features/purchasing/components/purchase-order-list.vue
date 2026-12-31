@@ -9,6 +9,7 @@ import {
 import { usePurchaseOrderList } from '@/features/purchasing/composables/use-purchase-order-list'
 import { zListPurchaseOrdersQuery, zPurchaseOrderStatus } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
+import ExportButton from '@/shared/components/export-button.vue'
 import SearchField from '@/shared/components/search-field.vue'
 import SelectFilter from '@/shared/components/select-filter.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
@@ -23,7 +24,7 @@ const { formatDate } = useLocalDate()
 const { formatMoney } = useMoney()
 const { warehouseOptions } = useWarehouseOptions()
 const { query, hasFilters, change, search, clearFilters } = useListQuery(zListPurchaseOrdersQuery)
-const { orderPage, isFetching, error, reload } = usePurchaseOrderList(query)
+const { orderPage, isFetching, error, reload, exportFile } = usePurchaseOrderList(query)
 const columns = computed(() =>
   createPurchaseOrderColumns({ t, formatDate, formatMoney, seesCost: can('product.cost') }),
 )
@@ -50,6 +51,9 @@ const statuses = computed(() =>
     @clear-filters="clearFilters"
     @retry="reload"
   >
+    <template #tools>
+      <ExportButton :name="t('menu.items.purchaseOrders')" :load="exportFile" />
+    </template>
     <template #filters>
       <SearchField
         class="w-full sm:w-84"

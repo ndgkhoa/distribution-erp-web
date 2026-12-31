@@ -4,16 +4,19 @@ import { http, HttpResponse } from 'msw/http'
 import {
   zCreatePartnerRequest,
   zDeletePartnerPath,
+  zExportPartnersQuery,
   zGetPartnerPath,
   zListPartnersQuery,
   zUpdatePartnerPath,
   zUpdatePartnerRequest,
 } from '#mock-api/generated/zod.gen.ts'
+import { EXPORT_PAGE, toCsvResponse } from '#mock-api/http/csv-file.ts'
 import { authenticatedEndpoint } from '#mock-api/http/endpoint.ts'
 import { parseInput } from '#mock-api/http/parse-input.ts'
 import { readBody } from '#mock-api/http/read-body.ts'
 import { readQuery } from '#mock-api/http/read-query.ts'
 import type { SessionService } from '#mock-api/identity/session-service.ts'
+import { PARTNER_COLUMNS } from '#mock-api/partners/partner-export.ts'
 import type { PartnerService } from '#mock-api/partners/partner-service.ts'
 
 export function createPartnerHandlers(sessions: SessionService, partners: PartnerService): HttpHandler[] {
@@ -23,6 +26,15 @@ export function createPartnerHandlers(sessions: SessionService, partners: Partne
       authenticatedEndpoint(sessions, async ({ request }, actor) =>
         HttpResponse.json(await partners.list(actor, readQuery(request, zListPartnersQuery))),
       ),
+    ),
+
+    http.get(
+      '/v1/partners/export',
+      authenticatedEndpoint(sessions, async ({ request }, actor) => {
+        const filters = readQuery(request, zExportPartnersQuery)
+        const page = await partners.list(actor, { ...filters, ...EXPORT_PAGE })
+        return toCsvResponse('partners', PARTNER_COLUMNS, page)
+      }),
     ),
 
     http.post(

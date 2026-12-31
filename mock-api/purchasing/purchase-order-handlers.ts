@@ -4,11 +4,13 @@ import { http, HttpResponse } from 'msw/http'
 import {
   zDocumentStepRequest,
   zDocumentStepWithReasonRequest,
+  zExportPurchaseOrdersQuery,
   zGetPurchaseOrderPath,
   zListPurchaseOrdersQuery,
   zPurchaseOrderRequest,
   zUpdatePurchaseOrderRequest,
 } from '#mock-api/generated/zod.gen.ts'
+import { EXPORT_PAGE, toCsvResponse } from '#mock-api/http/csv-file.ts'
 import { authenticatedEndpoint } from '#mock-api/http/endpoint.ts'
 import { toIdempotentRequest } from '#mock-api/http/idempotent-request.ts'
 import { parseInput } from '#mock-api/http/parse-input.ts'
@@ -16,6 +18,7 @@ import { readBody } from '#mock-api/http/read-body.ts'
 import { readQuery } from '#mock-api/http/read-query.ts'
 import type { SessionService } from '#mock-api/identity/session-service.ts'
 import type { PurchaseOrderCreator } from '#mock-api/purchasing/purchase-order-creator.ts'
+import { PURCHASE_ORDER_COLUMNS } from '#mock-api/purchasing/purchase-order-export.ts'
 import type { PurchaseOrderService } from '#mock-api/purchasing/purchase-order-service.ts'
 
 interface OrderServices {
@@ -33,6 +36,15 @@ export function createPurchaseOrderHandlers(
       authenticatedEndpoint(sessions, async ({ request }, actor) =>
         HttpResponse.json(await orders.list(actor, readQuery(request, zListPurchaseOrdersQuery))),
       ),
+    ),
+
+    http.get(
+      '/v1/purchase-orders/export',
+      authenticatedEndpoint(sessions, async ({ request }, actor) => {
+        const filters = readQuery(request, zExportPurchaseOrdersQuery)
+        const page = await orders.list(actor, { ...filters, ...EXPORT_PAGE })
+        return toCsvResponse('purchase-orders', PURCHASE_ORDER_COLUMNS, page)
+      }),
     ),
 
     http.post(

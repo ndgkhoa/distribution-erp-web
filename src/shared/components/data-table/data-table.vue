@@ -46,7 +46,12 @@ const emit = defineEmits<{
   clearFilters: []
   retry: []
 }>()
-defineSlots<{ filters?: () => unknown; totals?: () => unknown; actions?: (props: { row: Row }) => unknown }>()
+defineSlots<{
+  filters?: () => unknown
+  tools?: () => unknown
+  totals?: () => unknown
+  actions?: (props: { row: Row }) => unknown
+}>()
 const SKELETON_ROWS = 5
 const ARIA_SORT = { asc: 'ascending', desc: 'descending', none: undefined } as const
 
@@ -102,7 +107,8 @@ function sortBy(id: string): void {
   <div class="grid grid-cols-1 gap-3">
     <div class="flex flex-wrap items-center gap-2">
       <slot name="filters" />
-      <div class="ml-auto">
+      <div class="ml-auto flex items-center gap-2">
+        <slot v-if="rows?.length" name="tools" />
         <DataTableColumnMenu :columns="menuColumns.filter(({ canHide }) => canHide)" @toggle="toggleColumn" />
       </div>
     </div>

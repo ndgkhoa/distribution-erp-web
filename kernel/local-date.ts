@@ -5,6 +5,12 @@ const FORMAT = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 })
 
+const TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
 interface DateRange {
   readonly from?: string | undefined
   readonly to?: string | undefined
@@ -16,6 +22,10 @@ const DATE_LENGTH = 10
 export function toLocalDate(moment: Date): string {
   const parts = Object.fromEntries(FORMAT.formatToParts(moment).map(({ type, value }) => [type, value]))
   return `${parts.year}-${parts.month}-${parts.day}`
+}
+
+export function toLocalDateTime(moment: Date): string {
+  return `${toLocalDate(moment)} ${TIME_FORMAT.format(moment)}`
 }
 
 export function addDays(date: string, days: number): string {

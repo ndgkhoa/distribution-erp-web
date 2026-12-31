@@ -1340,6 +1340,25 @@ export const zCreateProductBody = zCreateProductRequest;
  */
 export const zCreateProductResponse = zProduct;
 
+export const zExportProductsQuery = z.object({
+    q: z.string().max(100).optional(),
+    category_id: z.string().optional(),
+    status: zProductStatus.optional(),
+    sort: z.enum([
+        'name',
+        '-name',
+        'sku',
+        '-sku',
+        'sale_price',
+        '-sale_price'
+    ]).optional().default('name')
+});
+
+/**
+ * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+ */
+export const zExportProductsResponse = z.string();
+
 export const zDeleteProductPath = z.object({
     id: z.string()
 });
@@ -1406,6 +1425,18 @@ export const zCreatePartnerBody = zCreatePartnerRequest;
  */
 export const zCreatePartnerResponse = zPartner;
 
+export const zExportPartnersQuery = z.object({
+    q: z.string().max(100).optional(),
+    role: zPartnerRole.optional(),
+    status: zPartnerStatus.optional(),
+    sort: z.enum(['name', '-name']).optional().default('name')
+});
+
+/**
+ * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+ */
+export const zExportPartnersResponse = z.string();
+
 export const zDeletePartnerPath = z.object({
     id: z.string()
 });
@@ -1457,6 +1488,26 @@ export const zListStockQuery = z.object({
  */
 export const zListStockResponse = zStockPage;
 
+export const zExportStockQuery = z.object({
+    q: z.string().max(100).optional(),
+    product_id: z.string().optional(),
+    warehouse_id: z.string().optional(),
+    level: zStockLevel.optional(),
+    sort: z.enum([
+        'name',
+        '-name',
+        'on_hand',
+        '-on_hand',
+        'available',
+        '-available'
+    ]).optional().default('name')
+});
+
+/**
+ * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+ */
+export const zExportStockResponse = z.string();
+
 export const zListStockMovementsQuery = z.object({
     q: z.string().max(100).optional(),
     warehouse_id: z.string().optional(),
@@ -1471,6 +1522,19 @@ export const zListStockMovementsQuery = z.object({
  * One page of movements.
  */
 export const zListStockMovementsResponse = zStockMovementPage;
+
+export const zExportStockMovementsQuery = z.object({
+    q: z.string().max(100).optional(),
+    warehouse_id: z.string().optional(),
+    document_type: zStockDocumentType.optional(),
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional()
+});
+
+/**
+ * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+ */
+export const zExportStockMovementsResponse = z.string();
 
 export const zListStockCountsQuery = z.object({
     q: z.string().max(100).optional(),
@@ -1675,6 +1739,19 @@ export const zCreatePurchaseOrderHeaders = z.object({
  */
 export const zCreatePurchaseOrderResponse = zPurchaseOrder;
 
+export const zExportPurchaseOrdersQuery = z.object({
+    q: z.string().max(100).optional(),
+    supplier_id: z.string().optional(),
+    warehouse_id: z.string().optional(),
+    product_id: z.string().optional(),
+    status: zPurchaseOrderStatus.optional()
+});
+
+/**
+ * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+ */
+export const zExportPurchaseOrdersResponse = z.string();
+
 export const zGetPurchaseOrderPath = z.object({
     id: z.string()
 });
@@ -1775,6 +1852,18 @@ export const zCreateGoodsReceiptHeaders = z.object({
  */
 export const zCreateGoodsReceiptResponse = zGoodsReceipt;
 
+export const zExportGoodsReceiptsQuery = z.object({
+    q: z.string().max(100).optional(),
+    order_id: z.string().optional(),
+    warehouse_id: z.string().optional(),
+    status: zGoodsReceiptStatus.optional()
+});
+
+/**
+ * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+ */
+export const zExportGoodsReceiptsResponse = z.string();
+
 export const zGetGoodsReceiptPath = z.object({
     id: z.string()
 });
@@ -1846,6 +1935,19 @@ export const zCreateSalesOrderHeaders = z.object({
  * The new order.
  */
 export const zCreateSalesOrderResponse = zSalesOrder;
+
+export const zExportSalesOrdersQuery = z.object({
+    q: z.string().max(100).optional(),
+    customer_id: z.string().optional(),
+    warehouse_id: z.string().optional(),
+    product_id: z.string().optional(),
+    status: zSalesOrderStatus.optional()
+});
+
+/**
+ * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+ */
+export const zExportSalesOrdersResponse = z.string();
 
 export const zGetSalesOrderPath = z.object({
     id: z.string()
@@ -1926,6 +2028,20 @@ export const zCreateDeliveryHeaders = z.object({
  * The new delivery.
  */
 export const zCreateDeliveryResponse = zDelivery;
+
+export const zExportDeliveriesQuery = z.object({
+    q: z.string().max(100).optional(),
+    order_id: z.string().optional(),
+    warehouse_id: z.string().optional(),
+    status: zDeliveryStatus.optional(),
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional()
+});
+
+/**
+ * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+ */
+export const zExportDeliveriesResponse = z.string();
 
 export const zGetDeliveryPath = z.object({
     id: z.string()

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ApprovePurchaseOrderData, ApprovePurchaseOrderErrors, ApprovePurchaseOrderResponses, ApproveStockCountData, ApproveStockCountErrors, ApproveStockCountResponses, CancelDeliveryData, CancelDeliveryErrors, CancelDeliveryResponses, CancelGoodsReceiptData, CancelGoodsReceiptErrors, CancelGoodsReceiptResponses, CancelPurchaseOrderData, CancelPurchaseOrderErrors, CancelPurchaseOrderResponses, CancelSalesOrderData, CancelSalesOrderErrors, CancelSalesOrderResponses, CancelStockCountData, CancelStockCountErrors, CancelStockCountResponses, CancelStockTransferData, CancelStockTransferErrors, CancelStockTransferResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ClosePurchaseOrderData, ClosePurchaseOrderErrors, ClosePurchaseOrderResponses, CloseSalesOrderData, CloseSalesOrderErrors, CloseSalesOrderResponses, ConfirmSalesOrderData, ConfirmSalesOrderErrors, ConfirmSalesOrderResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreateDeliveryData, CreateDeliveryErrors, CreateDeliveryResponses, CreateGoodsReceiptData, CreateGoodsReceiptErrors, CreateGoodsReceiptResponses, CreatePartnerData, CreatePartnerErrors, CreatePartnerResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreatePurchaseOrderData, CreatePurchaseOrderErrors, CreatePurchaseOrderResponses, CreateSalesOrderData, CreateSalesOrderErrors, CreateSalesOrderResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateStockTransferData, CreateStockTransferErrors, CreateStockTransferResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeletePartnerData, DeletePartnerErrors, DeletePartnerResponses, DeleteProductData, DeleteProductErrors, DeleteProductResponses, DeleteUnitData, DeleteUnitErrors, DeleteUnitResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, DeleteWarehouseData, DeleteWarehouseErrors, DeleteWarehouseResponses, DispatchStockTransferData, DispatchStockTransferErrors, DispatchStockTransferResponses, EnterStockCountData, EnterStockCountErrors, EnterStockCountResponses, GetDashboardData, GetDashboardErrors, GetDashboardResponses, GetDeliveryData, GetDeliveryErrors, GetDeliveryResponses, GetGoodsReceiptData, GetGoodsReceiptErrors, GetGoodsReceiptResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetPartnerData, GetPartnerErrors, GetPartnerResponses, GetProductData, GetProductErrors, GetProductImageData, GetProductImageErrors, GetProductImageResponses, GetProductResponses, GetPurchaseOrderData, GetPurchaseOrderErrors, GetPurchaseOrderResponses, GetSalesOrderData, GetSalesOrderErrors, GetSalesOrderResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, GetStockCountData, GetStockCountErrors, GetStockCountResponses, GetStockTransferData, GetStockTransferErrors, GetStockTransferResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListDeliveriesData, ListDeliveriesErrors, ListDeliveriesResponses, ListGoodsReceiptsData, ListGoodsReceiptsErrors, ListGoodsReceiptsResponses, ListPartnersData, ListPartnersErrors, ListPartnersResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListPurchaseOrdersData, ListPurchaseOrdersErrors, ListPurchaseOrdersResponses, ListSalesOrdersData, ListSalesOrdersErrors, ListSalesOrdersResponses, ListStockCountsData, ListStockCountsErrors, ListStockCountsResponses, ListStockData, ListStockErrors, ListStockMovementsData, ListStockMovementsErrors, ListStockMovementsResponses, ListStockResponses, ListStockTransfersData, ListStockTransfersErrors, ListStockTransfersResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, ListWorkItemsData, ListWorkItemsErrors, ListWorkItemsResponses, OpenStockCountData, OpenStockCountErrors, OpenStockCountResponses, PostDeliveryData, PostDeliveryErrors, PostDeliveryResponses, PostGoodsReceiptData, PostGoodsReceiptErrors, PostGoodsReceiptResponses, ReceiveStockTransferData, ReceiveStockTransferErrors, ReceiveStockTransferResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RejectPurchaseOrderData, RejectPurchaseOrderErrors, RejectPurchaseOrderResponses, RejectStockCountData, RejectStockCountErrors, RejectStockCountResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, SearchData, SearchErrors, SearchResponses, SubmitPurchaseOrderData, SubmitPurchaseOrderErrors, SubmitPurchaseOrderResponses, SubmitStockCountData, SubmitStockCountErrors, SubmitStockCountResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdateDeliveryData, UpdateDeliveryErrors, UpdateDeliveryResponses, UpdateGoodsReceiptData, UpdateGoodsReceiptErrors, UpdateGoodsReceiptResponses, UpdatePartnerData, UpdatePartnerErrors, UpdatePartnerResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdatePurchaseOrderData, UpdatePurchaseOrderErrors, UpdatePurchaseOrderResponses, UpdateSalesOrderData, UpdateSalesOrderErrors, UpdateSalesOrderResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateStockTransferData, UpdateStockTransferErrors, UpdateStockTransferResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses, UploadProductImageData, UploadProductImageErrors, UploadProductImageResponses } from './types.gen';
+import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ApprovePurchaseOrderData, ApprovePurchaseOrderErrors, ApprovePurchaseOrderResponses, ApproveStockCountData, ApproveStockCountErrors, ApproveStockCountResponses, CancelDeliveryData, CancelDeliveryErrors, CancelDeliveryResponses, CancelGoodsReceiptData, CancelGoodsReceiptErrors, CancelGoodsReceiptResponses, CancelPurchaseOrderData, CancelPurchaseOrderErrors, CancelPurchaseOrderResponses, CancelSalesOrderData, CancelSalesOrderErrors, CancelSalesOrderResponses, CancelStockCountData, CancelStockCountErrors, CancelStockCountResponses, CancelStockTransferData, CancelStockTransferErrors, CancelStockTransferResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ClosePurchaseOrderData, ClosePurchaseOrderErrors, ClosePurchaseOrderResponses, CloseSalesOrderData, CloseSalesOrderErrors, CloseSalesOrderResponses, ConfirmSalesOrderData, ConfirmSalesOrderErrors, ConfirmSalesOrderResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreateDeliveryData, CreateDeliveryErrors, CreateDeliveryResponses, CreateGoodsReceiptData, CreateGoodsReceiptErrors, CreateGoodsReceiptResponses, CreatePartnerData, CreatePartnerErrors, CreatePartnerResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreatePurchaseOrderData, CreatePurchaseOrderErrors, CreatePurchaseOrderResponses, CreateSalesOrderData, CreateSalesOrderErrors, CreateSalesOrderResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateStockTransferData, CreateStockTransferErrors, CreateStockTransferResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeletePartnerData, DeletePartnerErrors, DeletePartnerResponses, DeleteProductData, DeleteProductErrors, DeleteProductResponses, DeleteUnitData, DeleteUnitErrors, DeleteUnitResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, DeleteWarehouseData, DeleteWarehouseErrors, DeleteWarehouseResponses, DispatchStockTransferData, DispatchStockTransferErrors, DispatchStockTransferResponses, EnterStockCountData, EnterStockCountErrors, EnterStockCountResponses, ExportDeliveriesData, ExportDeliveriesErrors, ExportDeliveriesResponses, ExportGoodsReceiptsData, ExportGoodsReceiptsErrors, ExportGoodsReceiptsResponses, ExportPartnersData, ExportPartnersErrors, ExportPartnersResponses, ExportProductsData, ExportProductsErrors, ExportProductsResponses, ExportPurchaseOrdersData, ExportPurchaseOrdersErrors, ExportPurchaseOrdersResponses, ExportSalesOrdersData, ExportSalesOrdersErrors, ExportSalesOrdersResponses, ExportStockData, ExportStockErrors, ExportStockMovementsData, ExportStockMovementsErrors, ExportStockMovementsResponses, ExportStockResponses, GetDashboardData, GetDashboardErrors, GetDashboardResponses, GetDeliveryData, GetDeliveryErrors, GetDeliveryResponses, GetGoodsReceiptData, GetGoodsReceiptErrors, GetGoodsReceiptResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetPartnerData, GetPartnerErrors, GetPartnerResponses, GetProductData, GetProductErrors, GetProductImageData, GetProductImageErrors, GetProductImageResponses, GetProductResponses, GetPurchaseOrderData, GetPurchaseOrderErrors, GetPurchaseOrderResponses, GetSalesOrderData, GetSalesOrderErrors, GetSalesOrderResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, GetStockCountData, GetStockCountErrors, GetStockCountResponses, GetStockTransferData, GetStockTransferErrors, GetStockTransferResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListDeliveriesData, ListDeliveriesErrors, ListDeliveriesResponses, ListGoodsReceiptsData, ListGoodsReceiptsErrors, ListGoodsReceiptsResponses, ListPartnersData, ListPartnersErrors, ListPartnersResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListPurchaseOrdersData, ListPurchaseOrdersErrors, ListPurchaseOrdersResponses, ListSalesOrdersData, ListSalesOrdersErrors, ListSalesOrdersResponses, ListStockCountsData, ListStockCountsErrors, ListStockCountsResponses, ListStockData, ListStockErrors, ListStockMovementsData, ListStockMovementsErrors, ListStockMovementsResponses, ListStockResponses, ListStockTransfersData, ListStockTransfersErrors, ListStockTransfersResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, ListWorkItemsData, ListWorkItemsErrors, ListWorkItemsResponses, OpenStockCountData, OpenStockCountErrors, OpenStockCountResponses, PostDeliveryData, PostDeliveryErrors, PostDeliveryResponses, PostGoodsReceiptData, PostGoodsReceiptErrors, PostGoodsReceiptResponses, ReceiveStockTransferData, ReceiveStockTransferErrors, ReceiveStockTransferResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RejectPurchaseOrderData, RejectPurchaseOrderErrors, RejectPurchaseOrderResponses, RejectStockCountData, RejectStockCountErrors, RejectStockCountResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, SearchData, SearchErrors, SearchResponses, SubmitPurchaseOrderData, SubmitPurchaseOrderErrors, SubmitPurchaseOrderResponses, SubmitStockCountData, SubmitStockCountErrors, SubmitStockCountResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdateDeliveryData, UpdateDeliveryErrors, UpdateDeliveryResponses, UpdateGoodsReceiptData, UpdateGoodsReceiptErrors, UpdateGoodsReceiptResponses, UpdatePartnerData, UpdatePartnerErrors, UpdatePartnerResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdatePurchaseOrderData, UpdatePurchaseOrderErrors, UpdatePurchaseOrderResponses, UpdateSalesOrderData, UpdateSalesOrderErrors, UpdateSalesOrderResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateStockTransferData, UpdateStockTransferErrors, UpdateStockTransferResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses, UploadProductImageData, UploadProductImageErrors, UploadProductImageResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -432,6 +432,19 @@ export const createProduct = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
+ * Export the filtered products as CSV
+ *
+ * The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+ *
+ * Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+ */
+export const exportProducts = <ThrowOnError extends boolean = false>(options?: Options<ExportProductsData, ThrowOnError>): RequestResult<ExportProductsResponses, ExportProductsErrors, ThrowOnError> => (options?.client ?? client).get<ExportProductsResponses, ExportProductsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/products/export',
+    ...options
+});
+
+/**
  * Delete a product that nothing uses
  *
  * Needs `product.write`. A used one can only be stopped.
@@ -532,6 +545,19 @@ export const createPartner = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
+ * Export the filtered partners as CSV
+ *
+ * The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+ *
+ * Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+ */
+export const exportPartners = <ThrowOnError extends boolean = false>(options?: Options<ExportPartnersData, ThrowOnError>): RequestResult<ExportPartnersResponses, ExportPartnersErrors, ThrowOnError> => (options?.client ?? client).get<ExportPartnersResponses, ExportPartnersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/partners/export',
+    ...options
+});
+
+/**
  * Delete a partner that no order names
  *
  * Needs the permission of every role it has. A used one can only be made inactive.
@@ -588,6 +614,19 @@ export const listStock = <ThrowOnError extends boolean = false>(options?: Option
 });
 
 /**
+ * Export the filtered stock figures as CSV
+ *
+ * The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+ *
+ * Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+ */
+export const exportStock = <ThrowOnError extends boolean = false>(options?: Options<ExportStockData, ThrowOnError>): RequestResult<ExportStockResponses, ExportStockErrors, ThrowOnError> => (options?.client ?? client).get<ExportStockResponses, ExportStockErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock/export',
+    ...options
+});
+
+/**
  * List stock movements, the latest first
  *
  * Needs `stock.read`. Movements are never changed or removed; a cancelled document adds the opposite ones. Warehouse staff see their own warehouses only. Without `product.cost` no movement has a value.
@@ -597,6 +636,19 @@ export const listStock = <ThrowOnError extends boolean = false>(options?: Option
 export const listStockMovements = <ThrowOnError extends boolean = false>(options?: Options<ListStockMovementsData, ThrowOnError>): RequestResult<ListStockMovementsResponses, ListStockMovementsErrors, ThrowOnError> => (options?.client ?? client).get<ListStockMovementsResponses, ListStockMovementsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/stock-movements',
+    ...options
+});
+
+/**
+ * Export the filtered stock movements as CSV
+ *
+ * The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+ *
+ * Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+ */
+export const exportStockMovements = <ThrowOnError extends boolean = false>(options?: Options<ExportStockMovementsData, ThrowOnError>): RequestResult<ExportStockMovementsResponses, ExportStockMovementsErrors, ThrowOnError> => (options?.client ?? client).get<ExportStockMovementsResponses, ExportStockMovementsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock-movements/export',
     ...options
 });
 
@@ -870,6 +922,19 @@ export const createPurchaseOrder = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * Export the filtered purchase orders as CSV
+ *
+ * The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+ *
+ * Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+ */
+export const exportPurchaseOrders = <ThrowOnError extends boolean = false>(options?: Options<ExportPurchaseOrdersData, ThrowOnError>): RequestResult<ExportPurchaseOrdersResponses, ExportPurchaseOrdersErrors, ThrowOnError> => (options?.client ?? client).get<ExportPurchaseOrdersResponses, ExportPurchaseOrdersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/purchase-orders/export',
+    ...options
+});
+
+/**
  * Get a purchase order with its lines and history
  *
  * Needs `purchase.read` in its warehouse; otherwise not_found. Without `product.cost` it has no prices and totals.
@@ -1015,6 +1080,19 @@ export const createGoodsReceipt = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * Export the filtered goods receipts as CSV
+ *
+ * The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+ *
+ * Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+ */
+export const exportGoodsReceipts = <ThrowOnError extends boolean = false>(options?: Options<ExportGoodsReceiptsData, ThrowOnError>): RequestResult<ExportGoodsReceiptsResponses, ExportGoodsReceiptsErrors, ThrowOnError> => (options?.client ?? client).get<ExportGoodsReceiptsResponses, ExportGoodsReceiptsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goods-receipts/export',
+    ...options
+});
+
+/**
  * Get a goods receipt with its lines and history
  *
  * Needs `purchase.read` in its warehouse; otherwise not_found.
@@ -1106,6 +1184,19 @@ export const createSalesOrder = <ThrowOnError extends boolean = false>(options: 
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Export the filtered sales orders as CSV
+ *
+ * The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+ *
+ * Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+ */
+export const exportSalesOrders = <ThrowOnError extends boolean = false>(options?: Options<ExportSalesOrdersData, ThrowOnError>): RequestResult<ExportSalesOrdersResponses, ExportSalesOrdersErrors, ThrowOnError> => (options?.client ?? client).get<ExportSalesOrdersResponses, ExportSalesOrdersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/sales-orders/export',
+    ...options
 });
 
 /**
@@ -1217,6 +1308,19 @@ export const createDelivery = <ThrowOnError extends boolean = false>(options: Op
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Export the filtered deliveries as CSV
+ *
+ * The rows, the order and the permission of the list with the same filters, without pages. Columns this user may not see are left out.
+ *
+ * Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+ */
+export const exportDeliveries = <ThrowOnError extends boolean = false>(options?: Options<ExportDeliveriesData, ThrowOnError>): RequestResult<ExportDeliveriesResponses, ExportDeliveriesErrors, ThrowOnError> => (options?.client ?? client).get<ExportDeliveriesResponses, ExportDeliveriesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/deliveries/export',
+    ...options
 });
 
 /**

@@ -2165,6 +2165,42 @@ export type CreateProductResponses = {
 
 export type CreateProductResponse = CreateProductResponses[keyof CreateProductResponses];
 
+export type ExportProductsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the name, SKU or barcode. Case and Vietnamese marks do not matter.
+         */
+        q?: string;
+        category_id?: string;
+        status?: ProductStatus;
+        /**
+         * A field, with a minus sign for descending order.
+         */
+        sort?: 'name' | '-name' | 'sku' | '-sku' | 'sale_price' | '-sale_price';
+    };
+    url: '/v1/products/export';
+};
+
+export type ExportProductsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ExportProductsError = ExportProductsErrors[keyof ExportProductsErrors];
+
+export type ExportProductsResponses = {
+    /**
+     * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+     */
+    200: Blob | File;
+};
+
+export type ExportProductsResponse = ExportProductsResponses[keyof ExportProductsResponses];
+
 export type DeleteProductData = {
     body?: never;
     path: {
@@ -2361,6 +2397,42 @@ export type CreatePartnerResponses = {
 
 export type CreatePartnerResponse = CreatePartnerResponses[keyof CreatePartnerResponses];
 
+export type ExportPartnersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the name, tax code or phone number. Case and Vietnamese marks do not matter.
+         */
+        q?: string;
+        role?: PartnerRole;
+        status?: PartnerStatus;
+        /**
+         * A field, with a minus sign for descending order.
+         */
+        sort?: 'name' | '-name';
+    };
+    url: '/v1/partners/export';
+};
+
+export type ExportPartnersErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ExportPartnersError = ExportPartnersErrors[keyof ExportPartnersErrors];
+
+export type ExportPartnersResponses = {
+    /**
+     * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+     */
+    200: Blob | File;
+};
+
+export type ExportPartnersResponse = ExportPartnersResponses[keyof ExportPartnersResponses];
+
 export type DeletePartnerData = {
     body?: never;
     path: {
@@ -2481,6 +2553,43 @@ export type ListStockResponses = {
 
 export type ListStockResponse = ListStockResponses[keyof ListStockResponses];
 
+export type ExportStockData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the name, SKU or barcode of the product. Case and Vietnamese marks do not matter.
+         */
+        q?: string;
+        product_id?: string;
+        warehouse_id?: string;
+        level?: StockLevel;
+        /**
+         * A field, with a minus sign for descending order.
+         */
+        sort?: 'name' | '-name' | 'on_hand' | '-on_hand' | 'available' | '-available';
+    };
+    url: '/v1/stock/export';
+};
+
+export type ExportStockErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ExportStockError = ExportStockErrors[keyof ExportStockErrors];
+
+export type ExportStockResponses = {
+    /**
+     * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+     */
+    200: Blob | File;
+};
+
+export type ExportStockResponse = ExportStockResponses[keyof ExportStockResponses];
+
 export type ListStockMovementsData = {
     body?: never;
     path?: never;
@@ -2522,6 +2631,46 @@ export type ListStockMovementsResponses = {
 };
 
 export type ListStockMovementsResponse = ListStockMovementsResponses[keyof ListStockMovementsResponses];
+
+export type ExportStockMovementsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the product name, SKU, or document number.
+         */
+        q?: string;
+        warehouse_id?: string;
+        document_type?: StockDocumentType;
+        /**
+         * The first day, in Vietnam.
+         */
+        from?: string;
+        /**
+         * The last day, in Vietnam.
+         */
+        to?: string;
+    };
+    url: '/v1/stock-movements/export';
+};
+
+export type ExportStockMovementsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ExportStockMovementsError = ExportStockMovementsErrors[keyof ExportStockMovementsErrors];
+
+export type ExportStockMovementsResponses = {
+    /**
+     * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+     */
+    200: Blob | File;
+};
+
+export type ExportStockMovementsResponse = ExportStockMovementsResponses[keyof ExportStockMovementsResponses];
 
 export type ListStockCountsData = {
     body?: never;
@@ -3035,6 +3184,40 @@ export type CreatePurchaseOrderResponses = {
 
 export type CreatePurchaseOrderResponse = CreatePurchaseOrderResponses[keyof CreatePurchaseOrderResponses];
 
+export type ExportPurchaseOrdersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the number or of the name of the supplier.
+         */
+        q?: string;
+        supplier_id?: string;
+        warehouse_id?: string;
+        product_id?: string;
+        status?: PurchaseOrderStatus;
+    };
+    url: '/v1/purchase-orders/export';
+};
+
+export type ExportPurchaseOrdersErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ExportPurchaseOrdersError = ExportPurchaseOrdersErrors[keyof ExportPurchaseOrdersErrors];
+
+export type ExportPurchaseOrdersResponses = {
+    /**
+     * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+     */
+    200: Blob | File;
+};
+
+export type ExportPurchaseOrdersResponse = ExportPurchaseOrdersResponses[keyof ExportPurchaseOrdersResponses];
+
 export type GetPurchaseOrderData = {
     body?: never;
     path: {
@@ -3290,6 +3473,39 @@ export type CreateGoodsReceiptResponses = {
 
 export type CreateGoodsReceiptResponse = CreateGoodsReceiptResponses[keyof CreateGoodsReceiptResponses];
 
+export type ExportGoodsReceiptsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the number, of the number of the order, of the supplier or of its delivery note.
+         */
+        q?: string;
+        order_id?: string;
+        warehouse_id?: string;
+        status?: GoodsReceiptStatus;
+    };
+    url: '/v1/goods-receipts/export';
+};
+
+export type ExportGoodsReceiptsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ExportGoodsReceiptsError = ExportGoodsReceiptsErrors[keyof ExportGoodsReceiptsErrors];
+
+export type ExportGoodsReceiptsResponses = {
+    /**
+     * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+     */
+    200: Blob | File;
+};
+
+export type ExportGoodsReceiptsResponse = ExportGoodsReceiptsResponses[keyof ExportGoodsReceiptsResponses];
+
 export type GetGoodsReceiptData = {
     body?: never;
     path: {
@@ -3470,6 +3686,40 @@ export type CreateSalesOrderResponses = {
 };
 
 export type CreateSalesOrderResponse = CreateSalesOrderResponses[keyof CreateSalesOrderResponses];
+
+export type ExportSalesOrdersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the number or of the name of the customer.
+         */
+        q?: string;
+        customer_id?: string;
+        warehouse_id?: string;
+        product_id?: string;
+        status?: SalesOrderStatus;
+    };
+    url: '/v1/sales-orders/export';
+};
+
+export type ExportSalesOrdersErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ExportSalesOrdersError = ExportSalesOrdersErrors[keyof ExportSalesOrdersErrors];
+
+export type ExportSalesOrdersResponses = {
+    /**
+     * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+     */
+    200: Blob | File;
+};
+
+export type ExportSalesOrdersResponse = ExportSalesOrdersResponses[keyof ExportSalesOrdersResponses];
 
 export type GetSalesOrderData = {
     body?: never;
@@ -3679,6 +3929,47 @@ export type CreateDeliveryResponses = {
 };
 
 export type CreateDeliveryResponse = CreateDeliveryResponses[keyof CreateDeliveryResponses];
+
+export type ExportDeliveriesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the number, of the number of the order or of the customer.
+         */
+        q?: string;
+        order_id?: string;
+        warehouse_id?: string;
+        status?: DeliveryStatus;
+        /**
+         * Posted on this day or later, in Vietnam.
+         */
+        from?: string;
+        /**
+         * Posted on this day or earlier, in Vietnam.
+         */
+        to?: string;
+    };
+    url: '/v1/deliveries/export';
+};
+
+export type ExportDeliveriesErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ExportDeliveriesError = ExportDeliveriesErrors[keyof ExportDeliveriesErrors];
+
+export type ExportDeliveriesResponses = {
+    /**
+     * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+     */
+    200: Blob | File;
+};
+
+export type ExportDeliveriesResponse = ExportDeliveriesResponses[keyof ExportDeliveriesResponses];
 
 export type GetDeliveryData = {
     body?: never;
