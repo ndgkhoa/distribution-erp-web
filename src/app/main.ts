@@ -9,6 +9,7 @@ import { queryClient } from '@/app/query-client'
 import { router } from '@/app/router'
 import { guardSession } from '@/app/session-guard'
 import { configureApiClient } from '@/shared/api/api-client'
+import { usePreferencesStore } from '@/shared/composables/use-preferences-store'
 import { i18n } from '@/shared/i18n/i18n'
 
 if (import.meta.env.VITE_API_MODE === 'mock') {
@@ -24,5 +25,6 @@ guardSession(router, queryClient)
 
 const app = createApp(App)
 app.use(createPinia()).use(VueQueryPlugin, { queryClient }).use(i18n).use(router)
+usePreferencesStore()
 await router.isReady()
 app.mount('#app')

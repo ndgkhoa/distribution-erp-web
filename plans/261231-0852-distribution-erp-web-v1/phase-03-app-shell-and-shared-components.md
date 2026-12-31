@@ -8,9 +8,11 @@
 ## Todo
 - [x] Session renewal, sign in, sign out, return to the requested page
 - [x] Layout with header and menu, connection error with retry
-- [ ] Menu on small screens, language and theme switch
+- [x] Design: colours, type, sign-in and layout, light and dark, written in `docs/design-guidelines.md`
+- [x] Menu on small screens, language and theme switch
+- [x] Menu built from permissions; screens not built yet are marked and cannot be opened
 - [ ] My account, change password, reset sample data
-- [ ] 403 page and `meta.permission`, menu built from permissions
+- [ ] 403 page and `meta.permission`
 - [ ] Other form fields, page states, confirm dialog, toasts, status badge
 - [ ] `DataTable`
 
@@ -31,7 +33,8 @@
 6. Put each reference file in `docs/file-recipes.md`.
 
 ## Done when
-- [ ] Every role sees only its menu; a typed URL without permission shows 403
+- [x] Every role sees only its menu
+- [ ] A typed URL without permission shows 403
 - [x] Ten parallel 401s cause one refresh
 - [ ] An expired session returns to the same page after sign-in, tested in the browser
 - [ ] Reload and Back keep filters, sorting and page

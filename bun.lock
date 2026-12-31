@@ -5,6 +5,7 @@
     "": {
       "name": "distribution-erp-web",
       "dependencies": {
+        "@fontsource/be-vietnam-pro": "^6.0.2",
         "@lucide/vue": "^1.97.0",
         "@msw/serve": "^0.11.0",
         "@tailwindcss/vite": "^4.3.5",
@@ -376,6 +377,8 @@
     "@floating-ui/utils": ["@floating-ui/utils@0.2.13", "", {}, "sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg=="],
 
     "@floating-ui/vue": ["@floating-ui/vue@2.0.2", "", { "dependencies": { "@floating-ui/dom": "^1.8.1", "@floating-ui/utils": "^0.2.13" }, "peerDependencies": { "vue": ">=3.3.0" } }, "sha512-M/rz+q5wlYp4F/lb7fb6Z+BdHu8A7NDOU6EBX+JZx62VlvQkYs2l3kCM/AyyNd1pu8BEwWMgTfwC6K78FmTJGw=="],
+
+    "@fontsource/be-vietnam-pro": ["@fontsource/be-vietnam-pro@6.0.2", "", {}, "sha512-eZ4w4YpvGqlxqKiiK766amug8Mu0toppQBQcD+UQagvqO2hO5ncgiQ7Ai09V5WMDSQNihBj8y3xDkNBRzaHPjQ=="],
 
     "@google-cloud/secret-manager": ["@google-cloud/secret-manager@6.3.0", "", { "dependencies": { "google-gax": "^5.0.0" } }, "sha512-TUuzu8CchbCd2cXd0pYJSXvDBsEVX3wpZu4iOpdLrXLbYbvCDKhdjDyOyC7vo14qQRE9J6Z0AL2hfX08H+fh3A=="],
 

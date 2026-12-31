@@ -10,3 +10,7 @@ declare module 'vue-i18n' {
 }
 
 export const i18n = createI18n({ legacy: false, locale: 'vi', fallbackLocale: 'en', messages: { vi, en } })
+
+export const LOCALE_NAMES = { vi: 'Tiếng Việt', en: 'English' } as const
+
+export type Locale = keyof typeof LOCALE_NAMES

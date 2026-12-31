@@ -1,6 +1,6 @@
 # distribution-erp-web v1
 
-**Status:** the project skeleton works end to end with one health endpoint. Sign-in works from the screen to the API. Phase 3 is in progress.
+**Status:** the project skeleton works end to end with one health endpoint. Sign-in, the layout and the permission menu work, designed for light, dark and phones. Phase 3 is in progress: next are the account page, form fields and `DataTable`.
 
 | # | Phase | Status |
 |---|---|---|

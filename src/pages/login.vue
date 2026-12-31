@@ -3,7 +3,9 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import SignInForm from '@/features/identity/components/sign-in-form.vue'
-import { Card, CardContent, CardDescription, CardHeader } from '@/shared/ui/card'
+import SignInIntroduction from '@/features/identity/components/sign-in-introduction.vue'
+import AppLogo from '@/shared/components/app-logo.vue'
+import PreferencesMenu from '@/shared/components/preferences-menu.vue'
 
 definePage({ meta: { isPublic: true } })
 
@@ -18,15 +20,20 @@ async function openRequestedPage(): Promise<void> {
 </script>
 
 <template>
-  <main class="grid min-h-svh place-items-center bg-muted p-6">
-    <Card class="w-full max-w-sm">
-      <CardHeader>
-        <h1 class="text-xl font-semibold">{{ t('app.name') }}</h1>
-        <CardDescription>{{ t('signIn.description') }}</CardDescription>
-      </CardHeader>
-      <CardContent>
+  <div class="grid min-h-dvh lg:grid-cols-2">
+    <SignInIntroduction class="hidden lg:flex" />
+    <main class="flex flex-col bg-card p-6">
+      <div class="flex items-center justify-between">
+        <AppLogo class="lg:invisible" />
+        <PreferencesMenu />
+      </div>
+      <div class="m-auto grid w-full max-w-sm gap-8 py-10">
+        <div class="grid gap-1.5">
+          <h1 class="text-2xl font-semibold">{{ t('signIn.title') }}</h1>
+          <p class="text-sm text-muted-foreground">{{ t('signIn.description') }}</p>
+        </div>
         <SignInForm @signed-in="openRequestedPage" />
-      </CardContent>
-    </Card>
-  </main>
+      </div>
+    </main>
+  </div>
 </template>

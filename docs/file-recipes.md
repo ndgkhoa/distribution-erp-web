@@ -16,6 +16,7 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Table columns | `src/features/<area>/columns/<name>-columns.ts` | first one written |
 | Form schema | `src/features/<area>/schemas/<name>-schema.ts` | first one written |
 | Shared component | `src/shared/components/<two-words>.vue` | `src/shared/components/text-field.vue` |
+| Menu entry | `src/app/main-menu.ts`, with the permissions that show it | same |
 | Texts | `src/shared/i18n/locales/vi.ts`, `en.ts` | same |
 | Pure domain code for both sides | `kernel/<name>.ts` | `kernel/money.ts` |
 | Aggregate | `mock-api/<area>/<noun>.ts` | the `PurchaseOrder` sample in [architecture](architecture-and-patterns.md#reference-code) |

@@ -16,6 +16,7 @@ These docs are the rules. When code and a doc disagree, one of them is a bug: fi
 | Stock, orders, approval, tax, permissions | [business rules](docs/business-rules.md) |
 | A new file of any kind | [file recipes](docs/file-recipes.md): its place, name and inner order |
 | A screen | [screens and features](docs/screens-and-features.md) |
+| Anything visible | [design guidelines](docs/design-guidelines.md): colours, type, density, states |
 | Using a library | [tech stack](docs/tech-stack.md): verified usage and traps. Then check the library's current docs; do not write its API from memory |
 | Tests, Bruno, Docker, CI | [testing and tooling](docs/testing-and-tooling.md) |
 

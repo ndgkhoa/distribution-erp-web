@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CircleAlert } from '@lucide/vue'
 import { computed, useId } from 'vue'
 
 import { Input } from '@/shared/ui/input'
@@ -12,6 +13,7 @@ const props = defineProps<{
 }>()
 const value = defineModel<string>({ required: true })
 defineEmits<{ blur: [] }>()
+const slots = defineSlots<{ default?: () => unknown }>()
 
 const id = useId()
 const errorId = computed(() => (props.error ? `${id}-error` : undefined))
@@ -20,15 +22,23 @@ const errorId = computed(() => (props.error ? `${id}-error` : undefined))
 <template>
   <div class="grid gap-2">
     <Label :for="id">{{ label }}</Label>
-    <Input
-      :id="id"
-      v-model="value"
-      :type="type ?? 'text'"
-      :autocomplete="autocomplete"
-      :aria-invalid="Boolean(error)"
-      :aria-describedby="errorId"
-      @blur="$emit('blur')"
-    />
-    <p v-if="error" :id="errorId" class="text-sm text-destructive">{{ error }}</p>
+    <div class="relative">
+      <Input
+        :id="id"
+        v-model="value"
+        class="h-10 bg-card"
+        :class="slots.default && 'pr-10'"
+        :type="type ?? 'text'"
+        :autocomplete="autocomplete"
+        :aria-invalid="Boolean(error)"
+        :aria-describedby="errorId"
+        @blur="$emit('blur')"
+      />
+      <slot />
+    </div>
+    <p v-if="error" :id="errorId" class="flex items-center gap-1.5 text-sm text-destructive">
+      <CircleAlert aria-hidden="true" class="size-4 shrink-0" />
+      {{ error }}
+    </p>
   </div>
 </template>

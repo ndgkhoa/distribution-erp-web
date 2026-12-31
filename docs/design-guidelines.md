@@ -1,0 +1,37 @@
+# Design guidelines
+
+Staff keep this open all day and read numbers from it. So: dense, calm, the same everywhere. Decoration never competes with data.
+
+## Colour
+Tokens live in `src/shared/styles/theme.css`, each with a light and a dark value. Components use tokens, never a hex value or a Tailwind palette colour such as `blue-600`.
+
+| Token | Use |
+|---|---|
+| `primary` | The one main action of a screen, links, focus |
+| `sidebar` | Navy menu, the same in both themes, so the working area stands apart |
+| `background`, `card` | Page, and what lies on it |
+| `muted-foreground` | Secondary text; still at least 4.5:1 |
+| `success`, `destructive` | State only. Green is never decoration, because it means posted or healthy |
+
+State is never shown by colour alone: add an icon or a word.
+
+## Type
+- Be Vietnam Pro, served from our own bundle, because its Vietnamese marks stay clear at small sizes. Weights 400, 500, 600.
+- Page title `text-2xl`, section `text-base` or `text-lg`, body and tables `text-sm`, captions `text-xs`. Nothing smaller.
+- Money and quantities: `tabular-nums`, right-aligned.
+
+## Space
+- Steps of 4 px. Page padding 16 px on phones, 24 px from `md`; 16 px between cards.
+- Header 56 px, menu entry 36 px, form field 40 px, table row 36 to 40 px.
+- Cards have a border and no shadow. Shadows belong to what floats: menus, dialogs.
+
+## Behaviour
+- One primary button per screen; the others are `outline` or `ghost`.
+- Lucide icons only, 16 px beside text. An icon without text needs an `aria-label`.
+- A label above every field; the error below it, with an icon. An error of the whole form goes above the fields.
+- A button that is working shows a spinner and is disabled.
+- Motion lasts 150 to 300 ms and explains a change. `prefers-reduced-motion` turns it off.
+- The menu becomes a drawer below 768 px. Nothing scrolls sideways at 375 px except a table inside its own box.
+
+## Before calling a screen done
+Look at it in light and dark, at 375 and 1280 px, in both languages. Playwright runs axe on it.

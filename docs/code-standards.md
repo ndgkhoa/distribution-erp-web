@@ -35,7 +35,7 @@ Consistency does not depend on memory or review. These fail the commit hook and 
 
 - Never disable a rule to get a commit through. `eslint-disable` is only for a library's own requirement.
 - A convention that drifts twice becomes a tool rule.
-- shadcn-vue files in `src/shared/ui/` are vendored: formatted by Prettier, exempt from our naming.
+- shadcn-vue files in `src/shared/ui/` are vendored: formatted by Prettier, checked by TypeScript, skipped by ESLint.
 - The shape of each kind of file is in [file recipes](file-recipes.md).
 
 ## TypeScript
