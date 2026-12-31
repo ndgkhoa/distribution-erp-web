@@ -7,6 +7,8 @@ import ApiStatus from '@/features/system/components/api-status.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
 import { Card, CardContent, CardHeader } from '@/shared/ui/card'
 
+definePage({ meta: { title: 'dashboard.title' } })
+
 const { t, d } = useI18n()
 const { user } = useCurrentUser()
 const today = new Date()

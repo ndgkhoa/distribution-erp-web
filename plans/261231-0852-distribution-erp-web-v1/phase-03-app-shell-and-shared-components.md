@@ -11,6 +11,7 @@
 - [x] Design: colours, type, sign-in and layout, light and dark, written in `docs/design-guidelines.md`
 - [x] Menu on small screens, language and theme switch
 - [x] Menu and sign-in introduction follow the light and dark theme
+- [x] Own logo, favicon, and a tab title that follows the page and the language
 - [x] Menu built from permissions; screens not built yet are marked and cannot be opened
 - [ ] My account, change password, reset sample data
 - [ ] 403 page and `meta.permission`

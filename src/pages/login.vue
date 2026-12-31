@@ -7,7 +7,7 @@ import SignInIntroduction from '@/features/identity/components/sign-in-introduct
 import AppLogo from '@/shared/components/app-logo.vue'
 import PreferencesMenu from '@/shared/components/preferences-menu.vue'
 
-definePage({ meta: { isPublic: true } })
+definePage({ meta: { isPublic: true, title: 'signIn.title' } })
 
 const { t } = useI18n()
 const route = useRoute()

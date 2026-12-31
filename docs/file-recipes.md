@@ -7,7 +7,7 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 
 | Kind | Path | Reference |
 |---|---|---|
-| Route | `src/pages/<route>.vue` | `src/pages/index.vue` |
+| Route | `src/pages/<route>.vue`, with `meta.title` for the browser tab | `src/pages/index.vue` |
 | Component | `src/features/<area>/components/<two-words>.vue` | `src/features/system/components/api-status.vue` |
 | Component test | next to it, `.test.ts` | `src/features/system/components/api-status.test.ts` |
 | Composable that reads | `src/features/<area>/composables/use-<name>.ts` | `src/features/system/composables/use-api-status.ts` |

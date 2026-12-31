@@ -15,6 +15,9 @@ Tokens live in `src/shared/styles/theme.css`, each with a light and a dark value
 
 State is never shown by colour alone: add an icon or a word.
 
+## Logo
+`public/logo.svg`, drawn for this project: a carton whose right side is the lines of a stock ledger. It is also the favicon; `apple-touch-icon.png` is rendered from it. Change the SVG, never a copy of it.
+
 ## Type
 - Be Vietnam Pro, served from our own bundle, because its Vietnamese marks stay clear at small sizes. Weights 400, 500, 600.
 - Page title `text-2xl`, section `text-base` or `text-lg`, body and tables `text-sm`, captions `text-xs`. Nothing smaller.

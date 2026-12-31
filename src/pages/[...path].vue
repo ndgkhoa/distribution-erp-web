@@ -3,6 +3,8 @@ import { useI18n } from 'vue-i18n'
 
 import { Button } from '@/shared/ui/button'
 
+definePage({ meta: { title: 'notFound.title' } })
+
 const { t } = useI18n()
 </script>
 

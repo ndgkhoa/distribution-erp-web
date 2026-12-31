@@ -56,10 +56,12 @@ test('signing out ends the session', async ({ page }) => {
 
 test('the theme and language are kept after a reload', async ({ page }) => {
   await page.goto('/login')
+  await expect(page).toHaveTitle('Đăng nhập · ERP phân phối')
   await page.getByRole('button', { name: 'Giao diện' }).click()
   await page.getByRole('menuitemradio', { name: 'Tối' }).click()
   await page.getByRole('button', { name: 'Ngôn ngữ' }).click()
   await page.getByRole('menuitemradio', { name: 'English' }).click()
+  await expect(page).toHaveTitle('Sign in · Distribution ERP')
 
   await page.reload()
 

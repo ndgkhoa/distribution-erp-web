@@ -9,5 +9,6 @@ declare global {
 declare module 'vue-router' {
   interface RouteMeta {
     readonly isPublic?: boolean
+    readonly title?: 'dashboard.title' | 'signIn.title' | 'notFound.title'
   }
 }
