@@ -16,9 +16,8 @@ import { i18n } from '@/shared/i18n/i18n'
 const app = createApp(App)
 
 if (import.meta.env.VITE_API_MODE === 'mock') {
-  const { resetSampleData, startMockApi } = await import('#mock-api/browser.ts')
-  await startMockApi()
-  app.provide(RESET_SAMPLE_DATA, resetSampleData)
+  const { startMockApi } = await import('#mock-api/browser.ts')
+  app.provide(RESET_SAMPLE_DATA, await startMockApi(import.meta.env.VITE_SAMPLE_DATA === 'fixed'))
 }
 
 configureApiClient(() => {

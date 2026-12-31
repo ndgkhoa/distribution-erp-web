@@ -1,0 +1,32 @@
+info:
+  name: get dashboard
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/dashboard?from=2026-12-01&to=2026-12-31'
+  params:
+    - name: from
+      value: '2026-12-01'
+      type: query
+    - name: to
+      value: '2026-12-31'
+      type: query
+  auth:
+    type: bearer
+    token: '{{dashboardManagerToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("has one figure for each day, adding up to the period", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.days.length).to.equal(31);
+          const total = res.body.days.reduce((sum, day) => sum + day.revenue, 0);
+          expect(total).to.equal(res.body.period.revenue);
+        });
+
+settings:
+  encodeUrl: true

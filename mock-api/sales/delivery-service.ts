@@ -2,6 +2,7 @@ import type { z } from 'zod'
 
 import type { Clock } from '#kernel/clock.ts'
 import { DomainError } from '#kernel/domain-error.ts'
+import { isWithin, toLocalDate } from '#kernel/local-date.ts'
 import { toSearchText } from '#kernel/search-text.ts'
 import type { Database } from '#mock-api/database.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
@@ -54,7 +55,12 @@ export class DeliveryService {
       .map((delivery) => view.toSummary(delivery))
       .filter((delivery) => isMatch(delivery, query))
     const start = (query.page - 1) * query.page_size
-    return { items: matches.slice(start, start + query.page_size), total: matches.length }
+    return {
+      items: matches.slice(start, start + query.page_size),
+      total: matches.length,
+      revenue: matches.reduce((sum, { revenue = 0 }) => sum + revenue, 0),
+      ...(actor.can('product.cost') && { cost: matches.reduce((sum, { cost = 0 }) => sum + cost, 0) }),
+    }
   }
 
   async get(actor: Actor, id: string): Promise<DeliveryResponse> {
@@ -140,5 +146,10 @@ function isMatch(delivery: DeliverySummary, query: DeliveryQuery): boolean {
     [query.status, status],
   ].every(([wanted, actual]) => !wanted || wanted === actual)
   const text = toSearchText(`${number} ${order.name} ${customer.name}`)
-  return isEqual && text.includes(toSearchText(query.q ?? ''))
+  return isEqual && isPostedWithin(delivery, query) && text.includes(toSearchText(query.q ?? ''))
+}
+
+function isPostedWithin({ posted_at }: DeliverySummary, { from, to }: DeliveryQuery): boolean {
+  if (!from && !to) return true
+  return posted_at !== null && isWithin(toLocalDate(new Date(posted_at)), { from, to })
 }

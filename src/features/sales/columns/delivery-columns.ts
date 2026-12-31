@@ -9,15 +9,17 @@ import type { ListColumn, ListTableFeatures } from '@/shared/lib/list-table'
 interface DeliveryColumnTexts {
   readonly t: (key: string) => string
   readonly formatDateTime: (moment: string) => string
+  readonly formatMoney: (amount: number) => string
 }
 
 const column = createColumnHelper<ListTableFeatures, DeliverySummary>()
 
-export const DELIVERY_FIGURES: readonly string[] = []
+export const DELIVERY_FIGURES: readonly string[] = ['revenue']
 
 export function createDeliveryColumns({
   t,
   formatDateTime,
+  formatMoney,
 }: DeliveryColumnTexts): ListColumn<DeliverySummary>[] {
   return column.columns([
     column.accessor('number', {
@@ -46,7 +48,7 @@ export function createDeliveryColumns({
       id: 'customer',
       header: t('deliveries.customer'),
       enableSorting: false,
-      cell: ({ getValue }) => h('span', { class: 'block min-w-36 whitespace-normal' }, getValue()),
+      cell: ({ getValue }) => h('span', { class: 'block min-w-32 whitespace-normal' }, getValue()),
     }),
     column.accessor('warehouse.name', {
       id: 'warehouse',
@@ -56,7 +58,17 @@ export function createDeliveryColumns({
     column.accessor('posted_at', {
       header: t('deliveries.postedAt'),
       enableSorting: false,
-      cell: ({ row }) => (row.original.posted_at ? formatDateTime(row.original.posted_at) : ''),
+      cell: ({ row }) =>
+        h(
+          'span',
+          { class: 'block whitespace-normal' },
+          row.original.posted_at ? formatDateTime(row.original.posted_at) : '',
+        ),
+    }),
+    column.accessor('revenue', {
+      header: t('deliveries.revenue'),
+      enableSorting: false,
+      cell: ({ row: { original } }) => (original.revenue === undefined ? '' : formatMoney(original.revenue)),
     }),
   ])
 }

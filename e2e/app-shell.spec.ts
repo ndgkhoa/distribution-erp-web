@@ -24,7 +24,7 @@ test('signing in opens the page that was asked for and survives a reload', async
 
   await expect(page).toHaveURL('/khong-co-trang-nay')
   await page.getByRole('link', { name: 'Về trang tổng quan' }).click()
-  await expect(page.getByRole('status')).toHaveText('API đang hoạt động')
+  await expect(page.getByRole('heading', { name: 'Việc cần làm' })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Chào Phạm Gia Hân' })).toBeVisible()
   await expectAccessible(page)

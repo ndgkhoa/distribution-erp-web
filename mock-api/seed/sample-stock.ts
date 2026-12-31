@@ -6,6 +6,7 @@ import { StockCount } from '#mock-api/inventory/stock-count.ts'
 import { loadCountLines } from '#mock-api/inventory/stock-count-lines.ts'
 import { StockCountRepository } from '#mock-api/inventory/stock-count-repository.ts'
 import { StockLedger } from '#mock-api/inventory/stock-ledger.ts'
+import type { SampleCalendar } from '#mock-api/seed/sample-calendar.ts'
 import { SAMPLE_PRODUCTS } from '#mock-api/seed/sample-products.ts'
 
 interface SampleCount {
@@ -20,7 +21,6 @@ interface SampleCount {
   readonly reason: string
 }
 
-const YEAR = 2026
 const APPROVER_ID = 'user-manager'
 const OPENING_PERCENTAGES = {
   'wh-hcm': [350, 220, 410, 180, 260, 90, 300],
@@ -31,9 +31,9 @@ const SAMPLE_COUNTS: readonly SampleCount[] = [
   {
     warehouseId: 'wh-hcm',
     counterId: 'user-hcm',
-    openedAt: '2026-12-01T00:30:00Z',
-    submittedAt: '2026-12-01T01:10:00Z',
-    approvedAt: '2026-12-01T01:30:00Z',
+    openedAt: '2026-10-30T00:30:00Z',
+    submittedAt: '2026-10-30T01:10:00Z',
+    approvedAt: '2026-10-30T01:30:00Z',
     categoryName: null,
     note: 'Tồn đầu kỳ',
     differences: openingOf('wh-hcm'),
@@ -42,9 +42,9 @@ const SAMPLE_COUNTS: readonly SampleCount[] = [
   {
     warehouseId: 'wh-hn',
     counterId: 'user-hn',
-    openedAt: '2026-12-01T00:40:00Z',
-    submittedAt: '2026-12-01T01:45:00Z',
-    approvedAt: '2026-12-01T02:10:00Z',
+    openedAt: '2026-10-30T00:40:00Z',
+    submittedAt: '2026-10-30T01:45:00Z',
+    approvedAt: '2026-10-30T02:10:00Z',
     categoryName: null,
     note: 'Tồn đầu kỳ',
     differences: openingOf('wh-hn'),
@@ -73,12 +73,19 @@ const SAMPLE_COUNTS: readonly SampleCount[] = [
   },
 ]
 
-export async function postSampleStock(database: Database): Promise<void> {
-  for (const sample of SAMPLE_COUNTS) await postSampleCount(database, sample)
+export async function postSampleStock(database: Database, calendar: SampleCalendar): Promise<void> {
+  for (const sample of SAMPLE_COUNTS) await postSampleCount(database, calendar, sample)
 }
 
-async function postSampleCount(database: Database, sample: SampleCount): Promise<void> {
-  const number = await new DocumentNumbers(database).next('SC', YEAR)
+async function postSampleCount(
+  database: Database,
+  calendar: SampleCalendar,
+  sample: SampleCount,
+): Promise<void> {
+  const openedAt = calendar.toMoment(sample.openedAt)
+  const submittedAt = calendar.toMoment(sample.submittedAt)
+  const approvedAt = sample.approvedAt && calendar.toMoment(sample.approvedAt)
+  const number = await new DocumentNumbers(database).next('SC', calendar.yearOf(sample.openedAt))
   const count = StockCount.open({
     id: number.toLowerCase(),
     number,
@@ -86,7 +93,7 @@ async function postSampleCount(database: Database, sample: SampleCount): Promise
     categoryName: sample.categoryName,
     note: sample.note,
     createdBy: sample.counterId,
-    createdAt: sample.openedAt,
+    createdAt: openedAt,
     lines: await loadSampleLines(database, sample),
   })
   const { id, lines } = count.toProps()
@@ -100,10 +107,9 @@ async function postSampleCount(database: Database, sample: SampleCount): Promise
   )
   count.submit()
 
-  await recordAt(sample.openedAt, { actorId: sample.counterId, action: 'open' })
-  await recordAt(sample.submittedAt, { actorId: sample.counterId, action: 'enter', changes })
-  await recordAt(sample.submittedAt, { actorId: sample.counterId, action: 'submit' })
-  const { approvedAt } = sample
+  await recordAt(openedAt, { actorId: sample.counterId, action: 'open' })
+  await recordAt(submittedAt, { actorId: sample.counterId, action: 'enter', changes })
+  await recordAt(submittedAt, { actorId: sample.counterId, action: 'submit' })
   if (approvedAt) {
     count.approve(APPROVER_ID)
     const ledger = new StockLedger(database, () => new Date(approvedAt))

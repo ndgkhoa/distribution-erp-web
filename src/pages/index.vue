@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { Activity } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
+import FinanceOverview from '@/features/dashboard/components/finance-overview.vue'
 import WelcomeSummary from '@/features/dashboard/components/welcome-summary.vue'
-import ApiStatus from '@/features/system/components/api-status.vue'
+import WorkList from '@/features/dashboard/components/work-list.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
-import { Card, CardContent, CardHeader } from '@/shared/ui/card'
 
 definePage({ meta: { title: 'dashboard.title' } })
 
 const { t, d } = useI18n()
-const { user } = useCurrentUser()
+const { user, can } = useCurrentUser()
 const today = new Date()
 </script>
 
@@ -22,15 +21,10 @@ const today = new Date()
         {{ d(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) }}
       </p>
     </div>
-    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <FinanceOverview v-if="can('dashboard.finance')" />
+    <WorkList />
+    <div v-if="!can('dashboard.finance')" class="grid gap-4 md:grid-cols-2">
       <WelcomeSummary :user="user" />
-      <Card class="gap-3 py-5 shadow-none">
-        <CardHeader class="flex items-center gap-2 text-sm text-muted-foreground">
-          <Activity aria-hidden="true" class="size-4" />
-          <h2>{{ t('dashboard.system') }}</h2>
-        </CardHeader>
-        <CardContent><ApiStatus /></CardContent>
-      </Card>
     </div>
   </template>
 </template>

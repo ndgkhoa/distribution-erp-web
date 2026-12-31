@@ -18,6 +18,9 @@ Handler tests send real requests through `mock-api/testing/test-api.ts`: a fresh
 - Properties worth proving: on hand equals the sum of movements; reserved equals the open quantity of confirmed orders; cancelling restores the quantities; nothing goes negative.
 - A bug fix starts with a failing test.
 
+## Sample data
+In the browser the sample dates follow today, with eight weeks of trade behind them, so the dashboard always has something to show. Tests, `mock-api/server.ts` and Bruno use fixed dates around 2026-12-31 without that trade; Playwright gets the same with `VITE_SAMPLE_DATA=fixed`. New sample documents take their dates from `SampleCalendar`, never from a literal elsewhere.
+
 ## Bruno
 Bruno sends real HTTP and cannot reach a Service Worker, so the same handlers also run as a server: `mock-api/server.ts`, using `@msw/serve`.
 

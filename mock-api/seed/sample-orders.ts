@@ -5,21 +5,21 @@ import type { DocumentAction } from '#mock-api/generated/types.gen.ts'
 import { PurchaseOrder } from '#mock-api/purchasing/purchase-order.ts'
 import { planOrder } from '#mock-api/purchasing/purchase-order-planner.ts'
 import { PurchaseOrderRepository } from '#mock-api/purchasing/purchase-order-repository.ts'
+import type { SampleCalendar } from '#mock-api/seed/sample-calendar.ts'
 
-interface SampleOrder {
+export interface SampleOrder {
   readonly supplierId: string
   readonly warehouseId: string
   readonly orderedOn: string
   readonly expectedOn: string
   readonly progress: 'draft' | 'submitted' | 'approved'
+  readonly discountPercent: number
   readonly cartons: Readonly<Record<string, number>>
 }
 
-const YEAR = 2026
 const BUYER_ID = 'user-buyer'
 const MANAGER_ID = 'user-manager'
 const CARTON_ID = 'unit-carton'
-const DISCOUNT_PERCENT = 2
 
 const SAMPLE_ORDERS: readonly SampleOrder[] = [
   {
@@ -28,6 +28,7 @@ const SAMPLE_ORDERS: readonly SampleOrder[] = [
     orderedOn: '2026-12-28',
     expectedOn: '2027-01-06',
     progress: 'approved',
+    discountPercent: 2,
     cartons: { 'product-tp-002': 20, 'product-tp-003': 15 },
   },
   {
@@ -36,6 +37,7 @@ const SAMPLE_ORDERS: readonly SampleOrder[] = [
     orderedOn: '2026-12-30',
     expectedOn: '2027-01-08',
     progress: 'submitted',
+    discountPercent: 2,
     cartons: { 'product-du-002': 30, 'product-du-004': 25 },
   },
   {
@@ -44,17 +46,25 @@ const SAMPLE_ORDERS: readonly SampleOrder[] = [
     orderedOn: '2026-12-31',
     expectedOn: '2027-01-12',
     progress: 'draft',
+    discountPercent: 2,
     cartons: { 'product-du-006': 40 },
   },
 ]
 
-export async function writeSampleOrders(database: Database): Promise<void> {
-  for (const sample of SAMPLE_ORDERS) await writeSampleOrder(database, sample)
+export async function writeSampleOrders(database: Database, calendar: SampleCalendar): Promise<string[]> {
+  const ids: string[] = []
+  for (const sample of SAMPLE_ORDERS) ids.push(await writeSampleOrder(database, calendar, sample))
+  return ids
 }
 
-async function writeSampleOrder(database: Database, sample: SampleOrder): Promise<void> {
-  const { orderedOn, progress } = sample
-  const number = await new DocumentNumbers(database).next('PO', YEAR)
+export async function writeSampleOrder(
+  database: Database,
+  calendar: SampleCalendar,
+  sample: SampleOrder,
+): Promise<string> {
+  const { progress } = sample
+  const orderedOn = calendar.toDate(sample.orderedOn)
+  const number = await new DocumentNumbers(database).next('PO', calendar.yearOf(sample.orderedOn))
   const id = number.toLowerCase()
   const products = new Map((await database.products.toArray()).map((product) => [product.id, product]))
   const lines = Object.entries(sample.cartons).map(([productId, quantity]) => {
@@ -65,7 +75,7 @@ async function writeSampleOrder(database: Database, sample: SampleOrder): Promis
       unit_id: CARTON_ID,
       quantity,
       unit_price: purchasePrice * factor,
-      discount_percent: DISCOUNT_PERCENT,
+      discount_percent: sample.discountPercent,
     }
   })
   const plan = await planOrder(
@@ -73,7 +83,7 @@ async function writeSampleOrder(database: Database, sample: SampleOrder): Promis
     {
       supplier_id: sample.supplierId,
       warehouse_id: sample.warehouseId,
-      expected_on: sample.expectedOn,
+      expected_on: calendar.toDate(sample.expectedOn),
       note: null,
       lines,
     },
@@ -92,6 +102,7 @@ async function writeSampleOrder(database: Database, sample: SampleOrder): Promis
     await record(`${orderedOn}T07:10:00Z`, MANAGER_ID, 'approve')
   }
   await new PurchaseOrderRepository(database).save(order)
+  return id
 
   async function record(at: string, actorId: string, action: DocumentAction): Promise<void> {
     await new DocumentHistory(database, () => new Date(at)).record({ documentId: id, actorId, action })

@@ -5,7 +5,27 @@ const FORMAT = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 })
 
+interface DateRange {
+  readonly from?: string | undefined
+  readonly to?: string | undefined
+}
+
+const DAY_MS = 86_400_000
+const DATE_LENGTH = 10
+
 export function toLocalDate(moment: Date): string {
   const parts = Object.fromEntries(FORMAT.formatToParts(moment).map(({ type, value }) => [type, value]))
   return `${parts.year}-${parts.month}-${parts.day}`
+}
+
+export function addDays(date: string, days: number): string {
+  return new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, DATE_LENGTH)
+}
+
+export function daysBetween(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / DAY_MS
+}
+
+export function isWithin(date: string, { from, to }: DateRange): boolean {
+  return (!from || date >= from) && (!to || date <= to)
 }

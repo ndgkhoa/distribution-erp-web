@@ -5,6 +5,7 @@ import type { DocumentAction } from '#mock-api/generated/types.gen.ts'
 import { StockLedger } from '#mock-api/inventory/stock-ledger.ts'
 import { StockTransfer } from '#mock-api/inventory/stock-transfer.ts'
 import { StockTransferRepository } from '#mock-api/inventory/stock-transfer-repository.ts'
+import type { SampleCalendar } from '#mock-api/seed/sample-calendar.ts'
 
 interface SampleTransfer {
   readonly note: string
@@ -14,7 +15,6 @@ interface SampleTransfer {
   readonly quantities: Readonly<Record<string, number>>
 }
 
-const YEAR = 2026
 const SENDER_ID = 'user-hcm'
 const RECEIVER_ID = 'user-hn'
 
@@ -34,14 +34,21 @@ const SAMPLE_TRANSFERS: readonly SampleTransfer[] = [
   },
 ]
 
-export async function postSampleTransfers(database: Database): Promise<void> {
-  for (const sample of SAMPLE_TRANSFERS) await postSampleTransfer(database, sample)
+export async function postSampleTransfers(database: Database, calendar: SampleCalendar): Promise<void> {
+  for (const sample of SAMPLE_TRANSFERS) await postSampleTransfer(database, calendar, sample)
 }
 
-async function postSampleTransfer(database: Database, sample: SampleTransfer): Promise<void> {
-  const number = await new DocumentNumbers(database).next('TF', YEAR)
+async function postSampleTransfer(
+  database: Database,
+  calendar: SampleCalendar,
+  sample: SampleTransfer,
+): Promise<void> {
+  const number = await new DocumentNumbers(database).next('TF', calendar.yearOf(sample.createdAt))
   const id = number.toLowerCase()
-  const { note, createdAt, dispatchedAt, receivedAt, quantities } = sample
+  const { note, quantities } = sample
+  const createdAt = calendar.toMoment(sample.createdAt)
+  const dispatchedAt = calendar.toMoment(sample.dispatchedAt)
+  const receivedAt = sample.receivedAt && calendar.toMoment(sample.receivedAt)
   const transfer = StockTransfer.create(
     { id, number, transitId: 'wh-transit', createdBy: SENDER_ID, createdAt },
     {

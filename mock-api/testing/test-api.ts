@@ -5,7 +5,7 @@ import { getResponse } from 'msw'
 import { Database } from '#mock-api/database.ts'
 import { createHandlers } from '#mock-api/handlers.ts'
 import { SAMPLE_PASSWORD } from '#mock-api/seed/sample-users.ts'
-import { seedDatabase } from '#mock-api/seed/seed-database.ts'
+import { FIXED_SAMPLE, seedDatabase } from '#mock-api/seed/seed-database.ts'
 
 const BASE_URL = 'http://localhost'
 const START = new Date('2027-01-04T02:00:00Z')
@@ -29,7 +29,7 @@ export class TestApi {
 
   static async start(): Promise<TestApi> {
     const database = new Database(crypto.randomUUID())
-    await seedDatabase(database)
+    await seedDatabase(database, FIXED_SAMPLE)
     return new TestApi(database)
   }
 

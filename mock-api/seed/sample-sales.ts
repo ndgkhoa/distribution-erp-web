@@ -6,8 +6,9 @@ import type { DocumentAction } from '#mock-api/generated/types.gen.ts'
 import { loadAvailable } from '#mock-api/inventory/available-stock.ts'
 import { SalesOrder } from '#mock-api/sales/sales-order.ts'
 import { SalesOrderRepository } from '#mock-api/sales/sales-order-repository.ts'
+import type { SampleCalendar } from '#mock-api/seed/sample-calendar.ts'
 
-interface SampleSale {
+export interface SampleSale {
   readonly customerId: string
   readonly warehouseId: string
   readonly createdBy: string
@@ -17,7 +18,6 @@ interface SampleSale {
   readonly cartons: Readonly<Record<string, number>>
 }
 
-const YEAR = 2026
 const CARTON_ID = 'unit-carton'
 const DISCOUNT_PERCENT = 3
 
@@ -51,13 +51,20 @@ const SAMPLE_SALES: readonly SampleSale[] = [
   },
 ]
 
-export async function writeSampleSales(database: Database): Promise<void> {
-  for (const sample of SAMPLE_SALES) await writeSampleSale(database, sample)
+export async function writeSampleSales(database: Database, calendar: SampleCalendar): Promise<string[]> {
+  const ids: string[] = []
+  for (const sample of SAMPLE_SALES) ids.push(await writeSampleSale(database, calendar, sample))
+  return ids
 }
 
-async function writeSampleSale(database: Database, sample: SampleSale): Promise<void> {
-  const { customerId, warehouseId, createdBy, orderedOn, expectedOn, isConfirmed, cartons } = sample
-  const number = await new DocumentNumbers(database).next('SO', YEAR)
+export async function writeSampleSale(
+  database: Database,
+  calendar: SampleCalendar,
+  sample: SampleSale,
+): Promise<string> {
+  const { customerId, warehouseId, createdBy, isConfirmed, cartons } = sample
+  const orderedOn = calendar.toDate(sample.orderedOn)
+  const number = await new DocumentNumbers(database).next('SO', calendar.yearOf(sample.orderedOn))
   const id = number.toLowerCase()
   const createdAt = `${orderedOn}T03:20:00Z`
   const lines = await planOrderLines(
@@ -77,7 +84,7 @@ async function writeSampleSale(database: Database, sample: SampleSale): Promise<
       customerId,
       warehouseId,
       deliveryAddress: deliveryAddresses[0]?.address ?? billingAddress,
-      expectedOn,
+      expectedOn: calendar.toDate(sample.expectedOn),
       note: null,
       lines,
     },
@@ -88,6 +95,7 @@ async function writeSampleSale(database: Database, sample: SampleSale): Promise<
     await record(`${orderedOn}T03:35:00Z`, 'confirm')
   }
   await new SalesOrderRepository(database).save(order)
+  return id
 
   async function record(at: string, action: DocumentAction): Promise<void> {
     await new DocumentHistory(database, () => new Date(at)).record({

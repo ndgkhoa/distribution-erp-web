@@ -1,4 +1,5 @@
 export const stock = {
+  totalValue: 'Giá trị tồn kho',
   search: 'Tìm theo tên hoặc SKU',
   searchMovements: 'Tìm theo sản phẩm hoặc số chứng từ',
   product: 'Sản phẩm',

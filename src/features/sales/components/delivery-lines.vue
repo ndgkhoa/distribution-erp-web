@@ -19,6 +19,7 @@ const props = defineProps<{ delivery: Delivery }>()
 
 const { t, n } = useI18n()
 const { formatMoney } = useMoney()
+const showsRevenue = computed(() => props.delivery.status === 'posted')
 const showsValue = computed(() => props.delivery.lines.some(({ value }) => value !== undefined))
 </script>
 
@@ -31,6 +32,7 @@ const showsValue = computed(() => props.delivery.lines.some(({ value }) => value
           <TableHead class="px-4">{{ t('orders.product') }}</TableHead>
           <TableHead class="px-4 text-right">{{ t('deliveries.requested') }}</TableHead>
           <TableHead class="px-4 text-right">{{ t('deliveries.quantity') }}</TableHead>
+          <TableHead v-if="showsRevenue" class="px-4 text-right">{{ t('deliveries.revenue') }}</TableHead>
           <TableHead v-if="showsValue" class="px-4 text-right">{{ t('deliveries.cost') }}</TableHead>
         </TableRow>
       </TableHeader>
@@ -39,6 +41,9 @@ const showsValue = computed(() => props.delivery.lines.some(({ value }) => value
           <TableCell class="h-11 px-4 py-1"><ProductLink :product="line.product" /></TableCell>
           <TableCell class="px-4 text-right">{{ n(line.requested) }}</TableCell>
           <TableCell class="px-4 text-right font-medium">{{ n(line.quantity) }}</TableCell>
+          <TableCell v-if="showsRevenue" class="px-4 text-right">{{
+            formatMoney(line.revenue ?? 0)
+          }}</TableCell>
           <TableCell v-if="showsValue" class="px-4 text-right">{{ formatMoney(line.value ?? 0) }}</TableCell>
         </TableRow>
       </TableBody>

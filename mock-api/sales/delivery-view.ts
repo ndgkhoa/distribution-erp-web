@@ -10,7 +10,7 @@ import type {
 } from '#mock-api/generated/types.gen.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import { loadStockProducts } from '#mock-api/inventory/stock-view.ts'
-import type { Delivery } from '#mock-api/sales/delivery.ts'
+import type { Delivery, DeliveryProps } from '#mock-api/sales/delivery.ts'
 import { listDeliveryActions } from '#mock-api/sales/delivery-policy.ts'
 import type { SalesOrderProps } from '#mock-api/sales/sales-order.ts'
 
@@ -59,6 +59,7 @@ export class DeliveryView {
       created_at: props.createdAt,
       posted_at: props.postedAt,
       line_count: props.lines.length,
+      ...(props.status === 'posted' && this.toFigures(props)),
     }
   }
 
@@ -72,7 +73,7 @@ export class DeliveryView {
       delivery_address: orders.get(orderId)?.deliveryAddress ?? '',
       version,
       note,
-      lines: lines.flatMap(({ productId, quantity, requestedQty, value }) => {
+      lines: lines.flatMap(({ productId, quantity, requestedQty, value, revenue }) => {
         const product = products.get(productId)
         const orderLine = orderLines.get(productId)
         if (!product || !orderLine) return []
@@ -83,6 +84,7 @@ export class DeliveryView {
             open: openQty(orderLine),
             requested: requestedQty ?? openQty(orderLine),
             quantity,
+            ...(revenue !== null && { revenue }),
             ...(seesCost && value !== null && { value }),
           },
         ]
@@ -92,6 +94,15 @@ export class DeliveryView {
         fields: new Map([...products].map(([id, { sku }]) => [id, sku])),
       }),
       allowed_actions: listDeliveryActions(this.actor, delivery),
+    }
+  }
+
+  private toFigures({ lines }: DeliveryProps): Pick<DeliverySummary, 'revenue' | 'cost'> {
+    return {
+      revenue: lines.reduce((sum, { revenue }) => sum + (revenue ?? 0), 0),
+      ...(this.actor.can('product.cost') && {
+        cost: lines.reduce((sum, { value }) => sum + (value ?? 0), 0),
+      }),
     }
   }
 

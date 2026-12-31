@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 
-import { toLocalDate } from '#kernel/local-date.ts'
+import { isWithin, toLocalDate } from '#kernel/local-date.ts'
 import { toSearchText } from '#kernel/search-text.ts'
 import type { Database } from '#mock-api/database.ts'
 import type { StockMovement, StockMovementPage } from '#mock-api/generated/types.gen.ts'
@@ -32,9 +32,9 @@ export class StockMovementService {
     )
     const users = new Map((await this.database.users.toArray()).map(({ id, fullName }) => [id, fullName]))
     const products = await loadStockProducts(this.database)
-    const records = await this.database.stockMovements.orderBy('id').reverse().toArray()
+    const records = await this.database.stockMovements.toArray()
 
-    return records.flatMap((record) => {
+    return records.toSorted(byLatest).flatMap((record) => {
       const warehouse = warehouses.get(record.warehouseId)
       const product = products.get(record.productId)
       if (!warehouse || !product) return []
@@ -77,6 +77,6 @@ function isMatch(movement: StockMovement, query: MovementQuery): boolean {
   )
 }
 
-function isWithin(date: string, { from, to }: Pick<MovementQuery, 'from' | 'to'>): boolean {
-  return (!from || date >= from) && (!to || date <= to)
+function byLatest(first: StockMovementRecord, second: StockMovementRecord): number {
+  return second.at.localeCompare(first.at) || second.id - first.id
 }

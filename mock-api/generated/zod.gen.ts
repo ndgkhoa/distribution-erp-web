@@ -299,7 +299,8 @@ export const zStockLine = z.object({
 
 export const zStockPage = z.object({
     items: z.array(zStockLine),
-    total: z.int()
+    total: z.int(),
+    value: z.int().optional()
 });
 
 export const zStockMovement = z.object({
@@ -708,6 +709,7 @@ export const zDeliveryLine = z.object({
     open: z.int(),
     requested: z.int(),
     quantity: z.int(),
+    revenue: z.int().optional(),
     value: z.int().optional()
 });
 
@@ -723,7 +725,9 @@ export const zDeliverySummary = z.object({
     created_by: zNamedReference,
     created_at: z.iso.datetime(),
     posted_at: z.iso.datetime().nullable(),
-    line_count: z.int()
+    line_count: z.int(),
+    revenue: z.int().optional(),
+    cost: z.int().optional()
 });
 
 export const zDelivery = z.object({
@@ -739,6 +743,8 @@ export const zDelivery = z.object({
     created_at: z.iso.datetime(),
     posted_at: z.iso.datetime().nullable(),
     line_count: z.int(),
+    revenue: z.int().optional(),
+    cost: z.int().optional(),
     delivery_address: z.string(),
     version: z.int(),
     note: z.string().nullable(),
@@ -749,7 +755,51 @@ export const zDelivery = z.object({
 
 export const zDeliveryPage = z.object({
     items: z.array(zDeliverySummary),
-    total: z.int()
+    total: z.int(),
+    revenue: z.int(),
+    cost: z.int().optional()
+});
+
+export const zPeriodFigures = z.object({
+    revenue: z.int(),
+    gross_profit: z.int()
+});
+
+export const zDailyFigures = z.object({
+    date: z.iso.date(),
+    revenue: z.int(),
+    gross_profit: z.int()
+});
+
+export const zProductSales = z.object({
+    product: zStockProduct,
+    quantity: z.int(),
+    revenue: z.int()
+});
+
+export const zDashboard = z.object({
+    period: zPeriodFigures,
+    previous: zPeriodFigures,
+    stock_value: z.int(),
+    days: z.array(zDailyFigures),
+    top_products: z.array(zProductSales)
+});
+
+export const zWorkKind = z.enum([
+    'purchase_orders_to_approve',
+    'stock_counts_to_approve',
+    'purchase_orders_to_submit',
+    'products_to_buy',
+    'purchase_orders_to_receive',
+    'receipts_to_post',
+    'sales_orders_to_confirm',
+    'sales_orders_to_deliver',
+    'deliveries_to_post'
+]);
+
+export const zWorkItem = z.object({
+    kind: zWorkKind,
+    count: z.int()
 });
 
 export const zSalesOrderStatus = z.enum([
@@ -1837,6 +1887,8 @@ export const zListDeliveriesQuery = z.object({
     order_id: z.string().optional(),
     warehouse_id: z.string().optional(),
     status: zDeliveryStatus.optional(),
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
     page: z.int().gte(1).optional().default(1),
     page_size: z.int().gte(1).lte(100).optional().default(20)
 });
@@ -1902,3 +1954,18 @@ export const zCancelDeliveryPath = z.object({
  * The cancelled delivery.
  */
 export const zCancelDeliveryResponse = zDelivery;
+
+export const zGetDashboardQuery = z.object({
+    from: z.iso.date(),
+    to: z.iso.date()
+});
+
+/**
+ * The figures.
+ */
+export const zGetDashboardResponse = zDashboard;
+
+/**
+ * The kinds of work, with zero for those where nothing waits.
+ */
+export const zListWorkItemsResponse = z.array(zWorkItem);

@@ -9,6 +9,7 @@ import type { StockChange } from '#mock-api/inventory/stock-ledger.ts'
 interface DeliveryLine extends ProductQuantity {
   readonly requestedQty: number | null
   readonly value: number | null
+  readonly revenue: number | null
 }
 
 export interface DeliveryContent {
@@ -36,9 +37,9 @@ export interface DeliveryProps extends DeliveryOrigin, Omit<DeliveryContent, 'li
 }
 
 interface PostedFigures {
-  readonly requested: ReadonlyMap<string, number>
-  readonly costs: ReadonlyMap<string, number>
-  readonly postedAt: string
+  readonly requestedQty: number
+  readonly value: number
+  readonly revenue: number
 }
 
 const TRANSITIONS: Transitions<DeliveryStatus> = {
@@ -86,13 +87,9 @@ export class Delivery {
     })
   }
 
-  post({ requested, costs, postedAt }: PostedFigures): void {
+  post(figures: ReadonlyMap<string, PostedFigures>, postedAt: string): void {
     this.moveTo('posted')
-    const lines = this.props.lines.map((line) => ({
-      ...line,
-      requestedQty: requested.get(line.productId) ?? line.quantity,
-      value: costs.get(line.productId) ?? 0,
-    }))
+    const lines = this.props.lines.map((line) => ({ ...line, ...figures.get(line.productId) }))
     this.change({ lines, postedAt })
   }
 
@@ -120,5 +117,5 @@ function toLines(lines: readonly ProductQuantity[]): DeliveryLine[] {
   }
   const leaving = lines.filter(({ quantity }) => quantity > 0)
   if (leaving.length === 0) throw new DomainError('delivery_has_no_goods')
-  return leaving.map((line) => ({ ...line, requestedQty: null, value: null }))
+  return leaving.map((line) => ({ ...line, requestedQty: null, value: null, revenue: null }))
 }

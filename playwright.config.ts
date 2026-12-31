@@ -18,7 +18,7 @@ export default defineConfig({
   webServer: {
     command: 'bun run build:bundle && bun run preview --port 4173 --strictPort',
     url: 'http://localhost:4173',
-    env: { VITE_API_MODE: 'mock' },
+    env: { VITE_API_MODE: 'mock', VITE_SAMPLE_DATA: 'fixed' },
     reuseExistingServer: !process.env.CI,
   },
 })

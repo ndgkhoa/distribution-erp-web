@@ -46,7 +46,7 @@ const emit = defineEmits<{
   clearFilters: []
   retry: []
 }>()
-defineSlots<{ filters?: () => unknown; actions?: (props: { row: Row }) => unknown }>()
+defineSlots<{ filters?: () => unknown; totals?: () => unknown; actions?: (props: { row: Row }) => unknown }>()
 const SKELETON_ROWS = 5
 const ARIA_SORT = { asc: 'ascending', desc: 'descending', none: undefined } as const
 
@@ -105,6 +105,9 @@ function sortBy(id: string): void {
       <div class="ml-auto">
         <DataTableColumnMenu :columns="menuColumns.filter(({ canHide }) => canHide)" @toggle="toggleColumn" />
       </div>
+    </div>
+    <div v-if="$slots.totals && rows?.length" class="flex flex-wrap gap-x-6 gap-y-1 text-sm tabular-nums">
+      <slot name="totals" />
     </div>
     <div class="overflow-hidden rounded-lg border bg-card">
       <Table :aria-busy="isFetching">

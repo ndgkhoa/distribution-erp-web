@@ -1,6 +1,7 @@
 import type { Messages } from '@/shared/i18n/locales/vi'
 
 export const stock: Messages['stock'] = {
+  totalValue: 'Stock value',
   search: 'Search by name or SKU',
   searchMovements: 'Search by product or document number',
   product: 'Product',

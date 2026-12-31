@@ -1,0 +1,23 @@
+info:
+  name: list work items
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/work-items'
+  auth:
+    type: bearer
+    token: '{{dashboardSalesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("lists only the work of a salesperson", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.map((item) => item.kind)).to.eql(["sales_orders_to_confirm"]);
+        });
+
+settings:
+  encodeUrl: true

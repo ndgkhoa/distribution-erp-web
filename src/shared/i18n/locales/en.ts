@@ -1,4 +1,5 @@
 import { counts } from '@/shared/i18n/locales/en/counts'
+import { dashboard } from '@/shared/i18n/locales/en/dashboard'
 import { deliveries } from '@/shared/i18n/locales/en/deliveries'
 import { problems, validation } from '@/shared/i18n/locales/en/errors'
 import { history } from '@/shared/i18n/locales/en/history'
@@ -15,14 +16,7 @@ import { prints } from '@/shared/i18n/locales/vi/prints'
 
 export const en: Messages = {
   app: { name: 'Distribution ERP' },
-  apiStatus: { checking: 'Checking the API…', online: 'The API is up', offline: 'The API cannot be reached' },
-  dashboard: {
-    title: 'Dashboard',
-    greeting: 'Hello, {name}',
-    account: 'Account',
-    warehouses: 'Your warehouses',
-    system: 'System',
-  },
+  dashboard,
   menu: {
     label: 'Main menu',
     toggle: 'Show or hide the menu',

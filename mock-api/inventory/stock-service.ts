@@ -28,6 +28,9 @@ export class StockService {
     return {
       items,
       total: matches.length,
+      ...(actor.can('product.cost') && {
+        value: matches.reduce((sum, { value = 0 }) => sum + value, 0),
+      }),
     }
   }
 

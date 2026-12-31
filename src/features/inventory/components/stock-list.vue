@@ -6,6 +6,7 @@ import { createStockColumns, STOCK_FIGURES } from '@/features/inventory/columns/
 import { useStockList } from '@/features/inventory/composables/use-stock-list'
 import { zListStockQuery, zStockLevel } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
+import ListTotal from '@/shared/components/list-total.vue'
 import SearchField from '@/shared/components/search-field.vue'
 import SelectFilter from '@/shared/components/select-filter.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
@@ -68,6 +69,13 @@ const levels = computed(() =>
         :options="levels"
         :selected="query.level"
         @select="change({ level: $event })"
+      />
+    </template>
+    <template #totals>
+      <ListTotal
+        v-if="stockPage?.value !== undefined"
+        :label="t('stock.totalValue')"
+        :amount="stockPage.value"
       />
     </template>
   </DataTable>

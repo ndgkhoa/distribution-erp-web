@@ -21,4 +21,9 @@ export class DeliveryRepository {
   async save(delivery: Delivery): Promise<void> {
     await this.database.deliveries.put(delivery.toProps())
   }
+
+  async listPostedOf(orderId: string): Promise<Delivery[]> {
+    const deliveries = await this.database.deliveries.where({ orderId }).toArray()
+    return deliveries.filter(({ status }) => status === 'posted').map((props) => Delivery.restore(props))
+  }
 }

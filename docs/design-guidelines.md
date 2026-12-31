@@ -11,6 +11,7 @@ Tokens live in `src/shared/styles/theme.css`, each with a light and a dark value
 | `sidebar` | Menu and sign-in introduction: pale blue in light, navy in dark. Both follow the theme; text on them uses the `sidebar-*` tokens, never `text-white` |
 | `background`, `card` | Page, and what lies on it |
 | `muted-foreground` | Secondary text; still at least 4.5:1 |
+| `chart-1` | Bars of a chart. Checked against the card in both themes; text never takes it |
 | `success`, `warning`, `destructive` | State only. Green is never decoration, because it means posted or healthy |
 
 State is never shown by colour alone: add an icon or a word.
@@ -46,6 +47,12 @@ State is never shown by colour alone: add an icon or a word.
 - A status is a `StatusBadge`: a coloured dot and always a word.
 - Motion lasts 150 to 300 ms and explains a change. `prefers-reduced-motion` turns it off.
 - The menu becomes a drawer below 768 px. Nothing scrolls sideways at 375 px except a table inside its own box.
+
+## Charts
+- One measure per chart, one axis, bars at most 24 px wide from zero, thin grid lines, no legend for a single series.
+- The heading names the measure and a sentence beside it says the main point; the same words describe the chart to a screen reader. A button shows the figures as a table.
+- Pointing at a day shows every figure of that day. Changing the period keeps the old chart dimmed until the new one is there.
+- Reference: `src/features/dashboard/components/revenue-panel.vue`.
 
 ## Before calling a screen done
 Look at it in light and dark, at 375 and 1280 px, in both languages. Playwright runs axe on it.

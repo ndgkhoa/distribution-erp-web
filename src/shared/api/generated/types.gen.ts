@@ -415,6 +415,10 @@ export type StockLine = {
 export type StockPage = {
     items: Array<StockLine>;
     total: number;
+    /**
+     * Of every line that matches, on all pages, in dong. Only with `product.cost`.
+     */
+    value?: number;
 };
 
 export type StockMovement = {
@@ -902,6 +906,10 @@ export type DeliveryLine = {
      */
     quantity: number;
     /**
+     * Its share of the order line, before VAT, in dong. Only once posted.
+     */
+    revenue?: number;
+    /**
      * Cost of the goods, in dong. Only once posted, with `product.cost`.
      */
     value?: number;
@@ -926,6 +934,14 @@ export type DeliverySummary = {
     created_at: string;
     posted_at: string | null;
     line_count: number;
+    /**
+     * Before VAT, in dong. Only while posted.
+     */
+    revenue?: number;
+    /**
+     * Of the goods, in dong. Only while posted, with `product.cost`.
+     */
+    cost?: number;
 };
 
 export type Delivery = {
@@ -947,6 +963,14 @@ export type Delivery = {
     created_at: string;
     posted_at: string | null;
     line_count: number;
+    /**
+     * Before VAT, in dong. Only while posted.
+     */
+    revenue?: number;
+    /**
+     * Of the goods, in dong. Only while posted, with `product.cost`.
+     */
+    cost?: number;
     delivery_address: string;
     version: number;
     note: string | null;
@@ -961,6 +985,67 @@ export type Delivery = {
 export type DeliveryPage = {
     items: Array<DeliverySummary>;
     total: number;
+    /**
+     * Of every delivery that matches, on all pages, before VAT.
+     */
+    revenue: number;
+    /**
+     * Of every delivery that matches, on all pages. Only with `product.cost`.
+     */
+    cost?: number;
+};
+
+export type PeriodFigures = {
+    /**
+     * Before VAT, in dong.
+     */
+    revenue: number;
+    /**
+     * Revenue less the cost of the goods, in dong.
+     */
+    gross_profit: number;
+};
+
+export type DailyFigures = {
+    date: string;
+    revenue: number;
+    gross_profit: number;
+};
+
+export type ProductSales = {
+    product: StockProduct;
+    /**
+     * In base units.
+     */
+    quantity: number;
+    revenue: number;
+};
+
+export type Dashboard = {
+    period: PeriodFigures;
+    /**
+     * The same number of days just before.
+     */
+    previous: PeriodFigures;
+    /**
+     * Now, in dong, without goods on the way between warehouses.
+     */
+    stock_value: number;
+    /**
+     * Every day of the period, also those without a delivery.
+     */
+    days: Array<DailyFigures>;
+    /**
+     * The five products with the highest revenue.
+     */
+    top_products: Array<ProductSales>;
+};
+
+export type WorkKind = 'purchase_orders_to_approve' | 'stock_counts_to_approve' | 'purchase_orders_to_submit' | 'products_to_buy' | 'purchase_orders_to_receive' | 'receipts_to_post' | 'sales_orders_to_confirm' | 'sales_orders_to_deliver' | 'deliveries_to_post';
+
+export type WorkItem = {
+    kind: WorkKind;
+    count: number;
 };
 
 export type SalesOrderStatus = 'draft' | 'confirmed' | 'completed' | 'closed' | 'cancelled';
@@ -3517,6 +3602,14 @@ export type ListDeliveriesData = {
         order_id?: string;
         warehouse_id?: string;
         status?: DeliveryStatus;
+        /**
+         * Posted on this day or later, in Vietnam.
+         */
+        from?: string;
+        /**
+         * Posted on this day or earlier, in Vietnam.
+         */
+        to?: string;
         page?: number;
         page_size?: number;
     };
@@ -3685,3 +3778,62 @@ export type CancelDeliveryResponses = {
 };
 
 export type CancelDeliveryResponse = CancelDeliveryResponses[keyof CancelDeliveryResponses];
+
+export type GetDashboardData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * The first day, in Vietnam.
+         */
+        from: string;
+        /**
+         * The last day, in Vietnam.
+         */
+        to: string;
+    };
+    url: '/v1/dashboard';
+};
+
+export type GetDashboardErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetDashboardError = GetDashboardErrors[keyof GetDashboardErrors];
+
+export type GetDashboardResponses = {
+    /**
+     * The figures.
+     */
+    200: Dashboard;
+};
+
+export type GetDashboardResponse = GetDashboardResponses[keyof GetDashboardResponses];
+
+export type ListWorkItemsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/work-items';
+};
+
+export type ListWorkItemsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListWorkItemsError = ListWorkItemsErrors[keyof ListWorkItemsErrors];
+
+export type ListWorkItemsResponses = {
+    /**
+     * The kinds of work, with zero for those where nothing waits.
+     */
+    200: Array<WorkItem>;
+};
+
+export type ListWorkItemsResponse = ListWorkItemsResponses[keyof ListWorkItemsResponses];

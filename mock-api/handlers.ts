@@ -6,6 +6,9 @@ import { createProductImageHandlers } from '#mock-api/catalog/product-image-hand
 import { ProductImageService } from '#mock-api/catalog/product-image-service.ts'
 import { ProductService } from '#mock-api/catalog/product-service.ts'
 import { isCategoryUsed, isUnitUsed } from '#mock-api/catalog/product-usage.ts'
+import { createDashboardHandlers } from '#mock-api/dashboard/dashboard-handlers.ts'
+import { DashboardService } from '#mock-api/dashboard/dashboard-service.ts'
+import { WorkItemService } from '#mock-api/dashboard/work-item-service.ts'
 import type { Database } from '#mock-api/database.ts'
 import { createProfileHandlers } from '#mock-api/identity/profile-handlers.ts'
 import { ProfileService } from '#mock-api/identity/profile-service.ts'
@@ -94,6 +97,10 @@ export function createHandlers(database: Database, clock: Clock): HttpHandler[] 
     ...createDeliveryHandlers(sessions, {
       creator: new DeliveryCreator(database, clock),
       deliveries: new DeliveryService(database, clock),
+    }),
+    ...createDashboardHandlers(sessions, {
+      dashboard: new DashboardService(database),
+      workItems: new WorkItemService(database, clock),
     }),
     ...createUnknownEndpointHandlers(),
   ]

@@ -6,18 +6,22 @@ import { createDeliveryColumns, DELIVERY_FIGURES } from '@/features/sales/column
 import { useDeliveryList } from '@/features/sales/composables/use-delivery-list'
 import { zDeliveryStatus, zListDeliveriesQuery } from '@/shared/api/generated/zod.gen'
 import DataTable from '@/shared/components/data-table/data-table.vue'
+import DateFilter from '@/shared/components/date-filter.vue'
+import ListTotal from '@/shared/components/list-total.vue'
 import SearchField from '@/shared/components/search-field.vue'
 import SelectFilter from '@/shared/components/select-filter.vue'
 import { useListQuery } from '@/shared/composables/use-list-query'
 import { useLocalDate } from '@/shared/composables/use-local-date'
+import { useMoney } from '@/shared/composables/use-money'
 import { useWarehouseOptions } from '@/shared/composables/use-warehouse-options'
 
 const { t } = useI18n()
 const { formatDateTime } = useLocalDate()
+const { formatMoney } = useMoney()
 const { warehouseOptions } = useWarehouseOptions()
 const { query, hasFilters, change, search, clearFilters } = useListQuery(zListDeliveriesQuery)
 const { deliveryPage, isFetching, error, reload } = useDeliveryList(query)
-const columns = computed(() => createDeliveryColumns({ t, formatDateTime }))
+const columns = computed(() => createDeliveryColumns({ t, formatDateTime, formatMoney }))
 const statuses = computed(() =>
   zDeliveryStatus.options.map((status) => ({ value: status, label: t(`deliveries.statuses.${status}`) })),
 )
@@ -62,6 +66,16 @@ const statuses = computed(() =>
         :options="statuses"
         :selected="query.status"
         @select="change({ status: $event })"
+      />
+      <DateFilter :label="t('deliveries.postedFrom')" :date="query.from" @select="change({ from: $event })" />
+      <DateFilter :label="t('deliveries.postedTo')" :date="query.to" @select="change({ to: $event })" />
+    </template>
+    <template #totals>
+      <ListTotal v-if="deliveryPage" :label="t('deliveries.revenue')" :amount="deliveryPage.revenue" />
+      <ListTotal
+        v-if="deliveryPage?.cost !== undefined"
+        :label="t('deliveries.grossProfit')"
+        :amount="deliveryPage.revenue - deliveryPage.cost"
       />
     </template>
   </DataTable>

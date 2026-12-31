@@ -1,4 +1,5 @@
 import { counts } from '@/shared/i18n/locales/vi/counts'
+import { dashboard } from '@/shared/i18n/locales/vi/dashboard'
 import { deliveries } from '@/shared/i18n/locales/vi/deliveries'
 import { problems, validation } from '@/shared/i18n/locales/vi/errors'
 import { history } from '@/shared/i18n/locales/vi/history'
@@ -14,18 +15,7 @@ import { transfers } from '@/shared/i18n/locales/vi/transfers'
 
 export const vi = {
   app: { name: 'ERP phân phối' },
-  apiStatus: {
-    checking: 'Đang kiểm tra API…',
-    online: 'API đang hoạt động',
-    offline: 'Không kết nối được API',
-  },
-  dashboard: {
-    title: 'Tổng quan',
-    greeting: 'Chào {name}',
-    account: 'Tài khoản',
-    warehouses: 'Kho phụ trách',
-    system: 'Hệ thống',
-  },
+  dashboard,
   menu: {
     label: 'Menu chính',
     toggle: 'Ẩn hoặc hiện menu',

@@ -5,6 +5,7 @@ import type { Permission } from '@/shared/api/generated/types.gen'
 declare global {
   interface ImportMetaEnv {
     readonly VITE_API_MODE?: 'mock' | 'http'
+    readonly VITE_SAMPLE_DATA?: 'fixed'
   }
 }
 

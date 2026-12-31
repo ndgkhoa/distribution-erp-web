@@ -25,6 +25,8 @@ tags:
     description: Orders to suppliers and the goods they send.
   - name: sales
     description: Orders of customers and the goods sent to them.
+  - name: dashboard
+    description: Figures of a period and the work that waits.
   - name: system
     description: The state of the service itself.
 paths:
@@ -2199,6 +2201,18 @@ paths:
           in: query
           schema:
             $ref: '#/components/schemas/DeliveryStatus'
+        - name: from
+          in: query
+          description: Posted on this day or later, in Vietnam.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Posted on this day or earlier, in Vietnam.
+          schema:
+            type: string
+            format: date
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
@@ -2349,6 +2363,57 @@ paths:
                 $ref: '#/components/schemas/Delivery'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Get the figures of a period
+      description: |-
+        Needs `dashboard.finance`. Revenue and gross profit count the deliveries posted in the period that were not cancelled, before VAT; the list of deliveries with the same filter has the same totals. The stock value is that of now.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: from
+          in: query
+          required: true
+          description: The first day, in Vietnam.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          description: The last day, in Vietnam.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The figures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/work-items:
+    get:
+      operationId: listWorkItems
+      tags: [dashboard]
+      summary: List the kinds of work waiting for this user
+      description: Has only the kinds this user may do. Each count is the total of the list with the matching filter.
+      responses:
+        '200':
+          description: The kinds of work, with zero for those where nothing waits.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkItem'
+        default:
+          $ref: '#/components/responses/Problem'
+
 components:
   parameters:
     Page:
@@ -3083,6 +3148,9 @@ components:
             $ref: '#/components/schemas/StockLine'
         total:
           type: integer
+        value:
+          type: integer
+          description: Of every line that matches, on all pages, in dong. Only with `product.cost`.
     StockMovement:
       type: object
       required:
@@ -3936,6 +4004,9 @@ components:
         quantity:
           type: integer
           description: In base units.
+        revenue:
+          type: integer
+          description: Its share of the order line, before VAT, in dong. Only once posted.
         value:
           type: integer
           description: Cost of the goods, in dong. Only once posted, with `product.cost`.
@@ -3985,6 +4056,12 @@ components:
           format: date-time
         line_count:
           type: integer
+        revenue:
+          type: integer
+          description: Before VAT, in dong. Only while posted.
+        cost:
+          type: integer
+          description: Of the goods, in dong. Only while posted, with `product.cost`.
     Delivery:
       type: object
       required:
@@ -4037,6 +4114,12 @@ components:
           format: date-time
         line_count:
           type: integer
+        revenue:
+          type: integer
+          description: Before VAT, in dong. Only while posted.
+        cost:
+          type: integer
+          description: Of the goods, in dong. Only while posted, with `product.cost`.
         delivery_address:
           type: string
         version:
@@ -4058,13 +4141,95 @@ components:
             $ref: '#/components/schemas/DeliveryAllowedAction'
     DeliveryPage:
       type: object
-      required: [items, total]
+      required: [items, total, revenue]
       properties:
         items:
           type: array
           items:
             $ref: '#/components/schemas/DeliverySummary'
         total:
+          type: integer
+        revenue:
+          type: integer
+          description: Of every delivery that matches, on all pages, before VAT.
+        cost:
+          type: integer
+          description: Of every delivery that matches, on all pages. Only with `product.cost`.
+    PeriodFigures:
+      type: object
+      required: [revenue, gross_profit]
+      properties:
+        revenue:
+          type: integer
+          description: Before VAT, in dong.
+        gross_profit:
+          type: integer
+          description: Revenue less the cost of the goods, in dong.
+    DailyFigures:
+      type: object
+      required: [date, revenue, gross_profit]
+      properties:
+        date:
+          type: string
+          format: date
+        revenue:
+          type: integer
+        gross_profit:
+          type: integer
+    ProductSales:
+      type: object
+      required: [product, quantity, revenue]
+      properties:
+        product:
+          $ref: '#/components/schemas/StockProduct'
+        quantity:
+          type: integer
+          description: In base units.
+        revenue:
+          type: integer
+    Dashboard:
+      type: object
+      required: [period, previous, stock_value, days, top_products]
+      properties:
+        period:
+          $ref: '#/components/schemas/PeriodFigures'
+        previous:
+          description: The same number of days just before.
+          $ref: '#/components/schemas/PeriodFigures'
+        stock_value:
+          type: integer
+          description: Now, in dong, without goods on the way between warehouses.
+        days:
+          type: array
+          description: Every day of the period, also those without a delivery.
+          items:
+            $ref: '#/components/schemas/DailyFigures'
+        top_products:
+          type: array
+          description: The five products with the highest revenue.
+          items:
+            $ref: '#/components/schemas/ProductSales'
+    WorkKind:
+      type: string
+      enum:
+        [
+          purchase_orders_to_approve,
+          stock_counts_to_approve,
+          purchase_orders_to_submit,
+          products_to_buy,
+          purchase_orders_to_receive,
+          receipts_to_post,
+          sales_orders_to_confirm,
+          sales_orders_to_deliver,
+          deliveries_to_post,
+        ]
+    WorkItem:
+      type: object
+      required: [kind, count]
+      properties:
+        kind:
+          $ref: '#/components/schemas/WorkKind'
+        count:
           type: integer
     SalesOrderStatus:
       type: string

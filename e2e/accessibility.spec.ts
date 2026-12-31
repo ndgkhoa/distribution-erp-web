@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
 const SCREENS = [
-  { path: '/', shows: 'Hệ thống' },
+  { path: '/', shows: 'Việc cần làm' },
   { path: '/users', shows: 'Đỗ Văn Nam' },
   { path: '/products', shows: 'Bánh quy bơ' },
   { path: '/products/product-du-005', shows: 'Nước cam Vườn Nắng' },
