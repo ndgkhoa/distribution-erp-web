@@ -1,0 +1,156 @@
+# Business rules
+
+The source of truth for behaviour. Sources: the ERPNext manual (linked per section) and Vietnamese voucher forms. Lines marked **Decision** are ours, chosen for v1; changing one needs the owner's agreement. The owner confirmed the buyer role and the refusal of sales orders short of stock on 2026-12-31.
+
+## Vocabulary
+
+| Term | Vietnamese | Number |
+|---|---|---|
+| Purchase order | Đơn mua hàng | `PO-2026-00012` |
+| Goods receipt | Phiếu nhập kho | `GR-2026-00012` |
+| Sales order | Đơn bán hàng | `SO-2026-00012` |
+| Delivery | Phiếu xuất kho | `DO-2026-00012` |
+| Stock transfer | Phiếu chuyển kho | `TF-2026-00012` |
+| Stock count | Phiếu kiểm kê | `SC-2026-00012` |
+
+One word per concept everywhere: never `import`, `inbound` or `GRN` for a receipt. Numbers are given on creation, per type and year, and never reused. A cancelled document keeps its number.
+
+## Documents
+- An order is a commitment. It never changes stock on hand; a receipt or delivery does ([purchase order](https://docs.frappe.io/erpnext/purchase-order)).
+- Drafts are editable. Posted documents are not: correct them by cancelling and creating a new one ([immutable ledger](https://docs.frappe.io/erpnext/immutable-ledger-in-erpnext)).
+- Cancelling, closing and rejecting need a reason.
+- Every document keeps a history: who, when, action, old and new values.
+- Every document has a `version`. Saving an old version is `409 version_conflict`; the user reloads, nothing is overwritten.
+- Creating and posting take an `Idempotency-Key`; a repeat returns the first result.
+- **Decision:** the posting date is always now. Backdating changes later costs, so v1 does not allow it.
+
+## Purchase order
+
+`draft → pending_approval → approved → completed`
+
+| From | Action | To | Rule |
+|---|---|---|---|
+| draft | submit | pending_approval | At least one line; supplier active |
+| pending_approval | approve | approved | Needs `purchase.approve`; never the creator, admins included |
+| pending_approval | reject | draft | Reason |
+| draft, pending_approval, approved | cancel | cancelled | Reason; nothing received yet |
+| approved | close | closed | Reason; the rest will never arrive. Posted receipts stay |
+| approved | last receipt posted | completed | Automatic |
+| completed | receipt cancelled | approved | Automatic |
+
+Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `partial` or `full`, computed from the lines. Do not add a `partially_received` status.
+
+**Decision:** an approval threshold setting exists and defaults to 0, so every order needs approval. Above 0, a smaller order is approved on submit and the history says so.
+
+## Goods receipt
+
+`draft → posted → cancelled` ([purchase receipt](https://docs.frappe.io/erpnext/purchase-receipt))
+
+- Made from an approved purchase order. One order can have many receipts.
+- Each line records accepted and rejected quantity. Accepted goods enter the chosen warehouse; rejected goods enter its quarantine location and cannot be sold.
+- Accepted plus rejected cannot exceed the quantity still open. **Decision:** no over-receipt tolerance.
+- Only accepted goods count as received on the order.
+- Records the supplier's delivery note number.
+- Cancelling is refused if stock would fall below zero or below what is reserved.
+
+## Sales order
+
+`draft → confirmed → completed`, plus `closed` and `cancelled`
+
+- Confirming reserves stock in the order's warehouse. A reservation is not a stock movement ([sales order](https://docs.frappe.io/erpnext/sales-order)).
+- **Decision:** confirming is refused with `insufficient_stock`, naming the short lines, when available stock does not cover the order. ERPNext can also reserve part of an order; v1 does not.
+- A discount above the limit in settings needs `sale.override`.
+- Cancel only when nothing was delivered. Cancel and close release what is still reserved.
+- `delivery_status` is `none`, `partial` or `full`.
+
+## Delivery
+
+`draft → posted → cancelled` ([delivery note](https://docs.frappe.io/erpnext/delivery-note))
+
+- Made from a confirmed sales order; partial deliveries are allowed; never more than the quantity still open.
+- Posting lowers stock on hand and the reservation together, and records the cost of goods at the average cost of that moment.
+- Cancelling returns the goods at the same cost, and reserves them again if the order is open.
+
+## Stock transfer
+
+`draft → in_transit → received`, or `cancelled` before receipt
+
+- Dispatching moves goods from the source to a transit location; receiving moves them to the destination. Total stock never dips.
+- The source warehouse dispatches and the destination warehouse receives. The cost travels with the goods.
+
+## Stock count
+
+`draft → pending_approval → posted`, or `cancelled` ([stock reconciliation](https://docs.frappe.io/erpnext/stock-reconciliation))
+
+- Opening a count records the system quantity of each line. Posting writes the difference, counted minus recorded, so movements made during the count are kept.
+- A manager approves; never the person who counted. Each difference needs a reason.
+- This is the only way to correct a quantity.
+
+## Stock figures
+Per product and warehouse:
+
+| Figure | Formula |
+|---|---|
+| On hand | Sum of stock movements |
+| Reserved | Open quantity of confirmed sales orders |
+| Available | On hand − reserved |
+| Incoming | Open quantity of approved purchase orders |
+| Projected | On hand + incoming − reserved |
+
+- Never negative: on hand and available.
+- Low stock: projected ≤ reorder point. Projected is used so goods already ordered do not raise the alarm again.
+- Quarantine and transit locations are excluded from available.
+- `reserved` and `on_hand` may be stored for speed, but must equal the recomputed value; a test proves it.
+
+## Cost
+Moving average per product and warehouse ([ERPNext](https://docs.frappe.io/erpnext/fifo-and-moving-average)):
+
+`new average = (on hand × average + received × unit cost) ÷ (on hand + received)`
+
+- Goods leaving use the current average and do not change it. Receiving 10 at 100 and 10 at 120 gives 110.
+- Unit cost is the purchase price after discount, before VAT.
+- The average keeps 4 decimals; stock values are rounded to the dong.
+
+## Units
+Stock is kept in the base unit, as whole numbers. A product may have a purchase or sales unit with a conversion factor: 1 thùng = 24 chai. Documents store the unit, the factor at that time and the base quantity.
+
+## Money and VAT
+- VND, whole dong, rounded half up.
+- Line amount = quantity × unit price × (1 − discount), then rounded.
+- **Decision:** VAT is computed on the sum of line amounts per rate, then rounded, not per line.
+- A VAT rate has `valid_from` and `valid_to`. An order copies the rate valid on its date; a posted document never changes when rates change.
+- The reduced 8% rate (Decree 174/2025/NĐ-CP) applies to [31/12/2026](https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/quy-dinh-moi-nhat-ve-giam-thue-gtgt-2026-17755.html). No extension was confirmed when this was written on that same day: check the current law before seeding 2027 rates.
+- v1 issues no invoices, so VAT on an order is an estimate.
+
+## Printed vouchers
+Receipt and delivery prints follow forms 01-VT and 02-VT of Circular 99/2025/TT-BTC, in force from 01/01/2026. Only secondary sources were read: compare with the official annex before building the print layout.
+
+## Permissions
+
+| Permission | Admin | Manager | Buyer | Warehouse | Sales |
+|---|:-:|:-:|:-:|:-:|:-:|
+| `dashboard.finance` | ✓ | ✓ | | | |
+| `product.read` | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `product.write` | ✓ | ✓ | | | |
+| `product.cost` | ✓ | ✓ | ✓ | | |
+| `partner.supplier` | ✓ | ✓ | ✓ | | |
+| `partner.customer` | ✓ | ✓ | | | ✓ |
+| `purchase.read` | ✓ | ✓ | ✓ | ✓ | |
+| `purchase.create` | ✓ | ✓ | ✓ | | |
+| `purchase.approve` | ✓ | ✓ | | | |
+| `sale.read` | ✓ | ✓ | | ✓ | ✓ |
+| `sale.create` | ✓ | ✓ | | | ✓ |
+| `sale.override` | ✓ | ✓ | | | |
+| `stock.read` | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `stock.receive`, `stock.ship`, `stock.transfer`, `stock.count` | ✓ | | | ✓ | |
+| `stock.count.approve` | ✓ | ✓ | | | |
+| `user.manage`, `settings.manage` | ✓ | | | | |
+
+- The buyer role keeps ordering apart from receiving: whoever orders goods does not also confirm they arrived.
+- Scope: warehouse staff see only their warehouses; sales staff see only their own orders. Outside the scope the API answers 404.
+- Without `product.cost` the API leaves out costs and purchase prices altogether, receipts included.
+- Each document carries `allowed_actions`: `{ action, allowed, reason }`. Without the permission the action is absent and the button hidden. With `allowed: false` the button is disabled and shows the reason.
+- The API checks everything. The router and the UI only make it pleasant. In v1 the API runs in the browser, so this simulates security and does not provide it; the README must say so.
+
+## Out of v1
+Invoices, receivables, credit limits, payments, returns, price lists, batches and expiry dates, HR, payroll, accounting.

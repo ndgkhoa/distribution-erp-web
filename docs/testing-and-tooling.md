@@ -1,0 +1,39 @@
+# Testing and tooling
+
+## Tests
+
+| Level | Tool | Covers |
+|---|---|---|
+| Domain | Vitest | Every transition allowed and refused, rounding, costing, reservations |
+| API | Vitest calling the handlers | Permission, scope, rollback, idempotency, version conflict |
+| Component | Vitest, `@vue/test-utils` | Behaviour a user sees; the network is MSW, never a mocked composable |
+| Contract | Bruno | Every endpoint over HTTP, the same run against the future real API |
+| End to end | Playwright | Buy → approve → receive → sell → deliver; each role; axe on every screen |
+
+- `@vue/test-utils` is what the [Vue docs](https://vuejs.org/guide/scaling-up/testing.html) recommend; they advise caution with Testing Library.
+- A test name says the unit, the situation and the result. Arrange, act, assert.
+- Test public behaviour. Each test creates its own data; realistic values, not `foo`.
+- Properties worth proving: on hand equals the sum of movements; reserved equals the open quantity of confirmed orders; cancelling restores the quantities; nothing goes negative.
+- A bug fix starts with a failing test.
+
+## Bruno
+Bruno sends real HTTP and cannot reach a Service Worker, so the same handlers also run as a server: `mock-api/server.ts`, using `@msw/serve`.
+
+- YAML collection in `bruno/`, one folder per area, requests named `<verb> <noun>`.
+- Each area covers success, missing permission, wrong state and invalid input.
+- The base URL is an environment variable, so `distribution-erp-api` is checked by the same collection.
+
+## Docker
+Two images, one `compose.yaml`:
+
+| Service | Build | Runs |
+|---|---|---|
+| `web` | `oven/bun` builds, `nginxinc/nginx-unprivileged` serves | Static files; falls back to `index.html`; proxies `/v1` to `mock-api`, so there is no CORS |
+| `mock-api` | `node:24-alpine` | The handlers over HTTP; data is in memory and resets on restart |
+
+- In Docker the web build uses `VITE_API_MODE=http`. On Cloudflare it uses `mock`, with data in the visitor's browser.
+- Non-root users, health checks, `.dockerignore`, pinned versions.
+- `index.html` and `mockServiceWorker.js` are never cached; hashed assets are cached for a year.
+
+## Checks
+Format, lint, `vue-tsc`, unit tests, build, Knip, generated code up to date, Bruno, Playwright. Hooks run the fast ones on staged files; CI runs all of them, independent jobs in parallel. semantic-release publishes from `main`, then Cloudflare deploys.

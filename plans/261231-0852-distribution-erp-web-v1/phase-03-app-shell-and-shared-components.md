@@ -1,0 +1,29 @@
+# Phase 3: App shell and shared components
+
+**Goal:** the frame and parts every later screen reuses, so that all lists and forms look and behave alike.
+**Screens:** 1 sign in, 2 my account, 403, 404
+
+## Scope
+- Session store, one refresh for many 401s, return to the page asked for, cleared caches on sign-out.
+- Router guard on `meta.permission`; menu built from permissions; `can()`.
+- Layout: sidebar, header, breadcrumb, language, theme, small screens.
+- `DataTable`: API paging, sorting, filters in the URL, column visibility, loading, empty, no results, error.
+- Form fields: text, number, money, date, select, search-as-you-type; API errors on the field; warning for unsaved changes.
+- Page states, confirm dialog with a reason, toasts, status badge.
+
+## Steps
+1. `src/shared/api/`: refresh wrapper around `fetch`, problem → message, problem → form errors.
+2. Session store, guard, sign-in screen.
+3. Layout and menu.
+4. `DataTable` with a composable that owns the URL state.
+5. Form fields and page states.
+6. Put each reference file in `docs/file-recipes.md`.
+
+## Done when
+- [ ] Every role sees only its menu; a typed URL without permission shows 403
+- [ ] Ten parallel 401s cause one refresh; an expired session returns to the same page after sign-in
+- [ ] Reload and Back keep filters, sorting and page
+- [ ] Everything works by keyboard; axe finds nothing in light and dark
+
+## Risks
+- Building parts nobody needs. Users (phase 4) is the first real list: finish `DataTable` against it.

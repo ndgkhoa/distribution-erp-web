@@ -1,0 +1,49 @@
+# File recipes
+
+One kind of file, one shape, from the first to the last. Before writing a file, find its row, open the reference and copy its shape. If no row fits, add the row, and its path to `tools/check-structure.ts`, before the file.
+
+## Where a file goes
+`bun run structure` rejects any file in `src`, `kernel`, `mock-api`, `bruno`, `e2e` or `tools` that is not listed here.
+
+| Kind | Path | Reference |
+|---|---|---|
+| Route | `src/pages/<route>.vue` | `src/pages/index.vue` |
+| Component | `src/features/<area>/components/<two-words>.vue` | `src/features/system/components/api-status.vue` |
+| Component test | next to it, `.test.ts` | `src/features/system/components/api-status.test.ts` |
+| Composable | `src/features/<area>/composables/use-<name>.ts` | `src/features/system/composables/use-api-status.ts` |
+| Table columns | `src/features/<area>/columns/<name>-columns.ts` | first one written |
+| Form schema | `src/features/<area>/schemas/<name>-schema.ts` | first one written |
+| Shared component | `src/shared/components/<two-words>.vue` | first one written |
+| Texts | `src/shared/i18n/locales/vi.ts`, `en.ts` | same |
+| Pure domain code for both sides | `kernel/<name>.ts` | `kernel/money.ts` |
+| Aggregate | `mock-api/<area>/<noun>.ts` | the `PurchaseOrder` sample in [architecture](architecture-and-patterns.md#reference-code) |
+| Application service | `mock-api/<area>/<noun>-service.ts` | first one written |
+| Repository | `mock-api/<area>/<noun>-repository.ts` | first one written |
+| Policy | `mock-api/<area>/<noun>-policy.ts` | first one written |
+| Handlers | `mock-api/<area>/<noun>-handlers.ts` | `mock-api/system/health-handlers.ts` |
+| Bruno request | `bruno/<area>/<verb> <noun>.yml` | `bruno/system/get health.yml` |
+| Browser test | `e2e/<flow>.spec.ts` | `e2e/app-shell.spec.ts` |
+
+"First one written": whoever writes it puts its path here in the same commit. It then is the reference for the rest.
+
+## Order inside a file
+
+| Kind | Order |
+|---|---|
+| `.vue` script | imports, types, macros, state (composables, refs, computed), functions, effects (watchers, lifecycle), `defineExpose` |
+| `.vue` file | script, template, style |
+| Class | static fields, fields, constructor, factories, getters, public methods, private methods |
+| Domain file | imports, types, transition table, props interface, class |
+| Composable | imports, result type if named, one exported function: read inputs, queries, computed, functions, return |
+| Handlers | imports, one exported array named `<noun>Handlers` |
+| Test | imports, constants, builders, one `describe` per unit, `it` as "does this when that", with arrange, act and assert separated by blank lines |
+
+## Names that repeat across areas
+
+| Meaning | Name |
+|---|---|
+| List, detail, form component | `<noun>-list.vue`, `<noun>-detail.vue`, `<noun>-form.vue` |
+| Composable for a list, one record | `use-<noun>-list.ts`, `use-<noun>.ts` |
+| Operations in OpenAPI | `list<Nouns>`, `get<Noun>`, `create<Noun>`, `update<Noun>`, then the business verb: `approvePurchaseOrder` |
+| Endpoints of a business action | `POST /v1/<nouns>/{id}/<verb>` |
+| Text keys | `<area>.<screen or concept>.<text>` in camelCase |
