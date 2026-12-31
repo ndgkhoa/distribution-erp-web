@@ -1,6 +1,11 @@
 import type { HttpHandler } from 'msw/http'
 
 import type { Clock } from '#kernel/clock.ts'
+import { createProductHandlers } from '#mock-api/catalog/product-handlers.ts'
+import { createProductImageHandlers } from '#mock-api/catalog/product-image-handlers.ts'
+import { ProductImageService } from '#mock-api/catalog/product-image-service.ts'
+import { ProductService } from '#mock-api/catalog/product-service.ts'
+import { isCategoryUsed, isUnitUsed } from '#mock-api/catalog/product-usage.ts'
 import type { Database } from '#mock-api/database.ts'
 import { createProfileHandlers } from '#mock-api/identity/profile-handlers.ts'
 import { ProfileService } from '#mock-api/identity/profile-service.ts'
@@ -23,6 +28,8 @@ export function createHandlers(database: Database, clock: Clock): HttpHandler[] 
   const sessions = new SessionService(database, clock)
   const profiles = new ProfileService(database)
   const users = new UserService(database)
+  const categories = new ReferenceService(database, database.categories, isCategoryUsed)
+  const units = new ReferenceService(database, database.units, isUnitUsed)
 
   return [
     ...createHealthHandlers(),
@@ -30,14 +37,12 @@ export function createHandlers(database: Database, clock: Clock): HttpHandler[] 
     ...createProfileHandlers(sessions, profiles),
     ...createUserHandlers(sessions, users),
     ...createWarehouseHandlers(sessions, new WarehouseService(database)),
-    ...createReferenceHandlers(
-      sessions,
-      '/v1/categories',
-      new ReferenceService(database, database.categories),
-    ),
-    ...createReferenceHandlers(sessions, '/v1/units', new ReferenceService(database, database.units)),
+    ...createReferenceHandlers(sessions, '/v1/categories', categories),
+    ...createReferenceHandlers(sessions, '/v1/units', units),
     ...createVatHandlers(sessions, new VatService(database, clock)),
     ...createCompanySettingsHandlers(sessions, new CompanySettingsService(database)),
+    ...createProductHandlers(sessions, new ProductService(database)),
+    ...createProductImageHandlers(sessions, new ProductImageService(database)),
     ...createUnknownEndpointHandlers(),
   ]
 }

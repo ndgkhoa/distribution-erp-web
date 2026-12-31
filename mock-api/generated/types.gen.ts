@@ -204,6 +204,118 @@ export type WarehouseSummary = {
 
 export type Role = 'admin' | 'manager' | 'buyer' | 'warehouse' | 'sales';
 
+export type ProductStatus = 'selling' | 'stopped';
+
+export type NamedReference = {
+    id: string;
+    name: string;
+};
+
+export type UnitConversion = {
+    unit: NamedReference;
+    /**
+     * How many base units it holds.
+     */
+    factor: number;
+};
+
+export type ProductImage = {
+    id: string;
+    url: string;
+};
+
+export type Product = {
+    id: string;
+    sku: string;
+    barcode: string | null;
+    name: string;
+    category: NamedReference;
+    base_unit: NamedReference;
+    conversions: Array<UnitConversion>;
+    vat_category: NamedReference;
+    /**
+     * For one base unit, in dong, before VAT.
+     */
+    sale_price: number;
+    /**
+     * For one base unit, in dong, before VAT. Left out without `product.cost`.
+     */
+    purchase_price?: number;
+    /**
+     * In base units.
+     */
+    reorder_point: number;
+    image: ProductImage | null;
+    status: ProductStatus;
+};
+
+export type ProductPage = {
+    items: Array<Product>;
+    /**
+     * How many products match, on all pages.
+     */
+    total: number;
+};
+
+export type CreateProductRequest = {
+    sku: string;
+    barcode: string | null;
+    name: string;
+    category_id: string;
+    base_unit_id: string;
+    /**
+     * Larger units, each with the number of base units it holds.
+     */
+    conversions: Array<{
+        unit_id: string;
+        factor: number;
+    }>;
+    vat_category_id: string;
+    /**
+     * For one base unit, in dong, before VAT.
+     */
+    sale_price: number;
+    /**
+     * For one base unit, in dong, before VAT.
+     */
+    purchase_price: number;
+    /**
+     * In base units.
+     */
+    reorder_point: number;
+    image_id: string | null;
+};
+
+export type UpdateProductRequest = {
+    sku?: string;
+    barcode?: string | null;
+    name?: string;
+    category_id?: string;
+    base_unit_id?: string;
+    /**
+     * Larger units, each with the number of base units it holds.
+     */
+    conversions?: Array<{
+        unit_id: string;
+        factor: number;
+    }>;
+    vat_category_id?: string;
+    /**
+     * For one base unit, in dong, before VAT.
+     */
+    sale_price?: number;
+    /**
+     * For one base unit, in dong, before VAT.
+     */
+    purchase_price?: number;
+    /**
+     * In base units.
+     */
+    reorder_point?: number;
+    image_id?: string | null;
+    status?: ProductStatus;
+};
+
 export type Permission = 'dashboard.finance' | 'product.read' | 'product.write' | 'product.cost' | 'partner.supplier' | 'partner.customer' | 'purchase.read' | 'purchase.create' | 'purchase.approve' | 'sale.read' | 'sale.create' | 'sale.override' | 'stock.read' | 'stock.receive' | 'stock.ship' | 'stock.transfer' | 'stock.count' | 'stock.count.approve' | 'user.manage' | 'settings.manage';
 
 export type Page = number;
@@ -944,3 +1056,199 @@ export type UpdateSettingsResponses = {
 };
 
 export type UpdateSettingsResponse = UpdateSettingsResponses[keyof UpdateSettingsResponses];
+
+export type ListProductsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the name, SKU or barcode. Case and Vietnamese marks do not matter.
+         */
+        q?: string;
+        category_id?: string;
+        status?: ProductStatus;
+        /**
+         * A field, with a minus sign for descending order.
+         */
+        sort?: 'name' | '-name' | 'sku' | '-sku' | 'sale_price' | '-sale_price';
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/products';
+};
+
+export type ListProductsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListProductsError = ListProductsErrors[keyof ListProductsErrors];
+
+export type ListProductsResponses = {
+    /**
+     * One page of products.
+     */
+    200: ProductPage;
+};
+
+export type ListProductsResponse = ListProductsResponses[keyof ListProductsResponses];
+
+export type CreateProductData = {
+    body: CreateProductRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/products';
+};
+
+export type CreateProductErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CreateProductError = CreateProductErrors[keyof CreateProductErrors];
+
+export type CreateProductResponses = {
+    /**
+     * The new product.
+     */
+    201: Product;
+};
+
+export type CreateProductResponse = CreateProductResponses[keyof CreateProductResponses];
+
+export type DeleteProductData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/products/{id}';
+};
+
+export type DeleteProductErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type DeleteProductError = DeleteProductErrors[keyof DeleteProductErrors];
+
+export type DeleteProductResponses = {
+    /**
+     * The product is gone.
+     */
+    204: void;
+};
+
+export type DeleteProductResponse = DeleteProductResponses[keyof DeleteProductResponses];
+
+export type GetProductData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/products/{id}';
+};
+
+export type GetProductErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetProductError = GetProductErrors[keyof GetProductErrors];
+
+export type GetProductResponses = {
+    /**
+     * The product.
+     */
+    200: Product;
+};
+
+export type GetProductResponse = GetProductResponses[keyof GetProductResponses];
+
+export type UpdateProductData = {
+    body: UpdateProductRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/products/{id}';
+};
+
+export type UpdateProductErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdateProductError = UpdateProductErrors[keyof UpdateProductErrors];
+
+export type UpdateProductResponses = {
+    /**
+     * The changed product.
+     */
+    200: Product;
+};
+
+export type UpdateProductResponse = UpdateProductResponses[keyof UpdateProductResponses];
+
+export type UploadProductImageData = {
+    body: Blob | File;
+    path?: never;
+    query?: never;
+    url: '/v1/product-images';
+};
+
+export type UploadProductImageErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UploadProductImageError = UploadProductImageErrors[keyof UploadProductImageErrors];
+
+export type UploadProductImageResponses = {
+    /**
+     * The stored image.
+     */
+    201: ProductImage;
+};
+
+export type UploadProductImageResponse = UploadProductImageResponses[keyof UploadProductImageResponses];
+
+export type GetProductImageData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/product-images/{id}';
+};
+
+export type GetProductImageErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetProductImageError = GetProductImageErrors[keyof GetProductImageErrors];
+
+export type GetProductImageResponses = {
+    /**
+     * The image.
+     */
+    200: Blob | File;
+};
+
+export type GetProductImageResponse = GetProductImageResponses[keyof GetProductImageResponses];

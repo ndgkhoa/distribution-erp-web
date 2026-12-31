@@ -1,0 +1,796 @@
+[
+  {
+    "sku": "DU-001",
+    "barcode": "2000000000015",
+    "name": "Nước suối Hồ Mây 500 ml",
+    "category": "category-drinks",
+    "baseUnit": "unit-bottle",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 24
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 3200,
+    "salePrice": 4500,
+    "reorderPoint": 480,
+    "drawing": {
+      "shape": "bottle",
+      "color": "#38bdf8"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "DU-002",
+    "barcode": "2000000000022",
+    "name": "Nước suối Hồ Mây 1,5 l",
+    "category": "category-drinks",
+    "baseUnit": "unit-bottle",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 12
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 6500,
+    "salePrice": 9000,
+    "reorderPoint": 240,
+    "drawing": {
+      "shape": "bottle",
+      "color": "#0ea5e9"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "DU-003",
+    "barcode": "2000000000039",
+    "name": "Trà xanh Lá Non 455 ml",
+    "category": "category-drinks",
+    "baseUnit": "unit-bottle",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 24
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 6300,
+    "salePrice": 8500,
+    "reorderPoint": 480,
+    "drawing": {
+      "shape": "bottle",
+      "color": "#22c55e"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "DU-004",
+    "barcode": "2000000000046",
+    "name": "Trà đào Lá Non 455 ml",
+    "category": "category-drinks",
+    "baseUnit": "unit-bottle",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 24
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 6300,
+    "salePrice": 8500,
+    "reorderPoint": 360,
+    "drawing": {
+      "shape": "bottle",
+      "color": "#fb923c"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "DU-005",
+    "barcode": "2000000000053",
+    "name": "Nước cam Vườn Nắng 330 ml",
+    "category": "category-drinks",
+    "baseUnit": "unit-can",
+    "conversions": [
+      {
+        "unit": "unit-packet",
+        "factor": 6
+      },
+      {
+        "unit": "unit-carton",
+        "factor": 24
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 7200,
+    "salePrice": 9800,
+    "reorderPoint": 480,
+    "drawing": {
+      "shape": "can",
+      "color": "#f97316"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "DU-006",
+    "barcode": "2000000000060",
+    "name": "Nước ngọt có ga Sao Biển 330 ml",
+    "category": "category-drinks",
+    "baseUnit": "unit-can",
+    "conversions": [
+      {
+        "unit": "unit-packet",
+        "factor": 6
+      },
+      {
+        "unit": "unit-carton",
+        "factor": 24
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 6800,
+    "salePrice": 9200,
+    "reorderPoint": 720,
+    "drawing": {
+      "shape": "can",
+      "color": "#ef4444"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "DU-007",
+    "barcode": "2000000000077",
+    "name": "Nước tăng lực Đại Bàng 250 ml",
+    "category": "category-drinks",
+    "baseUnit": "unit-can",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 24
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 7900,
+    "salePrice": 10800,
+    "reorderPoint": 480,
+    "drawing": {
+      "shape": "can",
+      "color": "#eab308"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "DU-008",
+    "barcode": "2000000000084",
+    "name": "Cà phê sữa Phố Núi 180 ml",
+    "category": "category-drinks",
+    "baseUnit": "unit-can",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 24
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 8600,
+    "salePrice": 11500,
+    "reorderPoint": 240,
+    "drawing": {
+      "shape": "can",
+      "color": "#92400e"
+    },
+    "isSelling": false
+  },
+  {
+    "sku": "TP-001",
+    "barcode": "2000000000091",
+    "name": "Mì tôm chua cay Bếp Nhà 75 g",
+    "category": "category-food",
+    "baseUnit": "unit-packet",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 30
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 2900,
+    "salePrice": 3900,
+    "reorderPoint": 900,
+    "drawing": {
+      "shape": "packet",
+      "color": "#dc2626"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "TP-002",
+    "barcode": "2000000000107",
+    "name": "Mì gà nấm Bếp Nhà 75 g",
+    "category": "category-food",
+    "baseUnit": "unit-packet",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 30
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 2900,
+    "salePrice": 3900,
+    "reorderPoint": 600,
+    "drawing": {
+      "shape": "packet",
+      "color": "#ca8a04"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "TP-003",
+    "barcode": "2000000000114",
+    "name": "Phở bò ăn liền Bếp Nhà 65 g",
+    "category": "category-food",
+    "baseUnit": "unit-packet",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 30
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 4700,
+    "salePrice": 6200,
+    "reorderPoint": 300,
+    "drawing": {
+      "shape": "packet",
+      "color": "#b45309"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "TP-004",
+    "barcode": "2000000000121",
+    "name": "Miến dong Bản Mây 500 g",
+    "category": "category-food",
+    "baseUnit": "unit-packet",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 20
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 31000,
+    "salePrice": 39500,
+    "reorderPoint": 100,
+    "drawing": {
+      "shape": "packet",
+      "color": "#a3a3a3"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "TP-005",
+    "barcode": "2000000000138",
+    "name": "Bún khô Bản Mây 500 g",
+    "category": "category-food",
+    "baseUnit": "unit-packet",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 20
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 18500,
+    "salePrice": 24000,
+    "reorderPoint": 100,
+    "drawing": {
+      "shape": "packet",
+      "color": "#d6d3d1"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "TP-006",
+    "barcode": "2000000000145",
+    "name": "Cháo thịt bằm Bếp Nhà 50 g",
+    "category": "category-food",
+    "baseUnit": "unit-packet",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 50
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 3300,
+    "salePrice": 4400,
+    "reorderPoint": 300,
+    "drawing": {
+      "shape": "packet",
+      "color": "#65a30d"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "TP-007",
+    "barcode": "2000000000152",
+    "name": "Bánh quy bơ Hoa Cúc 300 g",
+    "category": "category-food",
+    "baseUnit": "unit-box",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 12
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 33000,
+    "salePrice": 42500,
+    "reorderPoint": 72,
+    "drawing": {
+      "shape": "box",
+      "color": "#f59e0b"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "GV-001",
+    "barcode": "2000000000169",
+    "name": "Nước mắm Làng Chài 500 ml",
+    "category": "category-spices",
+    "baseUnit": "unit-bottle",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 12
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 29500,
+    "salePrice": 38000,
+    "reorderPoint": 120,
+    "drawing": {
+      "shape": "bottle",
+      "color": "#b45309"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "GV-002",
+    "barcode": "2000000000176",
+    "name": "Nước tương Đậu Vàng 500 ml",
+    "category": "category-spices",
+    "baseUnit": "unit-bottle",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 12
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 14800,
+    "salePrice": 19500,
+    "reorderPoint": 120,
+    "drawing": {
+      "shape": "bottle",
+      "color": "#44403c"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "GV-003",
+    "barcode": "2000000000183",
+    "name": "Dầu ăn Hạt Nắng 1 l",
+    "category": "category-spices",
+    "baseUnit": "unit-bottle",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 12
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 39800,
+    "salePrice": 49500,
+    "reorderPoint": 180,
+    "drawing": {
+      "shape": "bottle",
+      "color": "#facc15"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "GV-004",
+    "barcode": "2000000000190",
+    "name": "Muối i-ốt Biển Xanh 500 g",
+    "category": "category-spices",
+    "baseUnit": "unit-packet",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 40
+      }
+    ],
+    "vatCategory": "vat-3-essential",
+    "purchasePrice": 4100,
+    "salePrice": 5800,
+    "reorderPoint": 200,
+    "drawing": {
+      "shape": "packet",
+      "color": "#3b82f6"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "GV-005",
+    "barcode": "2000000000206",
+    "name": "Đường trắng Mía Ngọt 1 kg",
+    "category": "category-spices",
+    "baseUnit": "unit-packet",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 20
+      }
+    ],
+    "vatCategory": "vat-3-essential",
+    "purchasePrice": 19800,
+    "salePrice": 25000,
+    "reorderPoint": 200,
+    "drawing": {
+      "shape": "packet",
+      "color": "#ec4899"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "GV-006",
+    "barcode": "2000000000213",
+    "name": "Tương ớt Lửa Đỏ 250 g",
+    "category": "category-spices",
+    "baseUnit": "unit-bottle",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 24
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 9400,
+    "salePrice": 12800,
+    "reorderPoint": 120,
+    "drawing": {
+      "shape": "bottle",
+      "color": "#dc2626"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "GV-007",
+    "barcode": "2000000000220",
+    "name": "Hạt nêm Vị Quê 400 g",
+    "category": "category-spices",
+    "baseUnit": "unit-packet",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 24
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 28500,
+    "salePrice": 36000,
+    "reorderPoint": 96,
+    "drawing": {
+      "shape": "packet",
+      "color": "#16a34a"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "SU-001",
+    "barcode": "2000000000237",
+    "name": "Sữa tươi có đường Đồi Cỏ 180 ml",
+    "category": "category-dairy",
+    "baseUnit": "unit-box",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 48
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 6200,
+    "salePrice": 7900,
+    "reorderPoint": 960,
+    "drawing": {
+      "shape": "carton",
+      "color": "#60a5fa"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "SU-002",
+    "barcode": "2000000000244",
+    "name": "Sữa tươi không đường Đồi Cỏ 180 ml",
+    "category": "category-dairy",
+    "baseUnit": "unit-box",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 48
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 6200,
+    "salePrice": 7900,
+    "reorderPoint": 960,
+    "drawing": {
+      "shape": "carton",
+      "color": "#a5b4fc"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "SU-003",
+    "barcode": "2000000000251",
+    "name": "Sữa tươi Đồi Cỏ 1 l",
+    "category": "category-dairy",
+    "baseUnit": "unit-box",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 12
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 27500,
+    "salePrice": 34500,
+    "reorderPoint": 144,
+    "drawing": {
+      "shape": "carton",
+      "color": "#2563eb"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "SU-004",
+    "barcode": "2000000000268",
+    "name": "Sữa đậu nành Hạt Mới 200 ml",
+    "category": "category-dairy",
+    "baseUnit": "unit-box",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 36
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 4300,
+    "salePrice": 5600,
+    "reorderPoint": 360,
+    "drawing": {
+      "shape": "carton",
+      "color": "#84cc16"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "SU-005",
+    "barcode": "2000000000275",
+    "name": "Sữa đặc Ông Sao 380 g",
+    "category": "category-dairy",
+    "baseUnit": "unit-can",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 48
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 19500,
+    "salePrice": 24500,
+    "reorderPoint": 144,
+    "drawing": {
+      "shape": "can",
+      "color": "#1d4ed8"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "GD-001",
+    "barcode": "2000000000282",
+    "name": "Nước rửa chén Sạch Trong 750 g",
+    "category": "category-household",
+    "baseUnit": "unit-bottle",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 12
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 21500,
+    "salePrice": 28500,
+    "reorderPoint": 96,
+    "drawing": {
+      "shape": "bottle",
+      "color": "#4ade80"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "GD-002",
+    "barcode": "2000000000299",
+    "name": "Bột giặt Trắng Tinh 3 kg",
+    "category": "category-household",
+    "baseUnit": "unit-packet",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 4
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 94000,
+    "salePrice": 119000,
+    "reorderPoint": 40,
+    "drawing": {
+      "shape": "packet",
+      "color": "#6366f1"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "GD-003",
+    "barcode": "2000000000305",
+    "name": "Nước lau sàn Hương Sớm 1 l",
+    "category": "category-household",
+    "baseUnit": "unit-bottle",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 12
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 24500,
+    "salePrice": 32000,
+    "reorderPoint": 60,
+    "drawing": {
+      "shape": "bottle",
+      "color": "#c084fc"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "GD-004",
+    "barcode": "2000000000312",
+    "name": "Giấy vệ sinh Mây Mềm 10 cuộn",
+    "category": "category-household",
+    "baseUnit": "unit-packet",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 8
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 51000,
+    "salePrice": 65000,
+    "reorderPoint": 64,
+    "drawing": null,
+    "isSelling": true
+  },
+  {
+    "sku": "GD-005",
+    "barcode": "2000000000329",
+    "name": "Túi rác Gọn Gàng 3 cuộn",
+    "category": "category-household",
+    "baseUnit": "unit-packet",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 24
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 23000,
+    "salePrice": 31000,
+    "reorderPoint": 48,
+    "drawing": null,
+    "isSelling": true
+  },
+  {
+    "sku": "CS-001",
+    "barcode": "2000000000336",
+    "name": "Kem đánh răng Bạc Hà 180 g",
+    "category": "category-personal-care",
+    "baseUnit": "unit-piece",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 36
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 24500,
+    "salePrice": 32500,
+    "reorderPoint": 108,
+    "drawing": {
+      "shape": "tube",
+      "color": "#14b8a6"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "CS-002",
+    "barcode": "2000000000343",
+    "name": "Dầu gội Bồ Kết 650 g",
+    "category": "category-personal-care",
+    "baseUnit": "unit-bottle",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 12
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 88000,
+    "salePrice": 112000,
+    "reorderPoint": 36,
+    "drawing": {
+      "shape": "bottle",
+      "color": "#581c87"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "CS-003",
+    "barcode": "2000000000350",
+    "name": "Sữa tắm Hoa Sen 850 g",
+    "category": "category-personal-care",
+    "baseUnit": "unit-bottle",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 12
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 97000,
+    "salePrice": 124000,
+    "reorderPoint": 36,
+    "drawing": {
+      "shape": "bottle",
+      "color": "#f472b6"
+    },
+    "isSelling": true
+  },
+  {
+    "sku": "CS-004",
+    "barcode": "2000000000367",
+    "name": "Xà phòng Sả Chanh 90 g",
+    "category": "category-personal-care",
+    "baseUnit": "unit-piece",
+    "conversions": [
+      {
+        "unit": "unit-carton",
+        "factor": 72
+      }
+    ],
+    "vatCategory": "vat-1-standard",
+    "purchasePrice": 9800,
+    "salePrice": 13500,
+    "reorderPoint": 144,
+    "drawing": {
+      "shape": "box",
+      "color": "#a3e635"
+    },
+    "isSelling": true
+  }
+]

@@ -149,6 +149,79 @@ export const zUpdateUserRequest = z.object({
     status: zUserStatus.optional()
 });
 
+export const zProductStatus = z.enum(['selling', 'stopped']);
+
+export const zNamedReference = z.object({
+    id: z.string(),
+    name: z.string()
+});
+
+export const zUnitConversion = z.object({
+    unit: zNamedReference,
+    factor: z.int()
+});
+
+export const zProductImage = z.object({
+    id: z.string(),
+    url: z.string()
+});
+
+export const zProduct = z.object({
+    id: z.string(),
+    sku: z.string(),
+    barcode: z.string().nullable(),
+    name: z.string(),
+    category: zNamedReference,
+    base_unit: zNamedReference,
+    conversions: z.array(zUnitConversion),
+    vat_category: zNamedReference,
+    sale_price: z.int(),
+    purchase_price: z.int().optional(),
+    reorder_point: z.int(),
+    image: zProductImage.nullable(),
+    status: zProductStatus
+});
+
+export const zProductPage = z.object({
+    items: z.array(zProduct),
+    total: z.int()
+});
+
+export const zCreateProductRequest = z.object({
+    sku: z.string().regex(/^[A-Z0-9][A-Z0-9-]{1,29}$/),
+    barcode: z.string().regex(/^\d{8,14}$/).nullable(),
+    name: z.string().min(1).max(150).regex(/\S/),
+    category_id: z.string().min(1),
+    base_unit_id: z.string().min(1),
+    conversions: z.array(z.object({
+        unit_id: z.string().min(1),
+        factor: z.int().gte(2).lte(100000)
+    })).max(5),
+    vat_category_id: z.string().min(1),
+    sale_price: z.int().gte(0).lte(1000000000),
+    purchase_price: z.int().gte(0).lte(1000000000),
+    reorder_point: z.int().gte(0).lte(1000000),
+    image_id: z.string().nullable()
+});
+
+export const zUpdateProductRequest = z.object({
+    sku: z.string().regex(/^[A-Z0-9][A-Z0-9-]{1,29}$/).optional(),
+    barcode: z.string().regex(/^\d{8,14}$/).nullish(),
+    name: z.string().min(1).max(150).regex(/\S/).optional(),
+    category_id: z.string().min(1).optional(),
+    base_unit_id: z.string().min(1).optional(),
+    conversions: z.array(z.object({
+        unit_id: z.string().min(1),
+        factor: z.int().gte(2).lte(100000)
+    })).max(5).optional(),
+    vat_category_id: z.string().min(1).optional(),
+    sale_price: z.int().gte(0).lte(1000000000).optional(),
+    purchase_price: z.int().gte(0).lte(1000000000).optional(),
+    reorder_point: z.int().gte(0).lte(1000000).optional(),
+    image_id: z.string().nullish(),
+    status: zProductStatus.optional()
+});
+
 export const zPermission = z.enum([
     'dashboard.finance',
     'product.read',
@@ -411,3 +484,76 @@ export const zUpdateSettingsBody = zSettings;
  * The new limits.
  */
 export const zUpdateSettingsResponse = zSettings;
+
+export const zListProductsQuery = z.object({
+    q: z.string().max(100).optional(),
+    category_id: z.string().optional(),
+    status: zProductStatus.optional(),
+    sort: z.enum([
+        'name',
+        '-name',
+        'sku',
+        '-sku',
+        'sale_price',
+        '-sale_price'
+    ]).optional().default('name'),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of products.
+ */
+export const zListProductsResponse = zProductPage;
+
+export const zCreateProductBody = zCreateProductRequest;
+
+/**
+ * The new product.
+ */
+export const zCreateProductResponse = zProduct;
+
+export const zDeleteProductPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The product is gone.
+ */
+export const zDeleteProductResponse = z.void();
+
+export const zGetProductPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The product.
+ */
+export const zGetProductResponse = zProduct;
+
+export const zUpdateProductBody = zUpdateProductRequest;
+
+export const zUpdateProductPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed product.
+ */
+export const zUpdateProductResponse = zProduct;
+
+export const zUploadProductImageBody = z.string();
+
+/**
+ * The stored image.
+ */
+export const zUploadProductImageResponse = zProductImage;
+
+export const zGetProductImagePath = z.object({
+    id: z.string()
+});
+
+/**
+ * The image.
+ */
+export const zGetProductImageResponse = z.string();

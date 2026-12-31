@@ -1,6 +1,6 @@
 # Phase 4: Settings, catalogue, partners, users
 
-**Status:** In progress (6/11)
+**Status:** In progress (7/14)
 
 **Goal:** the records that documents refer to.
 **Screens:** 4–6 products, 18–19 partners, 20 users, 30 settings
@@ -24,7 +24,10 @@ For each area: contract → service → handlers → Bruno → screens. Plain re
 - [x] Users: create an account and reset a password, with a temporary password that must be replaced
 - [x] Settings: warehouses, categories, units, VAT rates over time, limits
 - [x] Settings: delete what nothing uses, confirm before a warehouse goes out of use, row actions in a menu
-- [ ] Products; a category or unit on a product counts as used and cannot be deleted
+- [x] Products, API: search, create, change, stop, delete, image; a category or unit on a product cannot be deleted
+- [ ] Products, list: search, category and status filters, image
+- [ ] Products, form: units, prices, VAT, image
+- [ ] Products, detail
 - [ ] Partners
 
 ## Done when

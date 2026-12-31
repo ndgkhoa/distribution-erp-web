@@ -11,15 +11,19 @@ import type { Actor } from '#mock-api/identity/actor.ts'
 import type { ReferenceRecord } from '#mock-api/settings/reference-record.ts'
 import { requireUniqueName } from '#mock-api/settings/unique-name.ts'
 
+type UsageCheck = (database: Database, id: string) => Promise<boolean>
+
 const COLLATOR = new Intl.Collator('vi')
 
 export class ReferenceService {
   private readonly database: Database
   private readonly table: Table<ReferenceRecord, string>
+  private readonly isUsed: UsageCheck
 
-  constructor(database: Database, table: Table<ReferenceRecord, string>) {
+  constructor(database: Database, table: Table<ReferenceRecord, string>, isUsed: UsageCheck) {
     this.database = database
     this.table = table
+    this.isUsed = isUsed
   }
 
   async list(): Promise<ReferenceBody[]> {
@@ -48,6 +52,7 @@ export class ReferenceService {
 
     await this.database.transact(async () => {
       if (!(await this.table.get(id))) throw new DomainError('not_found')
+      if (await this.isUsed(this.database, id)) throw new DomainError('record_in_use')
       await this.table.delete(id)
     })
   }

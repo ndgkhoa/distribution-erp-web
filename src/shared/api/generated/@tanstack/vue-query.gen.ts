@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { client } from '../client.gen';
-import { addVatRate, changePassword, createCategory, createSession, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deleteUnit, deleteVatRate, deleteWarehouse, getHealth, getMe, getSettings, listCategories, listUnits, listUsers, listVatCategories, listWarehouses, type Options, refreshSession, resetUserPassword, updateCategory, updateSettings, updateUnit, updateUser, updateVatRate, updateWarehouse } from '../sdk.gen';
-import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse } from '../types.gen';
+import { addVatRate, changePassword, createCategory, createProduct, createSession, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deleteProduct, deleteUnit, deleteVatRate, deleteWarehouse, getHealth, getMe, getProduct, getProductImage, getSettings, listCategories, listProducts, listUnits, listUsers, listVatCategories, listWarehouses, type Options, refreshSession, resetUserPassword, updateCategory, updateProduct, updateSettings, updateUnit, updateUser, updateVatRate, updateWarehouse, uploadProductImage } from '../sdk.gen';
+import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeleteProductData, DeleteProductError, DeleteProductResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetProductData, GetProductError, GetProductImageData, GetProductImageError, GetProductImageResponse, GetProductResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListProductsData, ListProductsError, ListProductsResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse, UploadProductImageData, UploadProductImageError, UploadProductImageResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -665,3 +665,187 @@ export const updateSettingsMutation = (options?: Partial<Options<UpdateSettingsD
     };
     return mutationOptions;
 };
+
+export const listProductsQueryKey = (options?: Options<ListProductsData>) => createQueryKey('listProducts', options);
+
+/**
+ * List products
+ *
+ * Needs `product.read`. Without `product.cost` no product has a `purchase_price`.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listProductsOptions = (options?: Options<ListProductsData>) => queryOptions<ListProductsResponse, ListProductsError, ListProductsResponse, ReturnType<typeof listProductsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listProducts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listProductsQueryKey(options)
+});
+
+export const listProductsInfiniteQueryKey = (options?: Options<ListProductsData>): QueryKey<Options<ListProductsData>> => createQueryKey('listProducts', options, true);
+
+/**
+ * List products
+ *
+ * Needs `product.read`. Without `product.cost` no product has a `purchase_price`.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listProductsInfiniteOptions = (options?: Options<ListProductsData>) => {
+    const opts = infiniteQueryOptions<ListProductsResponse, ListProductsError, InfiniteData<ListProductsResponse>, QueryKey<Options<ListProductsData>>, number | Pick<QueryKey<Options<ListProductsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListProductsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listProducts({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listProductsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Create a product
+ *
+ * Needs `product.write`.
+ *
+ * Error codes: validation_failed (400; `sku` or `barcode` with `already_used`, `category_id`, `base_unit_id`, `vat_category_id` or `conversions` with `not_available`, `conversions` with `unit_repeated`, `image_id` with `not_available`), forbidden (403).
+ */
+export const createProductMutation = (options?: Partial<Options<CreateProductData>>): UseMutationOptions<CreateProductResponse, CreateProductError, Options<CreateProductData>> => {
+    const mutationOptions: UseMutationOptions<CreateProductResponse, CreateProductError, Options<CreateProductData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createProduct({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a product that nothing uses
+ *
+ * Needs `product.write`. A used one can only be stopped.
+ *
+ * Error codes: forbidden (403), not_found (404), record_in_use (422).
+ */
+export const deleteProductMutation = (options?: Partial<Options<DeleteProductData>>): UseMutationOptions<DeleteProductResponse, DeleteProductError, Options<DeleteProductData>> => {
+    const mutationOptions: UseMutationOptions<DeleteProductResponse, DeleteProductError, Options<DeleteProductData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteProduct({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getProductQueryKey = (options: Options<GetProductData>) => createQueryKey('getProduct', options);
+
+/**
+ * Read one product
+ *
+ * Needs `product.read`.
+ *
+ * Error codes: forbidden (403), not_found (404).
+ */
+export const getProductOptions = (options: Options<GetProductData>) => queryOptions<GetProductResponse, GetProductError, GetProductResponse, ReturnType<typeof getProductQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getProduct({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getProductQueryKey(options)
+});
+
+/**
+ * Change a product, stop or resume selling it
+ *
+ * Needs `product.write`. Changes only the fields that are sent.
+ *
+ * Error codes: as for creating a product, and not_found (404).
+ */
+export const updateProductMutation = (options?: Partial<Options<UpdateProductData>>): UseMutationOptions<UpdateProductResponse, UpdateProductError, Options<UpdateProductData>> => {
+    const mutationOptions: UseMutationOptions<UpdateProductResponse, UpdateProductError, Options<UpdateProductData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateProduct({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Upload an image, to be named by a product
+ *
+ * Needs `product.write`. The body is the file: JPEG, PNG or WebP, at most 2 MB. The API recognises the format from the content.
+ *
+ * Error codes: forbidden (403), image_too_large (422), image_format_unsupported (422).
+ */
+export const uploadProductImageMutation = (options?: Partial<Options<UploadProductImageData>>): UseMutationOptions<UploadProductImageResponse, UploadProductImageError, Options<UploadProductImageData>> => {
+    const mutationOptions: UseMutationOptions<UploadProductImageResponse, UploadProductImageError, Options<UploadProductImageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await uploadProductImage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getProductImageQueryKey = (options: Options<GetProductImageData>) => createQueryKey('getProductImage', options);
+
+/**
+ * Read an image
+ *
+ * Public, so that a page can show it with a plain address. An address never changes its content.
+ *
+ * Error codes: not_found (404).
+ */
+export const getProductImageOptions = (options: Options<GetProductImageData>) => queryOptions<GetProductImageResponse, GetProductImageError, GetProductImageResponse, ReturnType<typeof getProductImageQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getProductImage({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getProductImageQueryKey(options)
+});

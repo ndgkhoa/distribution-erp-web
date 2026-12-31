@@ -114,6 +114,13 @@ Moving average per product and warehouse ([ERPNext](https://docs.frappe.io/erpne
 ## Units
 Stock is kept in the base unit, as whole numbers. A product may have a purchase or sales unit with a conversion factor: 1 thùng = 24 chai. Documents store the unit, the factor at that time and the base quantity.
 
+## Products
+- The SKU is unique, in capital letters, digits and hyphens. A barcode is optional and unique.
+- Prices are for one base unit, whole dong, before VAT. The purchase price is only a starting value for a purchase order; costs come from receipts.
+- A product that is no longer sold is stopped, and can be sold again. Deleting is for one that nothing uses.
+- A category or unit taken out of use stays on the products that have it, and cannot be chosen for others.
+- One optional image: JPEG, PNG or WebP, at most 2 MB. Image addresses are public and cannot be guessed; they carry nothing but the picture.
+
 ## Money and VAT
 - VND, whole dong, rounded half up.
 - Line amount = quantity × unit price × (1 − discount), then rounded.

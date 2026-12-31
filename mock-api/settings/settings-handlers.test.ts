@@ -67,6 +67,17 @@ describe.each(['/v1/categories', '/v1/units', '/v1/warehouses'])('DELETE %s', (p
   })
 })
 
+describe('records that products use', () => {
+  it.each(['/v1/categories/category-drinks', '/v1/units/unit-bottle', '/v1/units/unit-carton'])(
+    'keeps %s',
+    async (path) => {
+      const response = await send('DELETE', path)
+
+      expect(zProblem.parse(await response.json()).code).toBe('record_in_use')
+    },
+  )
+})
+
 describe('/v1/warehouses', () => {
   it('keeps a warehouse that users work in', async () => {
     const response = await send('DELETE', '/v1/warehouses/wh-hcm')

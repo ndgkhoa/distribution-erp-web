@@ -1,0 +1,29 @@
+info:
+  name: update product sku taken
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: '{{baseUrl}}/v1/products/product-du-001'
+  auth:
+    type: bearer
+    token: '{{catalogAccessToken}}'
+  body:
+    type: json
+    data: |-
+      {
+        "sku": "DU-002"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("names the SKU field", function() {
+          expect(res.status).to.equal(400);
+          expect(res.body.errors[0].field).to.equal("sku");
+        });
+
+settings:
+  encodeUrl: true

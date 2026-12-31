@@ -40,7 +40,7 @@ export class TestApi {
     const headers = new Headers({ 'Content-Type': 'application/json' })
     if (options.token) headers.set('Authorization', `Bearer ${options.token}`)
     if (options.cookie) headers.set('Cookie', options.cookie)
-    const body = options.body === undefined ? null : JSON.stringify(options.body)
+    const body = toRequestBody(options.body)
 
     const request = new Request(new URL(path, BASE_URL), { method, headers, body })
     const response = await getResponse(this.handlers, request, { baseUrl: BASE_URL })
@@ -51,4 +51,9 @@ export class TestApi {
   async signIn(email: string, password = SAMPLE_PASSWORD): Promise<Response> {
     return this.send('POST', '/v1/sessions', { body: { email, password } })
   }
+}
+
+function toRequestBody(body: unknown): BodyInit | null {
+  if (body === undefined) return null
+  return body instanceof ArrayBuffer ? body : JSON.stringify(body)
 }

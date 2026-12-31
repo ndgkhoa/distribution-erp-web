@@ -15,6 +15,8 @@ tags:
     description: Sessions and the signed-in user.
   - name: settings
     description: Warehouses, units, categories, VAT and limits.
+  - name: catalog
+    description: Products and their images.
   - name: system
     description: The state of the service itself.
 paths:
@@ -643,6 +645,194 @@ paths:
                 $ref: '#/components/schemas/Settings'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/products:
+    get:
+      operationId: listProducts
+      tags: [catalog]
+      summary: List products
+      description: |-
+        Needs `product.read`. Without `product.cost` no product has a `purchase_price`.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the name, SKU or barcode. Case and Vietnamese marks do not matter.
+          schema:
+            type: string
+            maxLength: 100
+        - name: category_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ProductStatus'
+        - name: sort
+          in: query
+          description: A field, with a minus sign for descending order.
+          schema:
+            type: string
+            enum: [name, -name, sku, -sku, sale_price, -sale_price]
+            default: name
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of products.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createProduct
+      tags: [catalog]
+      summary: Create a product
+      description: |-
+        Needs `product.write`.
+
+        Error codes: validation_failed (400; `sku` or `barcode` with `already_used`, `category_id`, `base_unit_id`, `vat_category_id` or `conversions` with `not_available`, `conversions` with `unit_repeated`, `image_id` with `not_available`), forbidden (403).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+      responses:
+        '201':
+          description: The new product.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/products/{id}:
+    get:
+      operationId: getProduct
+      tags: [catalog]
+      summary: Read one product
+      description: |-
+        Needs `product.read`.
+
+        Error codes: forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The product.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateProduct
+      tags: [catalog]
+      summary: Change a product, stop or resume selling it
+      description: |-
+        Needs `product.write`. Changes only the fields that are sent.
+
+        Error codes: as for creating a product, and not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductRequest'
+      responses:
+        '200':
+          description: The changed product.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteProduct
+      tags: [catalog]
+      summary: Delete a product that nothing uses
+      description: |-
+        Needs `product.write`. A used one can only be stopped.
+
+        Error codes: forbidden (403), not_found (404), record_in_use (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: The product is gone.
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/product-images:
+    post:
+      operationId: uploadProductImage
+      tags: [catalog]
+      summary: Upload an image, to be named by a product
+      description: |-
+        Needs `product.write`. The body is the file: JPEG, PNG or WebP, at most 2 MB. The API recognises the format from the content.
+
+        Error codes: forbidden (403), image_too_large (422), image_format_unsupported (422).
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          description: The stored image.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/product-images/{id}:
+    get:
+      operationId: getProductImage
+      tags: [catalog]
+      security: []
+      summary: Read an image
+      description: |-
+        Public, so that a page can show it with a plain address. An address never changes its content.
+
+        Error codes: not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The image.
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     Page:
@@ -991,6 +1181,222 @@ components:
     Role:
       type: string
       enum: [admin, manager, buyer, warehouse, sales]
+    ProductStatus:
+      type: string
+      enum: [selling, stopped]
+    NamedReference:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    UnitConversion:
+      type: object
+      required: [unit, factor]
+      properties:
+        unit:
+          $ref: '#/components/schemas/NamedReference'
+        factor:
+          type: integer
+          description: How many base units it holds.
+    ProductImage:
+      type: object
+      required: [id, url]
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+    Product:
+      type: object
+      required:
+        [
+          id,
+          sku,
+          barcode,
+          name,
+          category,
+          base_unit,
+          conversions,
+          vat_category,
+          sale_price,
+          reorder_point,
+          image,
+          status,
+        ]
+      properties:
+        id:
+          type: string
+        sku:
+          type: string
+        barcode:
+          type: [string, 'null']
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/NamedReference'
+        base_unit:
+          $ref: '#/components/schemas/NamedReference'
+        conversions:
+          type: array
+          items:
+            $ref: '#/components/schemas/UnitConversion'
+        vat_category:
+          $ref: '#/components/schemas/NamedReference'
+        sale_price:
+          type: integer
+          description: For one base unit, in dong, before VAT.
+        purchase_price:
+          type: integer
+          description: For one base unit, in dong, before VAT. Left out without `product.cost`.
+        reorder_point:
+          type: integer
+          description: In base units.
+        image:
+          oneOf:
+            - $ref: '#/components/schemas/ProductImage'
+            - type: 'null'
+        status:
+          $ref: '#/components/schemas/ProductStatus'
+    ProductPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        total:
+          type: integer
+          description: How many products match, on all pages.
+    CreateProductRequest:
+      type: object
+      required:
+        [
+          sku,
+          barcode,
+          name,
+          category_id,
+          base_unit_id,
+          conversions,
+          vat_category_id,
+          sale_price,
+          purchase_price,
+          reorder_point,
+          image_id,
+        ]
+      properties:
+        sku:
+          type: string
+          pattern: '^[A-Z0-9][A-Z0-9-]{1,29}$'
+        barcode:
+          type: [string, 'null']
+          pattern: '^\d{8,14}$'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: '\S'
+        category_id:
+          type: string
+          minLength: 1
+        base_unit_id:
+          type: string
+          minLength: 1
+        conversions:
+          type: array
+          description: Larger units, each with the number of base units it holds.
+          maxItems: 5
+          items:
+            type: object
+            required: [unit_id, factor]
+            properties:
+              unit_id:
+                type: string
+                minLength: 1
+              factor:
+                type: integer
+                minimum: 2
+                maximum: 100000
+        vat_category_id:
+          type: string
+          minLength: 1
+        sale_price:
+          type: integer
+          description: For one base unit, in dong, before VAT.
+          minimum: 0
+          maximum: 1000000000
+        purchase_price:
+          type: integer
+          description: For one base unit, in dong, before VAT.
+          minimum: 0
+          maximum: 1000000000
+        reorder_point:
+          type: integer
+          description: In base units.
+          minimum: 0
+          maximum: 1000000
+        image_id:
+          type: [string, 'null']
+    UpdateProductRequest:
+      type: object
+      properties:
+        sku:
+          type: string
+          pattern: '^[A-Z0-9][A-Z0-9-]{1,29}$'
+        barcode:
+          type: [string, 'null']
+          pattern: '^\d{8,14}$'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: '\S'
+        category_id:
+          type: string
+          minLength: 1
+        base_unit_id:
+          type: string
+          minLength: 1
+        conversions:
+          type: array
+          description: Larger units, each with the number of base units it holds.
+          maxItems: 5
+          items:
+            type: object
+            required: [unit_id, factor]
+            properties:
+              unit_id:
+                type: string
+                minLength: 1
+              factor:
+                type: integer
+                minimum: 2
+                maximum: 100000
+        vat_category_id:
+          type: string
+          minLength: 1
+        sale_price:
+          type: integer
+          description: For one base unit, in dong, before VAT.
+          minimum: 0
+          maximum: 1000000000
+        purchase_price:
+          type: integer
+          description: For one base unit, in dong, before VAT.
+          minimum: 0
+          maximum: 1000000000
+        reorder_point:
+          type: integer
+          description: In base units.
+          minimum: 0
+          maximum: 1000000
+        image_id:
+          type: [string, 'null']
+        status:
+          $ref: '#/components/schemas/ProductStatus'
     Permission:
       type: string
       enum:
