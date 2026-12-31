@@ -37,6 +37,9 @@ test('a buyer orders and a manager approves', async ({ page }) => {
   await expect(page.getByText('Thêm ít nhất một sản phẩm')).toBeVisible()
 
   await fillOrder(page)
+  await page.getByLabel(`Chiết khấu % của ${WATER}`).fill('200')
+  await page.getByRole('button', { name: 'Lưu đơn' }).click()
+  await expect(page.getByLabel(`Chiết khấu % của ${WATER}`)).toHaveAttribute('aria-invalid', 'true')
   await page.getByLabel(`Chiết khấu % của ${WATER}`).fill('2,5')
   await expect(page.getByText('748.800 đ').first()).toBeVisible()
   await page.getByRole('button', { name: 'Lưu đơn' }).click()

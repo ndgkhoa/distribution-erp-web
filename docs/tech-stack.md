@@ -39,7 +39,7 @@ Installed together, generated, type-checked and built in a scratch project on 20
 
 **TanStack Query.** Pass options as a `computed` so the key follows its refs; `placeholderData: keepPreviousData` when paging. Use the generated `…Options()` and `…QueryKey()`; never write a key by hand.
 
-**TanStack Form.** Take the field component out with `const { Field } = form`; `<form.Field>` in a template is rewritten by the casing rule and breaks. Zod 4 schemas go straight into `validators`; `@tanstack/zod-form-adapter` is obsolete. Lines use `mode="array"` with `pushValue` and `removeValue`. API field errors return from `onSubmitAsync` as `{ fields: { 'lines[0].quantity': '…' } }`. Do not use VeeValidate: its Zod adapter needs Zod 3.
+**TanStack Form.** Take the field component out with `const { Field } = form`; `<form.Field>` in a template is rewritten by the casing rule and breaks. Zod 4 schemas go straight into `validators`. A form whose field holds a list passes `validateForm(schema)` instead: a schema puts the error on `lines[0]`, a field the form never mounted, and the stale error then blocks every later save. No adapter is needed; `@tanstack/zod-form-adapter` is obsolete. Lines use `mode="array"` with `pushValue` and `removeValue`. API field errors return from `onSubmitAsync` as `{ fields: { 'lines[0].quantity': '…' } }`. Do not use VeeValidate: its Zod adapter needs Zod 3.
 
 **Hey API.** Plugins: `@hey-api/client-fetch`, `@tanstack/vue-query`, `zod`. Auth goes in `client.interceptors`. Do not use `openapi-typescript`: it declares support for TypeScript 5 only.
 

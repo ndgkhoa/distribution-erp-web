@@ -17,6 +17,7 @@ import SelectField from '@/shared/components/select-field.vue'
 import TextField from '@/shared/components/text-field.vue'
 import { useFieldError } from '@/shared/composables/use-field-error'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
+import { validateForm } from '@/shared/lib/validate-form'
 
 const props = defineProps<{ partner?: Partner | undefined; isSaving: boolean; error: unknown }>()
 const emit = defineEmits<{ save: [request: CreatePartnerRequest]; cancel: [] }>()
@@ -27,7 +28,7 @@ const { toFieldError, toApiFieldError, hasFieldErrors } = useFieldError()
 const { roleOptions } = usePartnerRoles()
 const form = useForm({
   defaultValues: toFormValues(props.partner),
-  validators: { onSubmit: zPartnerForm },
+  validators: { onSubmit: validateForm(zPartnerForm) },
   onSubmit: ({ value }) => {
     emit('save', toPartnerRequest(value))
   },

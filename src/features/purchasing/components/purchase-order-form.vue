@@ -20,6 +20,7 @@ import TextField from '@/shared/components/text-field.vue'
 import { useFieldError } from '@/shared/composables/use-field-error'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
 import { useWarehouseOptions } from '@/shared/composables/use-warehouse-options'
+import { validateForm } from '@/shared/lib/validate-form'
 import { toLocalDate } from '#kernel/local-date.ts'
 
 const props = defineProps<{
@@ -36,7 +37,7 @@ const { toFieldError, toApiFieldError, hasFieldErrors } = useFieldError()
 const { allWarehouseOptions } = useWarehouseOptions()
 const form = useForm({
   defaultValues: toOrderFormValues(props.order),
-  validators: { onSubmit: zPurchaseOrderForm },
+  validators: { onSubmit: validateForm(zPurchaseOrderForm) },
   onSubmit: ({ value }) => {
     emit('save', toOrderRequest(value))
   },

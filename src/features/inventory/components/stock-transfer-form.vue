@@ -19,6 +19,7 @@ import { useCurrentUser } from '@/shared/composables/use-current-user'
 import { useFieldError } from '@/shared/composables/use-field-error'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
 import { useWarehouseOptions } from '@/shared/composables/use-warehouse-options'
+import { validateForm } from '@/shared/lib/validate-form'
 
 const props = defineProps<{ transfer?: StockTransfer | undefined; isSaving: boolean; error: unknown }>()
 const emit = defineEmits<{ save: [request: StockTransferRequest]; cancel: [] }>()
@@ -30,7 +31,7 @@ const { toFieldError, toApiFieldError, hasFieldErrors } = useFieldError()
 const { warehouseOptions, allWarehouseOptions } = useWarehouseOptions()
 const form = useForm({
   defaultValues: toTransferFormValues(props.transfer, user.value?.warehouses[0]?.id ?? ''),
-  validators: { onSubmit: zStockTransferForm },
+  validators: { onSubmit: validateForm(zStockTransferForm) },
   onSubmit: ({ value }) => {
     emit('save', toTransferRequest(value))
   },

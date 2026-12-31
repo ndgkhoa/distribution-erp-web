@@ -20,7 +20,11 @@ async function planTransfer(page: Page, quantity: string): Promise<void> {
   await page.getByRole('option', { name: 'Kho Long Biên' }).click()
   await page.getByRole('combobox', { name: 'Tìm sản phẩm để thêm' }).fill('nuoc suoi')
   await page.getByRole('option', { name: WATER }).click()
-  await page.getByLabel(`Số lượng chuyển của ${WATER}`).fill(quantity)
+  const field = page.getByLabel(`Số lượng chuyển của ${WATER}`)
+  await field.fill('0')
+  await page.getByRole('button', { name: 'Lưu phiếu' }).click()
+  await expect(field).toHaveAttribute('aria-invalid', 'true')
+  await field.fill(quantity)
   await page.getByRole('button', { name: 'Lưu phiếu' }).click()
   await expect(page.getByRole('heading', { name: /^TF-/ })).toBeVisible()
 }

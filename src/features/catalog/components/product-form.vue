@@ -16,6 +16,7 @@ import SelectField from '@/shared/components/select-field.vue'
 import TextField from '@/shared/components/text-field.vue'
 import { useFieldError } from '@/shared/composables/use-field-error'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
+import { validateForm } from '@/shared/lib/validate-form'
 
 const props = defineProps<{
   product?: Product | undefined
@@ -30,7 +31,7 @@ const { toMessage } = useProblemMessage()
 const { toFieldError, toApiFieldError, hasFieldErrors } = useFieldError()
 const form = useForm({
   defaultValues: toFormValues(props.product),
-  validators: { onSubmit: zProductForm },
+  validators: { onSubmit: validateForm(zProductForm) },
   onSubmit: ({ value }) => {
     emit('save', toProductRequest(value))
   },
