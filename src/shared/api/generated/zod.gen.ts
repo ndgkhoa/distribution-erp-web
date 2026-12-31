@@ -37,6 +37,8 @@ export const zChangePasswordRequest = z.object({
     new_password: z.string().min(12).max(128)
 });
 
+export const zUserStatus = z.enum(['active', 'locked']);
+
 export const zWarehouseSummary = z.object({
     id: z.string(),
     code: z.string(),
@@ -50,6 +52,26 @@ export const zRole = z.enum([
     'warehouse',
     'sales'
 ]);
+
+export const zUser = z.object({
+    id: z.string(),
+    email: z.string(),
+    full_name: z.string(),
+    role: zRole,
+    status: zUserStatus,
+    warehouses: z.array(zWarehouseSummary)
+});
+
+export const zUserPage = z.object({
+    items: z.array(zUser),
+    total: z.int()
+});
+
+export const zUpdateUserRequest = z.object({
+    role: zRole.optional(),
+    warehouse_ids: z.array(z.string()).optional(),
+    status: zUserStatus.optional()
+});
 
 export const zPermission = z.enum([
     'dashboard.finance',
@@ -82,6 +104,10 @@ export const zMe = z.object({
     permissions: z.array(zPermission),
     warehouses: z.array(zWarehouseSummary)
 });
+
+export const zPage = z.int().gte(1).default(1);
+
+export const zPageSize = z.int().gte(1).lte(100).default(20);
 
 /**
  * The API is up.
@@ -116,3 +142,35 @@ export const zChangePasswordBody = zChangePasswordRequest;
  * The password is changed.
  */
 export const zChangePasswordResponse = z.void();
+
+export const zListUsersQuery = z.object({
+    q: z.string().max(100).optional(),
+    role: zRole.optional(),
+    status: zUserStatus.optional(),
+    sort: z.enum([
+        'full_name',
+        '-full_name',
+        'email',
+        '-email',
+        'role',
+        '-role'
+    ]).optional().default('full_name'),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of users.
+ */
+export const zListUsersResponse = zUserPage;
+
+export const zUpdateUserBody = zUpdateUserRequest;
+
+export const zUpdateUserPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed user.
+ */
+export const zUpdateUserResponse = zUser;

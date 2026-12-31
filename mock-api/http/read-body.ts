@@ -1,11 +1,10 @@
 import type { z } from 'zod'
 
+import { parseInput } from '#mock-api/http/parse-input.ts'
 import { ValidationError } from '#mock-api/http/problem.ts'
 
 export async function readBody<Body>(request: Request, schema: z.ZodType<Body>): Promise<Body> {
-  const result = schema.safeParse(await readJson(request))
-  if (result.success) return result.data
-  throw new ValidationError(result.error.issues.map(({ path, code }) => ({ field: toFieldPath(path), code })))
+  return parseInput(await readJson(request), schema)
 }
 
 async function readJson(request: Request): Promise<unknown> {
@@ -14,11 +13,4 @@ async function readJson(request: Request): Promise<unknown> {
   } catch {
     throw new ValidationError([{ field: '', code: 'invalid_json' }])
   }
-}
-
-function toFieldPath(path: readonly PropertyKey[]): string {
-  return path.reduce<string>((field, key) => {
-    if (typeof key === 'number') return `${field}[${key}]`
-    return field ? `${field}.${String(key)}` : String(key)
-  }, '')
 }

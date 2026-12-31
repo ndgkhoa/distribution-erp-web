@@ -1,0 +1,29 @@
+info:
+  name: update user lock self
+  type: http
+  seq: 13
+
+http:
+  method: PATCH
+  url: '{{baseUrl}}/v1/users/user-admin'
+  auth:
+    type: bearer
+    token: '{{adminAccessToken}}'
+  body:
+    type: json
+    data: |-
+      {
+        "status": "locked"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("refuses to lock the signed-in user", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.code).to.equal("self_change_forbidden");
+        });
+
+settings:
+  encodeUrl: true

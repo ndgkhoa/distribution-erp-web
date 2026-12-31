@@ -152,5 +152,10 @@ Receipt and delivery prints follow forms 01-VT and 02-VT of Circular 99/2025/TT-
 - Each document carries `allowed_actions`: `{ action, allowed, reason }`. Without the permission the action is absent and the button hidden. With `allowed: false` the button is disabled and shows the reason.
 - The API checks everything. The router and the UI only make it pleasant. In v1 the API runs in the browser, so this simulates security and does not provide it; the README must say so.
 
+## Users
+- An administrator changes the role, the warehouses and the lock of others, never their own role or lock. So at least one administrator always remains.
+- Warehouse staff need at least one storage warehouse. For other roles the list is empty, because they are not limited.
+- Locking ends every session at once. A changed role applies from the next request.
+
 ## Out of v1
 Invoices, receivables, credit limits, payments, returns, price lists, batches and expiry dates, HR, payroll, accounting.

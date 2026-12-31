@@ -68,6 +68,37 @@ export type Me = {
     warehouses: Array<WarehouseSummary>;
 };
 
+export type UserStatus = 'active' | 'locked';
+
+export type User = {
+    id: string;
+    email: string;
+    full_name: string;
+    role: Role;
+    status: UserStatus;
+    /**
+     * The warehouses the user is limited to; empty when the role is not limited.
+     */
+    warehouses: Array<WarehouseSummary>;
+};
+
+export type UserPage = {
+    items: Array<User>;
+    /**
+     * How many users match, on all pages.
+     */
+    total: number;
+};
+
+export type UpdateUserRequest = {
+    role?: Role;
+    /**
+     * Kept only for a role that is limited to warehouses.
+     */
+    warehouse_ids?: Array<string>;
+    status?: UserStatus;
+};
+
 export type WarehouseSummary = {
     id: string;
     code: string;
@@ -77,6 +108,10 @@ export type WarehouseSummary = {
 export type Role = 'admin' | 'manager' | 'buyer' | 'warehouse' | 'sales';
 
 export type Permission = 'dashboard.finance' | 'product.read' | 'product.write' | 'product.cost' | 'partner.supplier' | 'partner.customer' | 'purchase.read' | 'purchase.create' | 'purchase.approve' | 'sale.read' | 'sale.create' | 'sale.override' | 'stock.read' | 'stock.receive' | 'stock.ship' | 'stock.transfer' | 'stock.count' | 'stock.count.approve' | 'user.manage' | 'settings.manage';
+
+export type Page = number;
+
+export type PageSize = number;
 
 export type GetHealthData = {
     body?: never;
@@ -227,3 +262,68 @@ export type ChangePasswordResponses = {
 };
 
 export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
+
+export type ListUsersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the name or email. Case and Vietnamese marks do not matter.
+         */
+        q?: string;
+        role?: Role;
+        status?: UserStatus;
+        /**
+         * A field, with a minus sign for descending order.
+         */
+        sort?: 'full_name' | '-full_name' | 'email' | '-email' | 'role' | '-role';
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/users';
+};
+
+export type ListUsersErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListUsersError = ListUsersErrors[keyof ListUsersErrors];
+
+export type ListUsersResponses = {
+    /**
+     * One page of users.
+     */
+    200: UserPage;
+};
+
+export type ListUsersResponse = ListUsersResponses[keyof ListUsersResponses];
+
+export type UpdateUserData = {
+    body: UpdateUserRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/users/{id}';
+};
+
+export type UpdateUserErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdateUserError = UpdateUserErrors[keyof UpdateUserErrors];
+
+export type UpdateUserResponses = {
+    /**
+     * The changed user.
+     */
+    200: User;
+};
+
+export type UpdateUserResponse = UpdateUserResponses[keyof UpdateUserResponses];

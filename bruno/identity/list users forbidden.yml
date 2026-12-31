@@ -1,0 +1,23 @@
+info:
+  name: list users forbidden
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/users'
+  auth:
+    type: bearer
+    token: '{{accessToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("refuses the buyer", function() {
+          expect(res.status).to.equal(403);
+          expect(res.body.code).to.equal("forbidden");
+        });
+
+settings:
+  encodeUrl: true

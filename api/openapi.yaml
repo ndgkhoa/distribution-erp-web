@@ -126,7 +126,95 @@ paths:
           description: The password is changed.
         default:
           $ref: '#/components/responses/Problem'
+  /v1/users:
+    get:
+      operationId: listUsers
+      tags: [identity]
+      summary: List users
+      description: |-
+        Needs `user.manage`.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the name or email. Case and Vietnamese marks do not matter.
+          schema:
+            type: string
+            maxLength: 100
+        - name: role
+          in: query
+          schema:
+            $ref: '#/components/schemas/Role'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/UserStatus'
+        - name: sort
+          in: query
+          description: A field, with a minus sign for descending order.
+          schema:
+            type: string
+            enum: [full_name, -full_name, email, -email, role, -role]
+            default: full_name
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of users.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/users/{id}:
+    patch:
+      operationId: updateUser
+      tags: [identity]
+      summary: Change the role, the warehouses or the lock of a user
+      description: |-
+        Needs `user.manage`. Changes only the fields that are sent, from the user's next request on. Locking ends the user's sessions.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), self_change_forbidden (422), warehouse_required (422), unknown_warehouse (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: The changed user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: page_size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
   securitySchemes:
     bearerAuth:
       type: http
@@ -242,6 +330,51 @@ components:
           description: The warehouses the user works in; every warehouse unless the role is limited to some.
           items:
             $ref: '#/components/schemas/WarehouseSummary'
+    UserStatus:
+      type: string
+      enum: [active, locked]
+    User:
+      type: object
+      required: [id, email, full_name, role, status, warehouses]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        full_name:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        status:
+          $ref: '#/components/schemas/UserStatus'
+        warehouses:
+          type: array
+          description: The warehouses the user is limited to; empty when the role is not limited.
+          items:
+            $ref: '#/components/schemas/WarehouseSummary'
+    UserPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        total:
+          type: integer
+          description: How many users match, on all pages.
+    UpdateUserRequest:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/Role'
+        warehouse_ids:
+          type: array
+          description: Kept only for a role that is limited to warehouses.
+          items:
+            type: string
+        status:
+          $ref: '#/components/schemas/UserStatus'
     WarehouseSummary:
       type: object
       required: [id, code, name]
