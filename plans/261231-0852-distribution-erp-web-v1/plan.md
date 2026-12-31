@@ -25,7 +25,7 @@ Order: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9. Sales needs stock to sell, s
 ## Decided by the owner
 - ERP for purchasing, stock and sales; built like a real product, no role switcher; sample accounts go in the README.
 - MSW in v1, a real `distribution-erp-api` in v2.
-- The library list, plus Docker and Bruno.
+- The library list, plus Bruno. Docker was dropped on 2026-12-31: the web app is static files on Cloudflare, and `distribution-erp-api` can bring its own image.
 - Clean code, OOP and design patterns, following how experienced teams work rather than earlier repositories.
 - Thirty screens; a buyer role, so warehouse staff do not create purchase orders; a sales order short of stock is refused.
 - One format from start to finish, enforced by tools rather than by review.
