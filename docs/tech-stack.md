@@ -20,7 +20,7 @@ Installed together, generated, type-checked and built in a scratch project on 20
 | Tests | vitest, @vue/test-utils, @playwright/test, @axe-core/playwright, @usebruno/cli | 5.1, 2.6, 1.66, 4.14, 4.4 |
 | Quality | eslint, @vue/eslint-config-typescript, eslint-plugin-vue, eslint-plugin-boundaries, prettier, knip, lefthook, commitlint | 10.17, 14.9, 10.14, 7.4, 3.10, 6.59, 2.3, 21.3 |
 | Monitoring | @sentry/vue | 11.30 |
-| Package manager; runtime of the mock API | bun; node | 1.3; 24 LTS |
+| Package manager; runtime of the mock API | bun; node | 1.3; 26 LTS |
 
 ## Traps, by library
 
