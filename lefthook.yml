@@ -9,6 +9,8 @@ pre-commit:
       run: bunx eslint --max-warnings 0 --no-warn-ignored {staged_files}
     structure:
       run: bun run structure
+    plan:
+      run: bun run plan:check
 
 commit-msg:
   commands:
@@ -24,6 +26,8 @@ pre-push:
       run: bun run lint
     structure:
       run: bun run structure
+    plan:
+      run: bun run plan:check
     typecheck:
       run: bun run typecheck
     knip:

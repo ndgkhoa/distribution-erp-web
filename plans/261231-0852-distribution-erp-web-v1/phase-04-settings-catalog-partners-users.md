@@ -1,5 +1,7 @@
 # Phase 4: Settings, catalogue, partners, users
 
+**Status:** In progress (2/10)
+
 **Goal:** the records that documents refer to.
 **Screens:** 4–6 products, 18–19 partners, 20 users, 30 settings
 **Rules:** [units](../../docs/business-rules.md#units), [money and VAT](../../docs/business-rules.md#money-and-vat), [permissions](../../docs/business-rules.md#permissions)

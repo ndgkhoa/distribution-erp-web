@@ -1,5 +1,7 @@
 # Phase 9: Release readiness
 
+**Status:** Not started (0/4)
+
 ## Scope
 - Demo on Cloudflare with the mock API in the browser; reset sample data.
 - semantic-release, Sentry without personal data, security headers and CSP.

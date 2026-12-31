@@ -5,7 +5,7 @@
 v1 has no real backend. `mock-api/` implements the API contract and runs inside MSW; a later repository, `distribution-erp-api`, will implement the same contract.
 
 ## Where we are
-Read [the plan](plans/261231-0852-distribution-erp-web-v1/plan.md) first: it holds the current phase, open questions and decisions. Update it in the same commit as the work.
+Read [the plan](plans/261231-0852-distribution-erp-web-v1/plan.md) first: it holds the current phase, open questions and decisions. Update it in the same commit as the work: tick the item the moment it is done, then `bun run plan` writes each status from the ticks. Never write a status by hand.
 
 ## Before writing code
 These docs are the rules. When code and a doc disagree, one of them is a bug: fix both together.

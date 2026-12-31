@@ -30,6 +30,7 @@ Consistency does not depend on memory or review. These fail the commit hook and 
 | Vue, TypeScript and layer rules | `tools/eslint/{vue,typescript,architecture}-config.js` |
 | Texts in both languages | `en.ts` is typed by `vi.ts`; bare text in a template is an error |
 | Unused code and dependencies | Knip |
+| Plan status matches its ticked items | `tools/plan-status.ts` |
 | Generated client matches the contract | `bun run generate:check` |
 | Commit messages | commitlint |
 

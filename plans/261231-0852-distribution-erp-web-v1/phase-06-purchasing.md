@@ -1,5 +1,7 @@
 # Phase 6: Purchasing
 
+**Status:** Not started (0/6)
+
 **Screens:** 10–13, 21–22
 **Rules:** [purchase order](../../docs/business-rules.md#purchase-order), [goods receipt](../../docs/business-rules.md#goods-receipt)
 

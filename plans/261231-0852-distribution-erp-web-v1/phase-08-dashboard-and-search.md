@@ -1,5 +1,7 @@
 # Phase 8: Dashboard and search
 
+**Status:** Not started (0/6)
+
 **Screens:** 3 dashboard, `Ctrl+K`, CSV export
 
 ## Scope

@@ -24,6 +24,8 @@
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix --max-warnings 0",
     "structure": "node tools/check-structure.ts",
+    "plan": "node tools/plan-status.ts --fix",
+    "plan:check": "node tools/plan-status.ts",
     "typecheck": "vue-tsc -b",
     "knip": "knip",
     "generate": "openapi-ts",

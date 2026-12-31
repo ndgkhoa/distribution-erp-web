@@ -3,7 +3,7 @@
 **Goal:** the frame and parts every later screen reuses, so that all lists and forms look and behave alike.
 **Screens:** 1 sign in, 2 my account, 403, 404
 
-**Status:** in progress. Sign-in, session renewal, the guard and the layout work.
+**Status:** In progress (20/23)
 
 ## Todo
 - [x] Session renewal, sign in, sign out, return to the requested page

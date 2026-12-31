@@ -3,7 +3,7 @@
 **Goal:** everything each later endpoint relies on, proven with sign-in.
 **Rules:** [permissions](../../docs/business-rules.md#permissions), [documents](../../docs/business-rules.md#documents)
 
-**Status:** done, except what is unticked below.
+**Status:** Done (7/7)
 
 ## Scope
 - Database: Dexie schema, one transaction per use case, reset to sample data.
@@ -33,7 +33,7 @@
 - [x] The same key twice creates one record; the same key with another body is refused
 - [x] Two numbers requested together differ
 - [x] Bruno passes on Node and through Docker
-- [x] A 403 over HTTP: no endpoint needs a permission yet, so it comes with the first one, users
+- [x] A 403 over HTTP, tested with the users list
 - [x] Reset to sample data from the app, in the account menu
 
 ## Risks

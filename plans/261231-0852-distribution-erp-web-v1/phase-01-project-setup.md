@@ -1,6 +1,6 @@
 # Phase 1: Project setup
 
-**Status:** done.
+**Status:** Done (5/5)
 
 ## Delivered
 - [x] Vue 3, Vite, TypeScript 6, Tailwind 4, shadcn-vue, i18n (vi, en), Vue Router, Pinia, TanStack Query

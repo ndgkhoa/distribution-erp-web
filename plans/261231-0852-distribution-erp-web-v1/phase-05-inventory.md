@@ -1,5 +1,7 @@
 # Phase 5: Inventory
 
+**Status:** Not started (0/5)
+
 **Goal:** a ledger that is always right. Purchasing and sales only post to it.
 **Screens:** 7–9, 25–29
 **Rules:** [figures](../../docs/business-rules.md#stock-figures), [cost](../../docs/business-rules.md#cost), [transfer](../../docs/business-rules.md#stock-transfer), [count](../../docs/business-rules.md#stock-count)

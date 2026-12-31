@@ -21,7 +21,17 @@ jobs:
       fail-fast: false
       matrix:
         task:
-          ['format:check', 'lint', 'structure', 'typecheck', 'knip', 'generate:check', 'test:cov', 'build']
+          [
+            'format:check',
+            'lint',
+            'structure',
+            'plan:check',
+            'typecheck',
+            'knip',
+            'generate:check',
+            'test:cov',
+            'build',
+          ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

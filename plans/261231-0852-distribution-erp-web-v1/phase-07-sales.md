@@ -1,5 +1,7 @@
 # Phase 7: Sales
 
+**Status:** Not started (0/5)
+
 **Screens:** 14–17, 23–24
 **Rules:** [sales order](../../docs/business-rules.md#sales-order), [delivery](../../docs/business-rules.md#delivery)
 
