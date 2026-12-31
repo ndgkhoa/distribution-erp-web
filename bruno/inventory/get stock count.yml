@@ -1,0 +1,28 @@
+info:
+  name: get stock count
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/stock-counts/:id'
+  params:
+    - name: id
+      value: 'sc-2026-00004'
+      type: path
+  auth:
+    type: bearer
+    token: '{{inventoryWarehouseToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("shows a count waiting for approval", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("pending_approval");
+          expect(res.body.difference_count).to.equal(2);
+        });
+
+settings:
+  encodeUrl: true

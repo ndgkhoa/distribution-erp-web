@@ -138,6 +138,27 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/stock/counts/': RouteRecordInfo<
+      '/stock/counts/',
+      '/stock/counts',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/stock/counts/[id]': RouteRecordInfo<
+      '/stock/counts/[id]',
+      '/stock/counts/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/stock/counts/new': RouteRecordInfo<
+      '/stock/counts/new',
+      '/stock/counts/new',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/stock/movements': RouteRecordInfo<
       '/stock/movements',
       '/stock/movements',
@@ -280,6 +301,30 @@ declare module 'vue-router/auto-routes' {
     'src/pages/stock/index.vue': {
       routes:
         | '/stock/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/stock/counts/index.vue': {
+      routes:
+        | '/stock/counts/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/stock/counts/[id].vue': {
+      routes:
+        | '/stock/counts/[id]'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/stock/counts/new.vue': {
+      routes:
+        | '/stock/counts/new'
       views:
         | never
       pathParamNames:

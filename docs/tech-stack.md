@@ -61,7 +61,7 @@ Installed together, generated, type-checked and built in a scratch project on 20
 
 **MSW cookies.** `Set-Cookie` with `HttpOnly` works in the Service Worker, across a reload, and in `@msw/serve`. Read `cookies` from the resolver; in the browser the `Cookie` header itself is empty. Outside a browser, `getResponse` needs `{ baseUrl }` to match relative paths.
 
-**Dexie.** Inside `Database.transact`, await only Dexie. Hash, parse and derive keys before it, or the transaction ends early.
+**Dexie.** Inside `Database.transact`, await only Dexie. Hash, parse and derive keys before it, or the transaction ends early. Dexie follows native `await` only when the function it is given is itself `async`, so `transact` wraps the work in one.
 
 **shadcn-vue files.** ESLint skips `src/shared/ui/`; TypeScript still checks it. Wrap a component instead of editing it, so that it can be updated with `--overwrite`. `SidebarTrigger` has English text inside, so `app-header.vue` has its own button. Attributes on `Table` land on its scroll box, not on the `<table>`: name a table with `TableCaption`.
 

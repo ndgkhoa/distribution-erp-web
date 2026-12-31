@@ -13,6 +13,16 @@ export const problems = {
   rate_ended: 'Mức thuế đã hết hạn nên không sửa được',
   not_found: 'Không còn tìm thấy mục này. Hãy tải lại trang.',
   account_locked: 'Tài khoản đã bị khóa. Hãy liên hệ quản trị viên.',
+  version_conflict: 'Phiếu vừa được người khác thay đổi. Hãy tải lại trang để xem bản mới.',
+  invalid_state: 'Phiếu đã chuyển sang trạng thái khác. Hãy tải lại trang.',
+  self_approval_forbidden: 'Bạn đã tham gia đếm nên không được tự duyệt phiếu này.',
+  count_already_open:
+    'Kho này đang có phiếu kiểm kê khác chưa xong, đếm cùng sản phẩm. Hãy hoàn tất hoặc hủy phiếu đó trước.',
+  count_has_no_products: 'Không có sản phẩm nào để đếm trong phạm vi này.',
+  nothing_counted: 'Chưa đếm dòng nào.',
+  difference_reason_missing: 'Mỗi dòng lệch cần một lý do.',
+  insufficient_stock: 'Kho không còn đủ hàng để ghi thay đổi này.',
+  warehouse_has_open_documents: 'Kho còn phiếu chưa xong nên chưa ngừng dùng được.',
   warehouse_holds_stock: 'Kho còn hàng nên chưa ngừng dùng được. Hãy chuyển hết hàng đi trước.',
 }
 

@@ -71,14 +71,14 @@ describe('Idempotency', () => {
 describe('DocumentHistory', () => {
   it('lists the entries of one document in order', async () => {
     const history = new DocumentHistory(database, () => new Date('2027-01-04T02:00:00Z'))
-    await history.record({ documentId: 'd1', actorId: 'u1', action: 'create' })
-    await history.record({ documentId: 'd2', actorId: 'u1', action: 'create' })
+    await history.record({ documentId: 'd1', actorId: 'u1', action: 'open' })
+    await history.record({ documentId: 'd2', actorId: 'u1', action: 'open' })
     await history.record({ documentId: 'd1', actorId: 'u2', action: 'reject', reason: 'Too expensive' })
 
     const entries = await history.list('d1')
 
     expect(entries.map(({ action, reason }) => [action, reason])).toEqual([
-      ['create', undefined],
+      ['open', undefined],
       ['reject', 'Too expensive'],
     ])
   })

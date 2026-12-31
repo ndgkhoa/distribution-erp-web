@@ -300,7 +300,7 @@ paths:
       description: |-
         Needs `settings.manage`.
 
-        Error codes: validation_failed (400), forbidden (403), not_found (404), warehouse_holds_stock (422).
+        Error codes: validation_failed (400), forbidden (403), not_found (404), warehouse_holds_stock (422), warehouse_has_open_documents (422).
       parameters:
         - name: id
           in: path
@@ -1067,6 +1067,240 @@ paths:
                 $ref: '#/components/schemas/StockMovementPage'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/stock-counts:
+    get:
+      operationId: listStockCounts
+      tags: [inventory]
+      summary: List stock counts, the latest first
+      description: |-
+        Needs `stock.count` or `stock.count.approve`. Warehouse staff see the counts of their own warehouses only; another one is not_found (404).
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the number.
+          schema:
+            type: string
+            maxLength: 100
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StockCountStatus'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of stock counts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCountPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: openStockCount
+      tags: [inventory]
+      summary: Open a stock count
+      description: |-
+        Needs `stock.count`. Records the quantity on hand of every product on sale or in stock in the warehouse, or of one category. A product can be in one open count per warehouse only.
+
+        Error codes: validation_failed (400), idempotency_key_missing (400), forbidden (403), not_found (404), count_has_no_products (422), count_already_open (422) with its number, idempotency_key_reused (422).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpenStockCountRequest'
+      responses:
+        '201':
+          description: The new count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCount'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/stock-counts/{id}:
+    get:
+      operationId: getStockCount
+      tags: [inventory]
+      summary: Get a stock count with its lines and history
+      description: |-
+        Needs `stock.count` or `stock.count.approve`. Warehouse staff see the counts of their own warehouses only; another one is not_found (404).
+
+        Error codes: forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCount'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: enterStockCount
+      tags: [inventory]
+      summary: Save what was counted
+      description: |-
+        Needs `stock.count`, on a draft. Lines that are not sent stay as they are.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), line_not_found (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnterStockCountRequest'
+      responses:
+        '200':
+          description: The changed count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCount'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/stock-counts/{id}/submit:
+    post:
+      operationId: submitStockCount
+      tags: [inventory]
+      summary: Send a stock count for approval
+      description: |-
+        Needs `stock.count`. At least one line is counted and every difference has a reason. Lines without a count change nothing.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), nothing_counted (422), difference_reason_missing (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepRequest'
+      responses:
+        '200':
+          description: The changed count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCount'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/stock-counts/{id}/approve:
+    post:
+      operationId: approveStockCount
+      tags: [inventory]
+      summary: Approve a stock count and post its differences
+      description: |-
+        Needs `stock.count.approve`; never somebody who counted. Posts counted less recorded, so movements made during the count are kept.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), idempotency_key_missing (400), self_approval_forbidden (422), insufficient_stock (422), idempotency_key_reused (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepRequest'
+      responses:
+        '200':
+          description: The changed count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCount'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/stock-counts/{id}/reject:
+    post:
+      operationId: rejectStockCount
+      tags: [inventory]
+      summary: Send a stock count back to be counted again
+      description: |-
+        Needs `stock.count.approve`. The count is a draft again.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The changed count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCount'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/stock-counts/{id}/cancel:
+    post:
+      operationId: cancelStockCount
+      tags: [inventory]
+      summary: Cancel a stock count
+      description: |-
+        Needs `stock.count` before it is posted. A posted one needs `stock.count.approve`, and opposite movements are written.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), insufficient_stock (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The changed count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockCount'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     Page:
@@ -1084,6 +1318,15 @@ components:
         minimum: 1
         maximum: 100
         default: 20
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: A new random value for every document; a repeat with the same value returns the first result.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
   securitySchemes:
     bearerAuth:
       type: http
@@ -1831,6 +2074,247 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StockMovement'
+        total:
+          type: integer
+    StockCountStatus:
+      type: string
+      enum: [draft, pending_approval, posted, cancelled]
+    StockCountAction:
+      type: string
+      enum: [enter, submit, approve, reject, cancel]
+    StockCountAllowedAction:
+      type: object
+      required: [action, allowed]
+      properties:
+        action:
+          $ref: '#/components/schemas/StockCountAction'
+        allowed:
+          type: boolean
+        reason:
+          type: string
+          description: The error code the action would give, when it is not allowed.
+    DocumentStepRequest:
+      type: object
+      required: [version]
+      properties:
+        version:
+          type: integer
+          description: The version the user has seen.
+    DocumentStepWithReasonRequest:
+      type: object
+      required: [version, reason]
+      properties:
+        version:
+          type: integer
+          description: The version the user has seen.
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '\S'
+    DocumentHistoryChange:
+      type: object
+      required: [field, from, to]
+      properties:
+        field:
+          type: string
+          description: What changed; the SKU for the quantity of a line.
+        from:
+          type: [string, 'null']
+        to:
+          type: [string, 'null']
+    DocumentAction:
+      type: string
+      enum: [open, enter, submit, approve, reject, cancel]
+    DocumentHistoryEntry:
+      type: object
+      required: [id, at, actor, action, reason, changes]
+      properties:
+        id:
+          type: string
+        at:
+          type: string
+          format: date-time
+        actor:
+          $ref: '#/components/schemas/NamedReference'
+        action:
+          $ref: '#/components/schemas/DocumentAction'
+        reason:
+          type: [string, 'null']
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentHistoryChange'
+    OpenStockCountRequest:
+      type: object
+      required: [warehouse_id, category_id, note]
+      properties:
+        warehouse_id:
+          type: string
+          minLength: 1
+        category_id:
+          type: [string, 'null']
+          description: Null counts every product.
+        note:
+          type: [string, 'null']
+          maxLength: 500
+    StockCountEntry:
+      type: object
+      required: [product_id, counted, reason]
+      properties:
+        product_id:
+          type: string
+        counted:
+          type: [integer, 'null']
+          description: In base units. Null for a line that is not counted yet.
+          minimum: 0
+          maximum: 10000000
+        reason:
+          type: [string, 'null']
+          description: Why it differs. Dropped when it does not.
+          maxLength: 200
+    EnterStockCountRequest:
+      type: object
+      required: [version, lines]
+      properties:
+        version:
+          type: integer
+        lines:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/StockCountEntry'
+    StockCountLine:
+      type: object
+      required: [product, recorded, counted, difference, reason]
+      properties:
+        product:
+          $ref: '#/components/schemas/StockProduct'
+        recorded:
+          type: integer
+          description: On hand when the count was opened.
+        counted:
+          type: [integer, 'null']
+        difference:
+          type: [integer, 'null']
+          description: Counted less recorded.
+        reason:
+          type: [string, 'null']
+        estimated_value:
+          type: integer
+          description: Value of the difference at the cost when the count was opened, in dong. Only with `product.cost`.
+    StockCountSummary:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          warehouse,
+          category_name,
+          created_by,
+          created_at,
+          line_count,
+          counted_line_count,
+          difference_count,
+        ]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/StockCountStatus'
+        warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        category_name:
+          type: [string, 'null']
+          description: Null for a count of every product.
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        line_count:
+          type: integer
+        counted_line_count:
+          type: integer
+        difference_count:
+          type: integer
+        estimated_value:
+          type: integer
+          description: Value of all differences, in dong. Only with `product.cost`.
+    StockCount:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          warehouse,
+          category_name,
+          created_by,
+          created_at,
+          line_count,
+          counted_line_count,
+          difference_count,
+          version,
+          note,
+          lines,
+          history,
+          allowed_actions,
+        ]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/StockCountStatus'
+        warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        category_name:
+          type: [string, 'null']
+          description: Null for a count of every product.
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        line_count:
+          type: integer
+        counted_line_count:
+          type: integer
+        difference_count:
+          type: integer
+        estimated_value:
+          type: integer
+          description: Value of all differences, in dong. Only with `product.cost`.
+        version:
+          type: integer
+        note:
+          type: [string, 'null']
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockCountLine'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentHistoryEntry'
+        allowed_actions:
+          type: array
+          description: What this user may do now. The screen shows these and decides nothing itself.
+          items:
+            $ref: '#/components/schemas/StockCountAllowedAction'
+    StockCountPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockCountSummary'
         total:
           type: integer
     CreatePartnerRequest:

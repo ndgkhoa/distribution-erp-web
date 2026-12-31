@@ -1,0 +1,36 @@
+info:
+  name: open stock count
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/stock-counts'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "warehouse_id": "wh-hn",
+        "category_id": "category-dairy",
+        "note": null
+      }
+  auth:
+    type: bearer
+    token: '{{inventoryWarehouseToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("records the stock on hand", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.status).to.equal("draft");
+          expect(res.body.lines).to.not.be.empty;
+          bru.setVar("stockCountId", res.body.id);
+        });
+
+settings:
+  encodeUrl: true

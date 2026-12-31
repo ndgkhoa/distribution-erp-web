@@ -25,10 +25,10 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Menu entry | `src/app/main-menu.ts`, with the permissions that show it | same |
 | Texts | `src/shared/i18n/locales/vi.ts`, `en.ts`; an area with many has its own `vi/<area>.ts`, `en/<area>.ts` | `src/shared/i18n/locales/vi/settings.ts` |
 | Pure domain code for both sides | `kernel/<name>.ts` | `kernel/money.ts` |
-| Aggregate | `mock-api/<area>/<noun>.ts` | the `PurchaseOrder` sample in [architecture](architecture-and-patterns.md#reference-code) |
+| Aggregate | `mock-api/<area>/<noun>.ts` | `mock-api/inventory/stock-count.ts` |
 | Application service | `mock-api/<area>/<noun>-service.ts` | `mock-api/identity/session-service.ts` |
-| Repository | `mock-api/<area>/<noun>-repository.ts` | first one written |
-| Policy | `mock-api/<area>/<noun>-policy.ts` | first one written |
+| Repository | `mock-api/<area>/<noun>-repository.ts` | `mock-api/inventory/stock-count-repository.ts` |
+| Policy | `mock-api/<area>/<noun>-policy.ts` | `mock-api/inventory/stock-count-policy.ts` |
 | Handlers | `mock-api/<area>/<noun>-handlers.ts` | `mock-api/identity/session-handlers.ts` |
 | Handler test | next to it, `.test.ts`, through `TestApi` | `mock-api/identity/session-handlers.test.ts` |
 | Stored row | `mock-api/<area>/<noun>-record.ts` | `mock-api/settings/warehouse-record.ts` |

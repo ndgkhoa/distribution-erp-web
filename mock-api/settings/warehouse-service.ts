@@ -7,7 +7,7 @@ import type {
 } from '#mock-api/generated/types.gen.ts'
 import { ValidationError } from '#mock-api/http/problem.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
-import { hasStockMovements, holdsStock } from '#mock-api/inventory/stock-usage.ts'
+import { hasOpenDocuments, hasStockMovements, holdsStock } from '#mock-api/inventory/stock-usage.ts'
 import { requireUniqueName } from '#mock-api/settings/unique-name.ts'
 import type { WarehouseRecord } from '#mock-api/settings/warehouse-record.ts'
 
@@ -50,9 +50,7 @@ export class WarehouseService {
     return this.database.transact(async () => {
       const warehouse = await this.database.warehouses.get(id)
       if (warehouse?.kind !== 'storage') throw new DomainError('not_found')
-      if (changes.is_active === false && (await holdsStock(this.database, id))) {
-        throw new DomainError('warehouse_holds_stock')
-      }
+      if (changes.is_active === false) await this.requireNothingLeft(id)
       const changed = {
         ...warehouse,
         name: changes.name?.trim() ?? warehouse.name,
@@ -75,7 +73,13 @@ export class WarehouseService {
     })
   }
 
+  private async requireNothingLeft(id: string): Promise<void> {
+    if (await holdsStock(this.database, id)) throw new DomainError('warehouse_holds_stock')
+    if (await hasOpenDocuments(this.database, id)) throw new DomainError('warehouse_has_open_documents')
+  }
+
   private async isInUse(id: string): Promise<boolean> {
+    if ((await this.database.stockCounts.where({ warehouseId: id }).count()) > 0) return true
     if (await hasStockMovements(this.database, { warehouseId: id })) return true
     const users = await this.database.users.toArray()
     return users.some(({ warehouseIds }) => warehouseIds.includes(id))

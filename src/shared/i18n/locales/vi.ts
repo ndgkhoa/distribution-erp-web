@@ -1,3 +1,4 @@
+import { counts } from '@/shared/i18n/locales/vi/counts'
 import { problems, validation } from '@/shared/i18n/locales/vi/errors'
 import { partners } from '@/shared/i18n/locales/vi/partners'
 import { products } from '@/shared/i18n/locales/vi/products'
@@ -147,6 +148,22 @@ export const vi = {
   products,
   settings,
   stock,
+  counts,
+  history: {
+    title: 'Lịch sử',
+    change: '{field}: {from} → {to}',
+    changeCount: '{count} dòng thay đổi',
+    empty: 'trống',
+    actions: {
+      open: 'Mở phiếu',
+      enter: 'Lưu số đếm',
+      submit: 'Gửi duyệt',
+      approve: 'Duyệt',
+      reject: 'Trả lại',
+      cancel: 'Hủy phiếu',
+    },
+  },
+  reason: 'Lý do',
   money: '{amount} đ',
   choose: 'Chọn…',
   signOut: 'Đăng xuất',

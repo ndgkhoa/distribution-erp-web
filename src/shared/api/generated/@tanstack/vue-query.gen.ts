@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { client } from '../client.gen';
-import { addVatRate, changePassword, createCategory, createPartner, createProduct, createSession, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deletePartner, deleteProduct, deleteUnit, deleteVatRate, deleteWarehouse, getHealth, getMe, getPartner, getProduct, getProductImage, getSettings, listCategories, listPartners, listProducts, listStock, listStockMovements, listUnits, listUsers, listVatCategories, listWarehouses, type Options, refreshSession, resetUserPassword, updateCategory, updatePartner, updateProduct, updateSettings, updateUnit, updateUser, updateVatRate, updateWarehouse, uploadProductImage } from '../sdk.gen';
-import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreatePartnerData, CreatePartnerError, CreatePartnerResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeletePartnerData, DeletePartnerError, DeletePartnerResponse, DeleteProductData, DeleteProductError, DeleteProductResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetPartnerData, GetPartnerError, GetPartnerResponse, GetProductData, GetProductError, GetProductImageData, GetProductImageError, GetProductImageResponse, GetProductResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListPartnersData, ListPartnersError, ListPartnersResponse, ListProductsData, ListProductsError, ListProductsResponse, ListStockData, ListStockError, ListStockMovementsData, ListStockMovementsError, ListStockMovementsResponse, ListStockResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdatePartnerData, UpdatePartnerError, UpdatePartnerResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse, UploadProductImageData, UploadProductImageError, UploadProductImageResponse } from '../types.gen';
+import { addVatRate, approveStockCount, cancelStockCount, changePassword, createCategory, createPartner, createProduct, createSession, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deletePartner, deleteProduct, deleteUnit, deleteVatRate, deleteWarehouse, enterStockCount, getHealth, getMe, getPartner, getProduct, getProductImage, getSettings, getStockCount, listCategories, listPartners, listProducts, listStock, listStockCounts, listStockMovements, listUnits, listUsers, listVatCategories, listWarehouses, openStockCount, type Options, refreshSession, rejectStockCount, resetUserPassword, submitStockCount, updateCategory, updatePartner, updateProduct, updateSettings, updateUnit, updateUser, updateVatRate, updateWarehouse, uploadProductImage } from '../sdk.gen';
+import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ApproveStockCountData, ApproveStockCountError, ApproveStockCountResponse, CancelStockCountData, CancelStockCountError, CancelStockCountResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreatePartnerData, CreatePartnerError, CreatePartnerResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeletePartnerData, DeletePartnerError, DeletePartnerResponse, DeleteProductData, DeleteProductError, DeleteProductResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, EnterStockCountData, EnterStockCountError, EnterStockCountResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetPartnerData, GetPartnerError, GetPartnerResponse, GetProductData, GetProductError, GetProductImageData, GetProductImageError, GetProductImageResponse, GetProductResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, GetStockCountData, GetStockCountError, GetStockCountResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListPartnersData, ListPartnersError, ListPartnersResponse, ListProductsData, ListProductsError, ListProductsResponse, ListStockCountsData, ListStockCountsError, ListStockCountsResponse, ListStockData, ListStockError, ListStockMovementsData, ListStockMovementsError, ListStockMovementsResponse, ListStockResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, OpenStockCountData, OpenStockCountError, OpenStockCountResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, RejectStockCountData, RejectStockCountError, RejectStockCountResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, SubmitStockCountData, SubmitStockCountError, SubmitStockCountResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdatePartnerData, UpdatePartnerError, UpdatePartnerResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse, UploadProductImageData, UploadProductImageError, UploadProductImageResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -368,7 +368,7 @@ export const deleteWarehouseMutation = (options?: Partial<Options<DeleteWarehous
  *
  * Needs `settings.manage`.
  *
- * Error codes: validation_failed (400), forbidden (403), not_found (404), warehouse_holds_stock (422).
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), warehouse_holds_stock (422), warehouse_has_open_documents (422).
  */
 export const updateWarehouseMutation = (options?: Partial<Options<UpdateWarehouseData>>): UseMutationOptions<UpdateWarehouseResponse, UpdateWarehouseError, Options<UpdateWarehouseData>> => {
     const mutationOptions: UseMutationOptions<UpdateWarehouseResponse, UpdateWarehouseError, Options<UpdateWarehouseData>> = {
@@ -1101,4 +1101,208 @@ export const listStockMovementsInfiniteOptions = (options?: Options<ListStockMov
         queryKey: listStockMovementsInfiniteQueryKey(options)
     });
     return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const listStockCountsQueryKey = (options?: Options<ListStockCountsData>) => createQueryKey('listStockCounts', options);
+
+/**
+ * List stock counts, the latest first
+ *
+ * Needs `stock.count` or `stock.count.approve`. Warehouse staff see the counts of their own warehouses only; another one is not_found (404).
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listStockCountsOptions = (options?: Options<ListStockCountsData>) => queryOptions<ListStockCountsResponse, ListStockCountsError, ListStockCountsResponse, ReturnType<typeof listStockCountsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listStockCounts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listStockCountsQueryKey(options)
+});
+
+export const listStockCountsInfiniteQueryKey = (options?: Options<ListStockCountsData>): QueryKey<Options<ListStockCountsData>> => createQueryKey('listStockCounts', options, true);
+
+/**
+ * List stock counts, the latest first
+ *
+ * Needs `stock.count` or `stock.count.approve`. Warehouse staff see the counts of their own warehouses only; another one is not_found (404).
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listStockCountsInfiniteOptions = (options?: Options<ListStockCountsData>) => {
+    const opts = infiniteQueryOptions<ListStockCountsResponse, ListStockCountsError, InfiniteData<ListStockCountsResponse>, QueryKey<Options<ListStockCountsData>>, number | Pick<QueryKey<Options<ListStockCountsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListStockCountsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listStockCounts({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listStockCountsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Open a stock count
+ *
+ * Needs `stock.count`. Records the quantity on hand of every product on sale or in stock in the warehouse, or of one category. A product can be in one open count per warehouse only.
+ *
+ * Error codes: validation_failed (400), idempotency_key_missing (400), forbidden (403), not_found (404), count_has_no_products (422), count_already_open (422) with its number, idempotency_key_reused (422).
+ */
+export const openStockCountMutation = (options?: Partial<Options<OpenStockCountData>>): UseMutationOptions<OpenStockCountResponse, OpenStockCountError, Options<OpenStockCountData>> => {
+    const mutationOptions: UseMutationOptions<OpenStockCountResponse, OpenStockCountError, Options<OpenStockCountData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await openStockCount({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getStockCountQueryKey = (options: Options<GetStockCountData>) => createQueryKey('getStockCount', options);
+
+/**
+ * Get a stock count with its lines and history
+ *
+ * Needs `stock.count` or `stock.count.approve`. Warehouse staff see the counts of their own warehouses only; another one is not_found (404).
+ *
+ * Error codes: forbidden (403), not_found (404).
+ */
+export const getStockCountOptions = (options: Options<GetStockCountData>) => queryOptions<GetStockCountResponse, GetStockCountError, GetStockCountResponse, ReturnType<typeof getStockCountQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getStockCount({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getStockCountQueryKey(options)
+});
+
+/**
+ * Save what was counted
+ *
+ * Needs `stock.count`, on a draft. Lines that are not sent stay as they are.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), line_not_found (422).
+ */
+export const enterStockCountMutation = (options?: Partial<Options<EnterStockCountData>>): UseMutationOptions<EnterStockCountResponse, EnterStockCountError, Options<EnterStockCountData>> => {
+    const mutationOptions: UseMutationOptions<EnterStockCountResponse, EnterStockCountError, Options<EnterStockCountData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await enterStockCount({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Send a stock count for approval
+ *
+ * Needs `stock.count`. At least one line is counted and every difference has a reason. Lines without a count change nothing.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), nothing_counted (422), difference_reason_missing (422).
+ */
+export const submitStockCountMutation = (options?: Partial<Options<SubmitStockCountData>>): UseMutationOptions<SubmitStockCountResponse, SubmitStockCountError, Options<SubmitStockCountData>> => {
+    const mutationOptions: UseMutationOptions<SubmitStockCountResponse, SubmitStockCountError, Options<SubmitStockCountData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await submitStockCount({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Approve a stock count and post its differences
+ *
+ * Needs `stock.count.approve`; never somebody who counted. Posts counted less recorded, so movements made during the count are kept.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), idempotency_key_missing (400), self_approval_forbidden (422), insufficient_stock (422), idempotency_key_reused (422).
+ */
+export const approveStockCountMutation = (options?: Partial<Options<ApproveStockCountData>>): UseMutationOptions<ApproveStockCountResponse, ApproveStockCountError, Options<ApproveStockCountData>> => {
+    const mutationOptions: UseMutationOptions<ApproveStockCountResponse, ApproveStockCountError, Options<ApproveStockCountData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await approveStockCount({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Send a stock count back to be counted again
+ *
+ * Needs `stock.count.approve`. The count is a draft again.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409).
+ */
+export const rejectStockCountMutation = (options?: Partial<Options<RejectStockCountData>>): UseMutationOptions<RejectStockCountResponse, RejectStockCountError, Options<RejectStockCountData>> => {
+    const mutationOptions: UseMutationOptions<RejectStockCountResponse, RejectStockCountError, Options<RejectStockCountData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await rejectStockCount({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Cancel a stock count
+ *
+ * Needs `stock.count` before it is posted. A posted one needs `stock.count.approve`, and opposite movements are written.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), insufficient_stock (422).
+ */
+export const cancelStockCountMutation = (options?: Partial<Options<CancelStockCountData>>): UseMutationOptions<CancelStockCountResponse, CancelStockCountError, Options<CancelStockCountData>> => {
+    const mutationOptions: UseMutationOptions<CancelStockCountResponse, CancelStockCountError, Options<CancelStockCountData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await cancelStockCount({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
 };

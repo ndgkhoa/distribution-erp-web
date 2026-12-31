@@ -1,16 +1,17 @@
 import type { Clock } from '#kernel/clock.ts'
 import type { Database } from '#mock-api/database.ts'
+import type { DocumentAction } from '#mock-api/generated/types.gen.ts'
 
-interface HistoryChange {
+export interface HistoryChange {
   readonly field: string
-  readonly from: unknown
-  readonly to: unknown
+  readonly from: string | number | null
+  readonly to: string | number | null
 }
 
 export interface HistoryEntry {
   readonly documentId: string
   readonly actorId: string
-  readonly action: string
+  readonly action: DocumentAction
   readonly reason?: string
   readonly changes?: readonly HistoryChange[]
 }

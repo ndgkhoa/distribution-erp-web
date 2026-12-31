@@ -437,6 +437,151 @@ export type StockMovementPage = {
     total: number;
 };
 
+export type StockCountStatus = 'draft' | 'pending_approval' | 'posted' | 'cancelled';
+
+export type StockCountAction = 'enter' | 'submit' | 'approve' | 'reject' | 'cancel';
+
+export type StockCountAllowedAction = {
+    action: StockCountAction;
+    allowed: boolean;
+    /**
+     * The error code the action would give, when it is not allowed.
+     */
+    reason?: string;
+};
+
+export type DocumentStepRequest = {
+    /**
+     * The version the user has seen.
+     */
+    version: number;
+};
+
+export type DocumentStepWithReasonRequest = {
+    /**
+     * The version the user has seen.
+     */
+    version: number;
+    reason: string;
+};
+
+export type DocumentHistoryChange = {
+    /**
+     * What changed; the SKU for the quantity of a line.
+     */
+    field: string;
+    from: string | null;
+    to: string | null;
+};
+
+export type DocumentAction = 'open' | 'enter' | 'submit' | 'approve' | 'reject' | 'cancel';
+
+export type DocumentHistoryEntry = {
+    id: string;
+    at: string;
+    actor: NamedReference;
+    action: DocumentAction;
+    reason: string | null;
+    changes: Array<DocumentHistoryChange>;
+};
+
+export type OpenStockCountRequest = {
+    warehouse_id: string;
+    /**
+     * Null counts every product.
+     */
+    category_id: string | null;
+    note: string | null;
+};
+
+export type StockCountEntry = {
+    product_id: string;
+    /**
+     * In base units. Null for a line that is not counted yet.
+     */
+    counted: number | null;
+    /**
+     * Why it differs. Dropped when it does not.
+     */
+    reason: string | null;
+};
+
+export type EnterStockCountRequest = {
+    version: number;
+    lines: Array<StockCountEntry>;
+};
+
+export type StockCountLine = {
+    product: StockProduct;
+    /**
+     * On hand when the count was opened.
+     */
+    recorded: number;
+    counted: number | null;
+    /**
+     * Counted less recorded.
+     */
+    difference: number | null;
+    reason: string | null;
+    /**
+     * Value of the difference at the cost when the count was opened, in dong. Only with `product.cost`.
+     */
+    estimated_value?: number;
+};
+
+export type StockCountSummary = {
+    id: string;
+    number: string;
+    status: StockCountStatus;
+    warehouse: NamedReference;
+    /**
+     * Null for a count of every product.
+     */
+    category_name: string | null;
+    created_by: NamedReference;
+    created_at: string;
+    line_count: number;
+    counted_line_count: number;
+    difference_count: number;
+    /**
+     * Value of all differences, in dong. Only with `product.cost`.
+     */
+    estimated_value?: number;
+};
+
+export type StockCount = {
+    id: string;
+    number: string;
+    status: StockCountStatus;
+    warehouse: NamedReference;
+    /**
+     * Null for a count of every product.
+     */
+    category_name: string | null;
+    created_by: NamedReference;
+    created_at: string;
+    line_count: number;
+    counted_line_count: number;
+    difference_count: number;
+    /**
+     * Value of all differences, in dong. Only with `product.cost`.
+     */
+    estimated_value?: number;
+    version: number;
+    note: string | null;
+    lines: Array<StockCountLine>;
+    history: Array<DocumentHistoryEntry>;
+    /**
+     * What this user may do now. The screen shows these and decides nothing itself.
+     */
+    allowed_actions: Array<StockCountAllowedAction>;
+};
+
+export type StockCountPage = {
+    items: Array<StockCountSummary>;
+    total: number;
+};
+
 export type CreatePartnerRequest = {
     name: string;
     kind: PartnerKind;
@@ -479,6 +624,11 @@ export type Permission = 'dashboard.finance' | 'product.read' | 'product.write' 
 export type Page = number;
 
 export type PageSize = number;
+
+/**
+ * A new random value for every document; a repeat with the same value returns the first result.
+ */
+export type IdempotencyKey = string;
 
 export type GetHealthData = {
     body?: never;
@@ -1635,3 +1785,236 @@ export type ListStockMovementsResponses = {
 };
 
 export type ListStockMovementsResponse = ListStockMovementsResponses[keyof ListStockMovementsResponses];
+
+export type ListStockCountsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the number.
+         */
+        q?: string;
+        warehouse_id?: string;
+        status?: StockCountStatus;
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/stock-counts';
+};
+
+export type ListStockCountsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListStockCountsError = ListStockCountsErrors[keyof ListStockCountsErrors];
+
+export type ListStockCountsResponses = {
+    /**
+     * One page of stock counts.
+     */
+    200: StockCountPage;
+};
+
+export type ListStockCountsResponse = ListStockCountsResponses[keyof ListStockCountsResponses];
+
+export type OpenStockCountData = {
+    body: OpenStockCountRequest;
+    headers: {
+        /**
+         * A new random value for every document; a repeat with the same value returns the first result.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/stock-counts';
+};
+
+export type OpenStockCountErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type OpenStockCountError = OpenStockCountErrors[keyof OpenStockCountErrors];
+
+export type OpenStockCountResponses = {
+    /**
+     * The new count.
+     */
+    201: StockCount;
+};
+
+export type OpenStockCountResponse = OpenStockCountResponses[keyof OpenStockCountResponses];
+
+export type GetStockCountData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/stock-counts/{id}';
+};
+
+export type GetStockCountErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetStockCountError = GetStockCountErrors[keyof GetStockCountErrors];
+
+export type GetStockCountResponses = {
+    /**
+     * The count.
+     */
+    200: StockCount;
+};
+
+export type GetStockCountResponse = GetStockCountResponses[keyof GetStockCountResponses];
+
+export type EnterStockCountData = {
+    body: EnterStockCountRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/stock-counts/{id}';
+};
+
+export type EnterStockCountErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type EnterStockCountError = EnterStockCountErrors[keyof EnterStockCountErrors];
+
+export type EnterStockCountResponses = {
+    /**
+     * The changed count.
+     */
+    200: StockCount;
+};
+
+export type EnterStockCountResponse = EnterStockCountResponses[keyof EnterStockCountResponses];
+
+export type SubmitStockCountData = {
+    body: DocumentStepRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/stock-counts/{id}/submit';
+};
+
+export type SubmitStockCountErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type SubmitStockCountError = SubmitStockCountErrors[keyof SubmitStockCountErrors];
+
+export type SubmitStockCountResponses = {
+    /**
+     * The changed count.
+     */
+    200: StockCount;
+};
+
+export type SubmitStockCountResponse = SubmitStockCountResponses[keyof SubmitStockCountResponses];
+
+export type ApproveStockCountData = {
+    body: DocumentStepRequest;
+    headers: {
+        /**
+         * A new random value for every document; a repeat with the same value returns the first result.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/stock-counts/{id}/approve';
+};
+
+export type ApproveStockCountErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ApproveStockCountError = ApproveStockCountErrors[keyof ApproveStockCountErrors];
+
+export type ApproveStockCountResponses = {
+    /**
+     * The changed count.
+     */
+    200: StockCount;
+};
+
+export type ApproveStockCountResponse = ApproveStockCountResponses[keyof ApproveStockCountResponses];
+
+export type RejectStockCountData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/stock-counts/{id}/reject';
+};
+
+export type RejectStockCountErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type RejectStockCountError = RejectStockCountErrors[keyof RejectStockCountErrors];
+
+export type RejectStockCountResponses = {
+    /**
+     * The changed count.
+     */
+    200: StockCount;
+};
+
+export type RejectStockCountResponse = RejectStockCountResponses[keyof RejectStockCountResponses];
+
+export type CancelStockCountData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/stock-counts/{id}/cancel';
+};
+
+export type CancelStockCountErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CancelStockCountError = CancelStockCountErrors[keyof CancelStockCountErrors];
+
+export type CancelStockCountResponses = {
+    /**
+     * The changed count.
+     */
+    200: StockCount;
+};
+
+export type CancelStockCountResponse = CancelStockCountResponses[keyof CancelStockCountResponses];

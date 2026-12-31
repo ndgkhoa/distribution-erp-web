@@ -46,6 +46,19 @@ export class StockBalance {
     return issuedValue
   }
 
+  find(quantity: number, purchasePrice: number): number {
+    const foundValue = this.estimate(quantity, purchasePrice)
+    this.receive(quantity, foundValue)
+    return foundValue
+  }
+
+  estimate(quantity: number, purchasePrice: number): number {
+    const { onHand, value } = this.props
+    return onHand === 0
+      ? Money.vnd(purchasePrice).times(quantity).amount
+      : Money.vnd(value).share(quantity, onHand).amount
+  }
+
   takeBack(quantity: number, receivedValue: number): number {
     this.requireStock(quantity)
     const { onHand, value } = this.props

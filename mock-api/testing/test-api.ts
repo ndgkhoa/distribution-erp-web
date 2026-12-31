@@ -13,6 +13,7 @@ const START = new Date('2027-01-04T02:00:00Z')
 interface RequestOptions {
   readonly token?: string
   readonly cookie?: string
+  readonly idempotencyKey?: string
   readonly body?: unknown
 }
 
@@ -40,6 +41,7 @@ export class TestApi {
     const headers = new Headers({ 'Content-Type': 'application/json' })
     if (options.token) headers.set('Authorization', `Bearer ${options.token}`)
     if (options.cookie) headers.set('Cookie', options.cookie)
+    if (options.idempotencyKey) headers.set('Idempotency-Key', options.idempotencyKey)
     const body = toRequestBody(options.body)
 
     const request = new Request(new URL(path, BASE_URL), { method, headers, body })

@@ -13,6 +13,9 @@ import { createSessionHandlers } from '#mock-api/identity/session-handlers.ts'
 import { SessionService } from '#mock-api/identity/session-service.ts'
 import { createUserHandlers } from '#mock-api/identity/user-handlers.ts'
 import { UserService } from '#mock-api/identity/user-service.ts'
+import { createStockCountHandlers } from '#mock-api/inventory/stock-count-handlers.ts'
+import { StockCountOpener } from '#mock-api/inventory/stock-count-opener.ts'
+import { StockCountService } from '#mock-api/inventory/stock-count-service.ts'
 import { createStockHandlers } from '#mock-api/inventory/stock-handlers.ts'
 import { StockMovementService } from '#mock-api/inventory/stock-movement-service.ts'
 import { StockService } from '#mock-api/inventory/stock-service.ts'
@@ -52,6 +55,10 @@ export function createHandlers(database: Database, clock: Clock): HttpHandler[] 
     ...createStockHandlers(sessions, {
       stock: new StockService(database),
       movements: new StockMovementService(database),
+    }),
+    ...createStockCountHandlers(sessions, {
+      opener: new StockCountOpener(database, clock),
+      counts: new StockCountService(database, clock),
     }),
     ...createUnknownEndpointHandlers(),
   ]

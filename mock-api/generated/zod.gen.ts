@@ -319,6 +319,124 @@ export const zStockMovementPage = z.object({
     total: z.int()
 });
 
+export const zStockCountStatus = z.enum([
+    'draft',
+    'pending_approval',
+    'posted',
+    'cancelled'
+]);
+
+export const zStockCountAction = z.enum([
+    'enter',
+    'submit',
+    'approve',
+    'reject',
+    'cancel'
+]);
+
+export const zStockCountAllowedAction = z.object({
+    action: zStockCountAction,
+    allowed: z.boolean(),
+    reason: z.string().optional()
+});
+
+export const zDocumentStepRequest = z.object({
+    version: z.int()
+});
+
+export const zDocumentStepWithReasonRequest = z.object({
+    version: z.int(),
+    reason: z.string().min(1).max(500).regex(/\S/)
+});
+
+export const zDocumentHistoryChange = z.object({
+    field: z.string(),
+    from: z.string().nullable(),
+    to: z.string().nullable()
+});
+
+export const zDocumentAction = z.enum([
+    'open',
+    'enter',
+    'submit',
+    'approve',
+    'reject',
+    'cancel'
+]);
+
+export const zDocumentHistoryEntry = z.object({
+    id: z.string(),
+    at: z.iso.datetime(),
+    actor: zNamedReference,
+    action: zDocumentAction,
+    reason: z.string().nullable(),
+    changes: z.array(zDocumentHistoryChange)
+});
+
+export const zOpenStockCountRequest = z.object({
+    warehouse_id: z.string().min(1),
+    category_id: z.string().nullable(),
+    note: z.string().max(500).nullable()
+});
+
+export const zStockCountEntry = z.object({
+    product_id: z.string(),
+    counted: z.int().gte(0).lte(10000000).nullable(),
+    reason: z.string().max(200).nullable()
+});
+
+export const zEnterStockCountRequest = z.object({
+    version: z.int(),
+    lines: z.array(zStockCountEntry).min(1)
+});
+
+export const zStockCountLine = z.object({
+    product: zStockProduct,
+    recorded: z.int(),
+    counted: z.int().nullable(),
+    difference: z.int().nullable(),
+    reason: z.string().nullable(),
+    estimated_value: z.int().optional()
+});
+
+export const zStockCountSummary = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zStockCountStatus,
+    warehouse: zNamedReference,
+    category_name: z.string().nullable(),
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    line_count: z.int(),
+    counted_line_count: z.int(),
+    difference_count: z.int(),
+    estimated_value: z.int().optional()
+});
+
+export const zStockCount = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zStockCountStatus,
+    warehouse: zNamedReference,
+    category_name: z.string().nullable(),
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    line_count: z.int(),
+    counted_line_count: z.int(),
+    difference_count: z.int(),
+    estimated_value: z.int().optional(),
+    version: z.int(),
+    note: z.string().nullable(),
+    lines: z.array(zStockCountLine),
+    history: z.array(zDocumentHistoryEntry),
+    allowed_actions: z.array(zStockCountAllowedAction)
+});
+
+export const zStockCountPage = z.object({
+    items: z.array(zStockCountSummary),
+    total: z.int()
+});
+
 export const zCreatePartnerRequest = z.object({
     name: z.string().min(1).max(200).regex(/\S/),
     kind: zPartnerKind,
@@ -380,6 +498,11 @@ export const zMe = z.object({
 export const zPage = z.int().gte(1).default(1);
 
 export const zPageSize = z.int().gte(1).lte(100).default(20);
+
+/**
+ * A new random value for every document; a repeat with the same value returns the first result.
+ */
+export const zIdempotencyKey = z.string().min(1).max(100);
 
 /**
  * The API is up.
@@ -766,3 +889,95 @@ export const zListStockMovementsQuery = z.object({
  * One page of movements.
  */
 export const zListStockMovementsResponse = zStockMovementPage;
+
+export const zListStockCountsQuery = z.object({
+    q: z.string().max(100).optional(),
+    warehouse_id: z.string().optional(),
+    status: zStockCountStatus.optional(),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of stock counts.
+ */
+export const zListStockCountsResponse = zStockCountPage;
+
+export const zOpenStockCountBody = zOpenStockCountRequest;
+
+export const zOpenStockCountHeaders = z.object({
+    'Idempotency-Key': z.string().min(1).max(100)
+});
+
+/**
+ * The new count.
+ */
+export const zOpenStockCountResponse = zStockCount;
+
+export const zGetStockCountPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The count.
+ */
+export const zGetStockCountResponse = zStockCount;
+
+export const zEnterStockCountBody = zEnterStockCountRequest;
+
+export const zEnterStockCountPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed count.
+ */
+export const zEnterStockCountResponse = zStockCount;
+
+export const zSubmitStockCountBody = zDocumentStepRequest;
+
+export const zSubmitStockCountPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed count.
+ */
+export const zSubmitStockCountResponse = zStockCount;
+
+export const zApproveStockCountBody = zDocumentStepRequest;
+
+export const zApproveStockCountHeaders = z.object({
+    'Idempotency-Key': z.string().min(1).max(100)
+});
+
+export const zApproveStockCountPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed count.
+ */
+export const zApproveStockCountResponse = zStockCount;
+
+export const zRejectStockCountBody = zDocumentStepWithReasonRequest;
+
+export const zRejectStockCountPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed count.
+ */
+export const zRejectStockCountResponse = zStockCount;
+
+export const zCancelStockCountBody = zDocumentStepWithReasonRequest;
+
+export const zCancelStockCountPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed count.
+ */
+export const zCancelStockCountResponse = zStockCount;

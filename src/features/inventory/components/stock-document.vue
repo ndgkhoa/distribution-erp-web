@@ -1,16 +1,31 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { StockMovement } from '@/shared/api/generated/types.gen'
+import { useCurrentUser } from '@/shared/composables/use-current-user'
 
-defineProps<{ movement: StockMovement }>()
+const props = defineProps<{ movement: StockMovement }>()
 
 const { t } = useI18n()
+const { can } = useCurrentUser()
+const path = computed(() => {
+  const { document_type, document_id } = props.movement
+  const canOpen = can('stock.count') || can('stock.count.approve')
+  return document_type === 'stock_count' && canOpen ? `/stock/counts/${document_id}` : undefined
+})
 </script>
 
 <template>
   <span class="grid">
-    <span class="font-medium tabular-nums">{{ movement.document_number }}</span>
+    <RouterLink
+      v-if="path"
+      :to="path"
+      class="justify-self-start rounded-sm font-medium tabular-nums underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      {{ movement.document_number }}
+    </RouterLink>
+    <span v-else class="font-medium tabular-nums">{{ movement.document_number }}</span>
     <span class="text-xs text-muted-foreground">
       {{ t(`stock.documentTypes.${movement.document_type}`) }}
       <template v-if="movement.is_reversal">· {{ t('stock.reversal') }}</template>

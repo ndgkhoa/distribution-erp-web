@@ -1,0 +1,34 @@
+info:
+  name: cancel stock count
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/stock-counts/:id/cancel'
+  params:
+    - name: id
+      value: '{{stockCountId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 1,
+        "reason": "Opened by mistake"
+      }
+  auth:
+    type: bearer
+    token: '{{inventoryWarehouseToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("cancels the draft", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("cancelled");
+        });
+
+settings:
+  encodeUrl: true

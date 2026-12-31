@@ -1,3 +1,4 @@
+import { counts } from '@/shared/i18n/locales/en/counts'
 import { problems, validation } from '@/shared/i18n/locales/en/errors'
 import { partners } from '@/shared/i18n/locales/en/partners'
 import { products } from '@/shared/i18n/locales/en/products'
@@ -144,6 +145,22 @@ export const en: Messages = {
   products,
   settings,
   stock,
+  counts,
+  history: {
+    title: 'History',
+    change: '{field}: {from} → {to}',
+    changeCount: '{count} lines changed',
+    empty: 'empty',
+    actions: {
+      open: 'Opened',
+      enter: 'Saved counts',
+      submit: 'Sent for approval',
+      approve: 'Approved',
+      reject: 'Sent back',
+      cancel: 'Cancelled',
+    },
+  },
+  reason: 'Reason',
   money: '{amount} ₫',
   choose: 'Choose…',
   signOut: 'Sign out',

@@ -13,6 +13,8 @@ const SCREENS = [
   { path: '/partners/partner-8/edit', shows: 'Địa chỉ giao hàng' },
   { path: '/stock', shows: 'Kho Bình Tân' },
   { path: '/stock/movements', shows: 'SC-2026-00003' },
+  { path: '/stock/counts', shows: 'SC-2026-00004' },
+  { path: '/stock/counts/sc-2026-00004', shows: 'Lịch sử' },
   { path: '/account', shows: 'admin@erp.example' },
   { path: '/settings?tab=warehouses', shows: 'Kho Long Biên' },
   { path: '/settings?tab=vat', shows: 'Đang áp dụng' },

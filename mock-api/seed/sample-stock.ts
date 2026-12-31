@@ -1,51 +1,138 @@
 import type { Database } from '#mock-api/database.ts'
+import { DocumentHistory } from '#mock-api/documents/document-history.ts'
 import { DocumentNumbers } from '#mock-api/documents/document-numbers.ts'
-import type { StockChange } from '#mock-api/inventory/stock-ledger.ts'
+import type { StockCountLine } from '#mock-api/inventory/stock-count.ts'
+import { StockCount } from '#mock-api/inventory/stock-count.ts'
+import { loadCountLines } from '#mock-api/inventory/stock-count-lines.ts'
+import { StockCountRepository } from '#mock-api/inventory/stock-count-repository.ts'
 import { StockLedger } from '#mock-api/inventory/stock-ledger.ts'
 import { SAMPLE_PRODUCTS } from '#mock-api/seed/sample-products.ts'
 
 interface SampleCount {
-  readonly at: string
-  readonly actorId: string
-  readonly changes: readonly StockChange[]
+  readonly warehouseId: string
+  readonly counterId: string
+  readonly openedAt: string
+  readonly submittedAt: string
+  readonly approvedAt?: string
+  readonly categoryName: string | null
+  readonly note: string
+  readonly differences: Readonly<Record<string, number>>
+  readonly reason: string
 }
 
 const YEAR = 2026
+const APPROVER_ID = 'user-manager'
 const OPENING_PERCENTAGES = {
   'wh-hcm': [350, 220, 410, 180, 260, 90, 300],
   'wh-hn': [160, 0, 210, 130, 80, 240],
 } as const
 
 const SAMPLE_COUNTS: readonly SampleCount[] = [
-  { at: '2026-12-01T01:30:00Z', actorId: 'user-hcm', changes: openingOf('wh-hcm') },
-  { at: '2026-12-01T02:10:00Z', actorId: 'user-hn', changes: openingOf('wh-hn') },
   {
-    at: '2026-12-15T09:20:00Z',
-    actorId: 'user-hcm',
-    changes: [
-      { direction: 'out', warehouseId: 'wh-hcm', productId: 'product-du-001', quantity: 14 },
-      { direction: 'out', warehouseId: 'wh-hcm', productId: 'product-tp-001', quantity: 6 },
-      { direction: 'in', warehouseId: 'wh-hcm', productId: 'product-gv-003', quantity: 2, value: 79_600 },
-    ],
+    warehouseId: 'wh-hcm',
+    counterId: 'user-hcm',
+    openedAt: '2026-12-01T00:30:00Z',
+    submittedAt: '2026-12-01T01:10:00Z',
+    approvedAt: '2026-12-01T01:30:00Z',
+    categoryName: null,
+    note: 'Tồn đầu kỳ',
+    differences: openingOf('wh-hcm'),
+    reason: 'Tồn đầu kỳ',
+  },
+  {
+    warehouseId: 'wh-hn',
+    counterId: 'user-hn',
+    openedAt: '2026-12-01T00:40:00Z',
+    submittedAt: '2026-12-01T01:45:00Z',
+    approvedAt: '2026-12-01T02:10:00Z',
+    categoryName: null,
+    note: 'Tồn đầu kỳ',
+    differences: openingOf('wh-hn'),
+    reason: 'Tồn đầu kỳ',
+  },
+  {
+    warehouseId: 'wh-hcm',
+    counterId: 'user-hcm',
+    openedAt: '2026-12-15T06:00:00Z',
+    submittedAt: '2026-12-15T08:45:00Z',
+    approvedAt: '2026-12-15T09:20:00Z',
+    categoryName: null,
+    note: 'Kiểm kê giữa tháng',
+    differences: { 'product-du-001': -14, 'product-tp-001': -6, 'product-gv-003': 2 },
+    reason: 'Lệch khi đếm thực tế',
+  },
+  {
+    warehouseId: 'wh-hn',
+    counterId: 'user-hn',
+    openedAt: '2026-12-30T02:00:00Z',
+    submittedAt: '2026-12-30T03:15:00Z',
+    categoryName: 'Đồ uống',
+    note: 'Kiểm kê cuối năm',
+    differences: { 'product-du-001': -4, 'product-du-005': 2 },
+    reason: 'Lệch khi đếm thực tế',
   },
 ]
 
 export async function postSampleStock(database: Database): Promise<void> {
-  const numbers = new DocumentNumbers(database)
-  for (const { at, actorId, changes } of SAMPLE_COUNTS) {
-    const number = await numbers.next('SC', YEAR)
-    const ledger = new StockLedger(database, () => new Date(at))
-    await ledger.post({ type: 'stock_count', id: number.toLowerCase(), number, actorId }, changes)
+  for (const sample of SAMPLE_COUNTS) await postSampleCount(database, sample)
+}
+
+async function postSampleCount(database: Database, sample: SampleCount): Promise<void> {
+  const number = await new DocumentNumbers(database).next('SC', YEAR)
+  const count = StockCount.open({
+    id: number.toLowerCase(),
+    number,
+    warehouseId: sample.warehouseId,
+    categoryName: sample.categoryName,
+    note: sample.note,
+    createdBy: sample.counterId,
+    createdAt: sample.openedAt,
+    lines: await loadSampleLines(database, sample),
+  })
+  const { id, lines } = count.toProps()
+  const changes = count.enter(
+    lines.map(({ productId, recordedQty }) => ({
+      productId,
+      countedQty: recordedQty + (sample.differences[productId] ?? 0),
+      reason: sample.reason,
+    })),
+    sample.counterId,
+  )
+  count.submit()
+
+  await recordAt(sample.openedAt, { actorId: sample.counterId, action: 'open' })
+  await recordAt(sample.submittedAt, { actorId: sample.counterId, action: 'enter', changes })
+  await recordAt(sample.submittedAt, { actorId: sample.counterId, action: 'submit' })
+  const { approvedAt } = sample
+  if (approvedAt) {
+    count.approve(APPROVER_ID)
+    const ledger = new StockLedger(database, () => new Date(approvedAt))
+    await ledger.post({ type: 'stock_count', id, number, actorId: APPROVER_ID }, count.movements())
+    await recordAt(approvedAt, { actorId: APPROVER_ID, action: 'approve' })
+  }
+  await new StockCountRepository(database).save(count)
+
+  async function recordAt(
+    at: string,
+    entry: Omit<Parameters<DocumentHistory['record']>[0], 'documentId'>,
+  ): Promise<void> {
+    await new DocumentHistory(database, () => new Date(at)).record({ documentId: id, ...entry })
   }
 }
 
-function openingOf(warehouseId: keyof typeof OPENING_PERCENTAGES): StockChange[] {
+async function loadSampleLines(database: Database, sample: SampleCount): Promise<StockCountLine[]> {
+  const categories = await database.categories.toArray()
+  const category = categories.find(({ name }) => name === sample.categoryName)
+  const products = SAMPLE_PRODUCTS.filter(({ categoryId }) => !category || categoryId === category.id)
+  return loadCountLines(database, sample.warehouseId, products)
+}
+
+function openingOf(warehouseId: keyof typeof OPENING_PERCENTAGES): Record<string, number> {
   const percentages = OPENING_PERCENTAGES[warehouseId]
-  return SAMPLE_PRODUCTS.flatMap(({ id, reorderPoint, purchasePrice }, index) => {
-    const quantity = Math.round((reorderPoint * (percentages[index % percentages.length] ?? 0)) / 100)
-    if (quantity === 0) return []
-    return [
-      { direction: 'in' as const, warehouseId, productId: id, quantity, value: quantity * purchasePrice },
-    ]
-  })
+  return Object.fromEntries(
+    SAMPLE_PRODUCTS.map(({ id, reorderPoint }, index) => [
+      id,
+      Math.round((reorderPoint * (percentages[index % percentages.length] ?? 0)) / 100),
+    ]),
+  )
 }

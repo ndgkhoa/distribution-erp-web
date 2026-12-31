@@ -85,6 +85,11 @@ Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `pa
 - Opening a count records the system quantity of each line. Posting writes the difference, counted minus recorded, so movements made during the count are kept.
 - A manager approves; never the person who counted. Each difference needs a reason.
 - This is the only way to correct a quantity.
+- A count covers one warehouse: every product on sale or in stock there, or one category. Lines left without a count change nothing.
+- **Decision:** a product is in at most one open count per warehouse; two would post the same difference twice.
+- Who opened the count or entered a quantity has counted. The manager may send it back with a reason.
+- Goods found are valued at the average cost, or at the purchase price when nothing is on hand.
+- A posted count is cancelled by a manager, like any posted document.
 
 ## Stock figures
 Per product and warehouse:
@@ -101,7 +106,7 @@ Per product and warehouse:
 - One reorder point per product, compared in each warehouse. A stopped product is never low.
 - The list has a line for every product on sale in every active warehouse, zeros included.
 - Stock enters the system for the first time with a stock count, valued at the purchase price of the product.
-- A warehouse that holds stock, its quarantine location included, cannot be taken out of use. A product with stock movements can be stopped, not deleted, and keeps its base unit.
+- A warehouse that holds stock, its quarantine location included, cannot be taken out of use. A product with stock movements can be stopped, not deleted, and keeps its base unit. An open document keeps its warehouse in use too.
 - Low stock: projected ≤ reorder point. Projected is used so goods already ordered do not raise the alarm again.
 - Quarantine and transit locations are excluded from available.
 - `reserved` and `on_hand` may be stored for speed, but must equal the recomputed value; a test proves it.

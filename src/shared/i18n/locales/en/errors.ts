@@ -15,6 +15,15 @@ export const problems: Messages['problems'] = {
   rate_ended: 'The rate has ended and cannot change',
   not_found: 'This no longer exists. Reload the page.',
   account_locked: 'This account is locked. Contact an administrator.',
+  version_conflict: 'Somebody else just changed this document. Reload the page to see it.',
+  invalid_state: 'The document has moved on. Reload the page.',
+  self_approval_forbidden: 'You took part in the count, so you cannot approve it.',
+  count_already_open: 'Another open count covers the same products here. Finish or cancel it first.',
+  count_has_no_products: 'There is nothing to count here.',
+  nothing_counted: 'Nothing is counted yet.',
+  difference_reason_missing: 'Every difference needs a reason.',
+  insufficient_stock: 'There is not enough stock left for this change.',
+  warehouse_has_open_documents: 'The warehouse still has open documents.',
   warehouse_holds_stock: 'The warehouse still holds stock. Move it elsewhere first.',
 }
 

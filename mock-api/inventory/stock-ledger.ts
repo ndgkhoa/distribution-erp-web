@@ -11,6 +11,7 @@ interface StockItem {
 
 export type StockChange =
   | (StockItem & { readonly direction: 'in'; readonly value: number })
+  | (StockItem & { readonly direction: 'found'; readonly purchasePrice: number })
   | (StockItem & { readonly direction: 'out' })
   | (StockItem & { readonly direction: 'take_back'; readonly value: number })
 
@@ -79,13 +80,16 @@ export class StockLedger {
 }
 
 function applyTo(balance: StockBalance, change: StockChange): { quantity: number; value: number } {
-  if (change.direction === 'in') {
-    balance.receive(change.quantity, change.value)
-    return { quantity: change.quantity, value: change.value }
+  const { quantity } = change
+  switch (change.direction) {
+    case 'in':
+      balance.receive(quantity, change.value)
+      return { quantity, value: change.value }
+    case 'found':
+      return { quantity, value: balance.find(quantity, change.purchasePrice) }
+    case 'out':
+      return { quantity: -quantity, value: -balance.issue(quantity) }
+    case 'take_back':
+      return { quantity: -quantity, value: -balance.takeBack(quantity, change.value) }
   }
-  const value =
-    change.direction === 'out'
-      ? balance.issue(change.quantity)
-      : balance.takeBack(change.quantity, change.value)
-  return { quantity: -change.quantity, value: -value }
 }

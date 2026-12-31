@@ -54,3 +54,10 @@ describe('StockBalance', () => {
     }).toThrow('invalid_quantity')
   })
 })
+
+describe('goods found', () => {
+  it('take the average cost, or the purchase price when nothing is on hand', () => {
+    expect(stockOf(10, 1000).find(2, 150)).toBe(200)
+    expect(StockBalance.empty('wh', 'product').find(2, 150)).toBe(300)
+  })
+})

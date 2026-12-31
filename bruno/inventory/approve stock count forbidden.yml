@@ -1,0 +1,35 @@
+info:
+  name: approve stock count forbidden
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/stock-counts/:id/approve'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  params:
+    - name: id
+      value: 'sc-2026-00004'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 3
+      }
+  auth:
+    type: bearer
+    token: '{{inventoryWarehouseToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("needs a manager", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

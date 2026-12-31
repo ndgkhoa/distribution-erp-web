@@ -1,6 +1,6 @@
 # Phase 5: Inventory
 
-**Status:** In progress (7/12)
+**Status:** In progress (10/12)
 
 **Goal:** a ledger that is always right. Purchasing and sales only post to it.
 **Screens:** 7–9, 25–29
@@ -21,16 +21,16 @@
 ## Todo
 - [x] Ledger: post, reverse, moving average, refuse going below zero, opening stock in the sample data
 - [x] Stock balances and ledger: API, both screens, stock on the product page
-- [ ] Stock counts: API, list, form, detail with approval
+- [x] Stock counts: API, list, form, detail with approval
 - [ ] Stock transfers: API, list, form, detail with dispatch and receipt
 
 ## Done when
 - [x] A product with stock movements can be stopped, not deleted, and keeps its base unit; used conversion factors follow with the first order lines (phase 6)
 - [x] A warehouse that still holds stock cannot be taken out of use
-- [ ] A warehouse that has open documents cannot be taken out of use
+- [x] A warehouse that has open documents cannot be taken out of use (counts now; each new kind of document adds itself to `hasOpenDocuments`)
 - [x] On hand equals the sum of movements after any sequence, cancellations included
 - [x] 10 at 100 then 10 at 120 averages 110, and an issue leaves it unchanged
-- [ ] A movement during a count is not lost by posting it
+- [x] A movement during a count is not lost by posting it
 - [ ] A transfer never changes the company total; the destination warehouse cannot dispatch
 - [x] Cancelling at a later average restores quantity and value
 
