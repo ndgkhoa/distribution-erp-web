@@ -1,0 +1,26 @@
+info:
+  name: get partner supplier hidden
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/partners/:id'
+  params:
+    - name: id
+      value: partner-1
+      type: path
+  auth:
+    type: bearer
+    token: '{{partnersSalesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("hides a supplier from a salesperson", function() {
+          expect(res.status).to.equal(404);
+        });
+
+settings:
+  encodeUrl: true

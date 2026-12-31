@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeleteProductData, DeleteProductErrors, DeleteProductResponses, DeleteUnitData, DeleteUnitErrors, DeleteUnitResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, DeleteWarehouseData, DeleteWarehouseErrors, DeleteWarehouseResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetProductData, GetProductErrors, GetProductImageData, GetProductImageErrors, GetProductImageResponses, GetProductResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses, UploadProductImageData, UploadProductImageErrors, UploadProductImageResponses } from './types.gen';
+import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreatePartnerData, CreatePartnerErrors, CreatePartnerResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeletePartnerData, DeletePartnerErrors, DeletePartnerResponses, DeleteProductData, DeleteProductErrors, DeleteProductResponses, DeleteUnitData, DeleteUnitErrors, DeleteUnitResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, DeleteWarehouseData, DeleteWarehouseErrors, DeleteWarehouseResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetPartnerData, GetPartnerErrors, GetPartnerResponses, GetProductData, GetProductErrors, GetProductImageData, GetProductImageErrors, GetProductImageResponses, GetProductResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListPartnersData, ListPartnersErrors, ListPartnersResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdatePartnerData, UpdatePartnerErrors, UpdatePartnerResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses, UploadProductImageData, UploadProductImageErrors, UploadProductImageResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -500,3 +500,76 @@ export const uploadProductImage = <ThrowOnError extends boolean = false>(options
  * Error codes: not_found (404).
  */
 export const getProductImage = <ThrowOnError extends boolean = false>(options: Options<GetProductImageData, ThrowOnError>): RequestResult<GetProductImageResponses, GetProductImageErrors, ThrowOnError> => (options.client ?? client).get<GetProductImageResponses, GetProductImageErrors, ThrowOnError>({ url: '/v1/product-images/{id}', ...options });
+
+/**
+ * List partners
+ *
+ * Needs `partner.customer` or `partner.supplier`. Lists only partners with a role the user has the permission for.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listPartners = <ThrowOnError extends boolean = false>(options?: Options<ListPartnersData, ThrowOnError>): RequestResult<ListPartnersResponses, ListPartnersErrors, ThrowOnError> => (options?.client ?? client).get<ListPartnersResponses, ListPartnersErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/partners',
+    ...options
+});
+
+/**
+ * Create a partner
+ *
+ * Needs the permission of every role the partner gets: `partner.customer`, `partner.supplier`.
+ *
+ * Error codes: validation_failed (400; `tax_code` with `required`, `tax_code_invalid` or `already_used`), forbidden (403).
+ */
+export const createPartner = <ThrowOnError extends boolean = false>(options: Options<CreatePartnerData, ThrowOnError>): RequestResult<CreatePartnerResponses, CreatePartnerErrors, ThrowOnError> => (options.client ?? client).post<CreatePartnerResponses, CreatePartnerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/partners',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a partner that no order names
+ *
+ * Needs the permission of every role it has. A used one can only be made inactive.
+ *
+ * Error codes: forbidden (403), not_found (404), record_in_use (422).
+ */
+export const deletePartner = <ThrowOnError extends boolean = false>(options: Options<DeletePartnerData, ThrowOnError>): RequestResult<DeletePartnerResponses, DeletePartnerErrors, ThrowOnError> => (options.client ?? client).delete<DeletePartnerResponses, DeletePartnerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/partners/{id}',
+    ...options
+});
+
+/**
+ * Read one partner
+ *
+ * Needs the permission of one of its roles; without it the partner is not found.
+ *
+ * Error codes: forbidden (403), not_found (404).
+ */
+export const getPartner = <ThrowOnError extends boolean = false>(options: Options<GetPartnerData, ThrowOnError>): RequestResult<GetPartnerResponses, GetPartnerErrors, ThrowOnError> => (options.client ?? client).get<GetPartnerResponses, GetPartnerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/partners/{id}',
+    ...options
+});
+
+/**
+ * Change a partner, stop or resume dealing with it
+ *
+ * Needs the permission of every role it has and gets. Changes only the fields that are sent.
+ *
+ * Error codes: as for creating a partner, and not_found (404).
+ */
+export const updatePartner = <ThrowOnError extends boolean = false>(options: Options<UpdatePartnerData, ThrowOnError>): RequestResult<UpdatePartnerResponses, UpdatePartnerErrors, ThrowOnError> => (options.client ?? client).patch<UpdatePartnerResponses, UpdatePartnerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/partners/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

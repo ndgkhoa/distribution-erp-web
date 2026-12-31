@@ -1,0 +1,142 @@
+<script setup lang="ts">
+import { useForm } from '@tanstack/vue-form'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import DeliveryAddressFields from '@/features/partners/components/delivery-address-fields.vue'
+import { usePartnerRoles } from '@/features/partners/composables/use-partner-roles'
+import { toFormValues, toPartnerRequest, zPartnerForm } from '@/features/partners/schemas/partner-form-schema'
+import type { CreatePartnerRequest, Partner } from '@/shared/api/generated/types.gen'
+import { zPartnerKind, zPartnerRole } from '@/shared/api/generated/zod.gen'
+import CheckboxGroup from '@/shared/components/checkbox-group.vue'
+import FormAlert from '@/shared/components/form-alert.vue'
+import FormButtons from '@/shared/components/form-buttons.vue'
+import FormSection from '@/shared/components/form-section.vue'
+import NumberField from '@/shared/components/number-field.vue'
+import SelectField from '@/shared/components/select-field.vue'
+import TextField from '@/shared/components/text-field.vue'
+import { useFieldError } from '@/shared/composables/use-field-error'
+import { useProblemMessage } from '@/shared/composables/use-problem-message'
+
+const props = defineProps<{ partner?: Partner | undefined; isSaving: boolean; error: unknown }>()
+const emit = defineEmits<{ save: [request: CreatePartnerRequest]; cancel: [] }>()
+
+const { t } = useI18n()
+const { toMessage } = useProblemMessage()
+const { toFieldError, toApiFieldError, hasFieldErrors } = useFieldError()
+const { roleOptions } = usePartnerRoles()
+const form = useForm({
+  defaultValues: toFormValues(props.partner),
+  validators: { onSubmit: zPartnerForm },
+  onSubmit: ({ value }) => {
+    emit('save', toPartnerRequest(value))
+  },
+})
+const { Field } = form
+const kind = form.useSelector(({ values }) => values.kind)
+const roles = form.useSelector(({ values }) => values.roles)
+const kinds = computed(() =>
+  zPartnerKind.options.map((option) => ({ value: option, label: t(`partners.kinds.${option}`) })),
+)
+
+function errorOf(name: string, errors: readonly unknown[]): string | undefined {
+  return toFieldError(errors) ?? toApiFieldError(props.error, name)
+}
+</script>
+
+<template>
+  <form class="grid max-w-3xl grid-cols-1 gap-4" novalidate @submit.prevent="form.handleSubmit()">
+    <FormAlert v-if="error && !hasFieldErrors(error)" :message="toMessage(error)" />
+    <FormSection :title="t('partners.sections.identity')">
+      <Field v-slot="{ field, state }" name="name">
+        <TextField
+          class="sm:col-span-2"
+          :model-value="state.value"
+          autocomplete="off"
+          :label="t('partners.name')"
+          :error="errorOf('name', state.meta.errors)"
+          @update:model-value="field.handleChange"
+        />
+      </Field>
+      <Field v-slot="{ field, state }" name="kind">
+        <SelectField
+          :model-value="state.value"
+          :label="t('partners.kind')"
+          :options="kinds"
+          @update:model-value="field.handleChange(zPartnerKind.parse($event))"
+        />
+      </Field>
+      <Field v-slot="{ field, state }" name="tax_code">
+        <TextField
+          :model-value="state.value"
+          autocomplete="off"
+          :label="t('partners.taxCode')"
+          :hint="t(`partners.taxCodeHints.${kind}`)"
+          :error="errorOf('tax_code', state.meta.errors)"
+          @update:model-value="field.handleChange($event.trim())"
+        />
+      </Field>
+      <Field v-slot="{ field, state }" name="roles">
+        <CheckboxGroup
+          :model-value="state.value"
+          :label="t('partners.role')"
+          :options="roleOptions"
+          :error="errorOf('roles', state.meta.errors)"
+          @update:model-value="field.handleChange($event.map((role) => zPartnerRole.parse(role)))"
+        />
+      </Field>
+    </FormSection>
+    <FormSection :title="t('partners.sections.contact')">
+      <Field v-slot="{ field, state }" name="phone">
+        <TextField
+          :model-value="state.value"
+          autocomplete="off"
+          :label="t('partners.phone')"
+          :error="errorOf('phone', state.meta.errors)"
+          @update:model-value="field.handleChange"
+        />
+      </Field>
+      <Field v-slot="{ field, state }" name="email">
+        <TextField
+          :model-value="state.value"
+          type="email"
+          autocomplete="off"
+          :label="t('partners.email')"
+          :error="errorOf('email', state.meta.errors)"
+          @update:model-value="field.handleChange"
+        />
+      </Field>
+      <Field v-slot="{ field, state }" name="billing_address">
+        <TextField
+          class="sm:col-span-2"
+          :model-value="state.value"
+          autocomplete="off"
+          :label="t('partners.billingAddress')"
+          :error="errorOf('billing_address', state.meta.errors)"
+          @update:model-value="field.handleChange"
+        />
+      </Field>
+      <Field v-if="roles.includes('customer')" v-slot="{ field, state }" name="delivery_addresses">
+        <DeliveryAddressFields
+          class="sm:col-span-2"
+          :model-value="state.value"
+          :error="errorOf('delivery_addresses', state.meta.errors)"
+          @update:model-value="field.handleChange"
+        />
+      </Field>
+    </FormSection>
+    <FormSection :title="t('partners.sections.payment')">
+      <Field v-slot="{ field, state }" name="payment_terms_days">
+        <NumberField
+          :model-value="state.value"
+          :suffix="t('partners.days')"
+          :label="t('partners.paymentTerms')"
+          :hint="t('partners.paymentTermsHint')"
+          :error="errorOf('payment_terms_days', state.meta.errors)"
+          @update:model-value="field.handleChange"
+        />
+      </Field>
+    </FormSection>
+    <FormButtons :submit-label="t('save')" :is-saving="isSaving" @cancel="$emit('cancel')" />
+  </form>
+</template>

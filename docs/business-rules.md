@@ -121,6 +121,21 @@ Stock is kept in the base unit, as whole numbers. A product may have a purchase 
 - A category or unit taken out of use stays on the products that have it, and cannot be chosen for others.
 - One optional image: JPEG, PNG or WebP, at most 2 MB. Image addresses are public and cannot be guessed; they carry nothing but the picture.
 
+## Partners
+- A partner is a customer, a supplier or both. Seeing one takes the permission of one of its roles; creating, changing or deleting it takes the permission of all of them. Without any, the API answers 404.
+- Tax code, unique, by kind of partner:
+
+| Kind | Tax code | Required |
+|---|---|---|
+| Company | 10 digits | yes |
+| Branch | the 10 digits of its company, a hyphen, 3 digits | yes |
+| Household business or individual | the 12 digits of the personal identity number | no |
+
+- The tenth digit of a company or branch is a check digit: `10 − (Σ digit × weight mod 11)`, weights 31, 29, 23, 19, 17, 13, 7, 5, 3 ([python-stdnum](https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/vn/mst.py)).
+- The forms follow Circular 90/2026/TT-BTC, in force from 01/07/2026. Only secondary sources were read ([MISA](https://asp.misa.vn/tt/kien-thuc/thong-tu-90-2026-tt-btc/)).
+- One billing address, up to 20 delivery addresses. Payment terms are days; 0 means payment at once.
+- A partner on an order is made inactive, never deleted. An inactive one cannot be chosen for new orders.
+
 ## Money and VAT
 - VND, whole dong, rounded half up.
 - Line amount = quantity × unit price × (1 − discount), then rounded.

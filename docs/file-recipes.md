@@ -21,7 +21,7 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Form schema | `src/features/<area>/schemas/<name>-schema.ts`, extending the generated one | `src/features/identity/schemas/change-password-schema.ts` |
 | Shared component | `src/shared/components/<two-words>.vue` | `src/shared/components/text-field.vue` |
 | Shared component made of parts | a folder named after it; every part starts with that name: `data-table/data-table-pagination.vue` | `src/shared/components/data-table/data-table.vue` |
-| Page that needs a permission | `definePage({ meta: { permission: '…' } })`; `src/app/permission-gate.vue` shows the 403 message | same |
+| Page that needs a permission | `definePage({ meta: { permission: '…' } })`, a list when any one of them is enough; `src/app/permission-gate.vue` shows the 403 message | same |
 | Menu entry | `src/app/main-menu.ts`, with the permissions that show it | same |
 | Texts | `src/shared/i18n/locales/vi.ts`, `en.ts`; an area with many has its own `vi/<area>.ts`, `en/<area>.ts` | `src/shared/i18n/locales/vi/settings.ts` |
 | Pure domain code for both sides | `kernel/<name>.ts` | `kernel/money.ts` |

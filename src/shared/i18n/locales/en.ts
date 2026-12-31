@@ -1,3 +1,4 @@
+import { partners } from '@/shared/i18n/locales/en/partners'
 import { products } from '@/shared/i18n/locales/en/products'
 import { settings } from '@/shared/i18n/locales/en/settings'
 import type { Messages } from '@/shared/i18n/locales/vi'
@@ -137,6 +138,7 @@ export const en: Messages = {
     description: 'You are using a temporary password. Replace it to start working.',
   },
   delete: 'Delete',
+  partners,
   products,
   settings,
   money: '{amount} ₫',
@@ -179,6 +181,9 @@ export const en: Messages = {
     unit_repeated: 'Each unit can be used once, the base unit included',
     conversion_incomplete: 'Each row needs a unit and an amount of 2 or more',
     number_too_small: 'Must be {minimum} or more',
+    tax_code_invalid: 'Not a valid tax code for this kind of partner',
+    address_incomplete: 'Each row needs a name and an address',
+    role_required: 'Choose at least one role',
     invalid_format: 'The format is not valid',
     too_small: 'Use at least {minimum} characters',
   },

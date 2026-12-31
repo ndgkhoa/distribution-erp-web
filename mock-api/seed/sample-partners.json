@@ -1,0 +1,302 @@
+[
+  {
+    "name": "Công ty CP Nước giải khát Hồ Mây",
+    "kind": "company",
+    "roles": ["supplier"],
+    "taxCode": "9900000016",
+    "phone": "028 0000 0001",
+    "email": "contact01@partner.example",
+    "billingAddress": "12 đường Số 3, KCN Sông Lam, Đồng Nai",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 30,
+    "isActive": true
+  },
+  {
+    "name": "Công ty TNHH Thực phẩm Bếp Nhà",
+    "kind": "company",
+    "roles": ["supplier"],
+    "taxCode": "9900000023",
+    "phone": "028 0000 0002",
+    "email": "contact02@partner.example",
+    "billingAddress": "45 đường Số 7, KCN Bình Minh, Bình Dương",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 45,
+    "isActive": true
+  },
+  {
+    "name": "Công ty CP Sữa Đồi Cỏ",
+    "kind": "company",
+    "roles": ["supplier"],
+    "taxCode": "9900000030",
+    "phone": "028 0000 0003",
+    "email": "contact03@partner.example",
+    "billingAddress": "8 quốc lộ 20, Lâm Đồng",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 30,
+    "isActive": true
+  },
+  {
+    "name": "Công ty TNHH Nước mắm Làng Chài",
+    "kind": "company",
+    "roles": ["supplier"],
+    "taxCode": "9900000048",
+    "phone": "028 0000 0004",
+    "email": "contact04@partner.example",
+    "billingAddress": "101 đường Biển, Phú Quốc, An Giang",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 15,
+    "isActive": true
+  },
+  {
+    "name": "Công ty CP Hóa phẩm Sạch Trong",
+    "kind": "company",
+    "roles": ["supplier"],
+    "taxCode": "9900000055",
+    "phone": "028 0000 0005",
+    "email": "contact05@partner.example",
+    "billingAddress": "27 đường Số 1, KCN Tân Hòa, Long An",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 30,
+    "isActive": true
+  },
+  {
+    "name": "Công ty TNHH Chăm sóc cá nhân Hoa Sen",
+    "kind": "company",
+    "roles": ["supplier"],
+    "taxCode": "9900000062",
+    "phone": "028 0000 0006",
+    "email": "contact06@partner.example",
+    "billingAddress": "66 đường Hoa Sữa, Hưng Yên",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 30,
+    "isActive": true
+  },
+  {
+    "name": "Công ty TNHH Bao bì Gọn Gàng",
+    "kind": "company",
+    "roles": ["supplier"],
+    "taxCode": "9900000087",
+    "phone": "028 0000 0007",
+    "email": "contact07@partner.example",
+    "billingAddress": "19 đường Số 5, KCN Phước An, Bình Dương",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 0,
+    "isActive": false
+  },
+  {
+    "name": "Công ty CP Bán lẻ Phố Xanh",
+    "kind": "company",
+    "roles": ["customer"],
+    "taxCode": "9900000094",
+    "phone": "028 0000 0008",
+    "email": "contact08@partner.example",
+    "billingAddress": "200 đường Trung Tâm, Thành phố Hồ Chí Minh",
+    "deliveryAddresses": [
+      {
+        "name": "Kho tổng Bình Tân",
+        "address": "31 đường Kho Vận, Bình Tân, Thành phố Hồ Chí Minh"
+      },
+      {
+        "name": "Kho Thủ Đức",
+        "address": "5 đường Ga Mới, Thủ Đức, Thành phố Hồ Chí Minh"
+      }
+    ],
+    "paymentTermsDays": 45,
+    "isActive": true
+  },
+  {
+    "name": "Công ty CP Bán lẻ Phố Xanh, chi nhánh Hà Nội",
+    "kind": "branch",
+    "roles": ["customer"],
+    "taxCode": "9900000094-001",
+    "phone": "028 0000 0009",
+    "email": "contact09@partner.example",
+    "billingAddress": "18 đường Hồ Sen, Hà Nội",
+    "deliveryAddresses": [
+      {
+        "name": "Kho Gia Lâm",
+        "address": "72 đường Cầu Mới, Gia Lâm, Hà Nội"
+      }
+    ],
+    "paymentTermsDays": 45,
+    "isActive": true
+  },
+  {
+    "name": "Công ty TNHH Siêu thị Gia Đình Vui",
+    "kind": "company",
+    "roles": ["customer"],
+    "taxCode": "9900000104",
+    "phone": "028 0000 0010",
+    "email": "contact10@partner.example",
+    "billingAddress": "9 đường Hoa Phượng, Đà Nẵng",
+    "deliveryAddresses": [
+      {
+        "name": "Kho Hòa Khánh",
+        "address": "14 đường Số 2, Hòa Khánh, Đà Nẵng"
+      }
+    ],
+    "paymentTermsDays": 30,
+    "isActive": true
+  },
+  {
+    "name": "Công ty TNHH Nhà hàng Bếp Quê",
+    "kind": "company",
+    "roles": ["customer"],
+    "taxCode": "9900000111",
+    "phone": "028 0000 0011",
+    "email": "contact11@partner.example",
+    "billingAddress": "53 đường Bờ Sông, Cần Thơ",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 15,
+    "isActive": true
+  },
+  {
+    "name": "Công ty CP Khách sạn Biển Lặng",
+    "kind": "company",
+    "roles": ["customer"],
+    "taxCode": "9900000129",
+    "phone": "028 0000 0012",
+    "email": "contact12@partner.example",
+    "billingAddress": "1 đường Bãi Trước, Nha Trang, Khánh Hòa",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 30,
+    "isActive": true
+  },
+  {
+    "name": "Công ty TNHH Suất ăn Trưa Ấm",
+    "kind": "company",
+    "roles": ["customer"],
+    "taxCode": "9900000136",
+    "phone": "028 0000 0013",
+    "email": "contact13@partner.example",
+    "billingAddress": "88 đường Công Nhân, Bình Dương",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 30,
+    "isActive": true
+  },
+  {
+    "name": "Công ty TNHH Phân phối Miền Tây",
+    "kind": "company",
+    "roles": ["customer", "supplier"],
+    "taxCode": "9900000143",
+    "phone": "028 0000 0014",
+    "email": "contact14@partner.example",
+    "billingAddress": "240 đường Bến Hàng, Cần Thơ",
+    "deliveryAddresses": [
+      {
+        "name": "Kho Cái Răng",
+        "address": "6 đường Chợ Nổi, Cái Răng, Cần Thơ"
+      }
+    ],
+    "paymentTermsDays": 30,
+    "isActive": true
+  },
+  {
+    "name": "Công ty CP Thương mại Ánh Dương",
+    "kind": "company",
+    "roles": ["customer", "supplier"],
+    "taxCode": "9900000150",
+    "phone": "028 0000 0015",
+    "email": "contact15@partner.example",
+    "billingAddress": "77 đường Cảng Mới, Hải Phòng",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 45,
+    "isActive": true
+  },
+  {
+    "name": "Trường tiểu học tư thục Mầm Xanh",
+    "kind": "company",
+    "roles": ["customer"],
+    "taxCode": "9900000168",
+    "phone": "028 0000 0016",
+    "email": "contact16@partner.example",
+    "billingAddress": "4 đường Hàng Cây, Thành phố Hồ Chí Minh",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 30,
+    "isActive": true
+  },
+  {
+    "name": "Công ty TNHH Cà phê Góc Phố",
+    "kind": "company",
+    "roles": ["customer"],
+    "taxCode": "9900000175",
+    "phone": "028 0000 0017",
+    "email": "contact17@partner.example",
+    "billingAddress": "36 đường Đồi Thông, Đà Lạt, Lâm Đồng",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 7,
+    "isActive": false
+  },
+  {
+    "name": "Tạp hóa Cô Ba",
+    "kind": "individual",
+    "roles": ["customer"],
+    "taxCode": "099000000001",
+    "phone": "028 0000 0018",
+    "email": "contact18@partner.example",
+    "billingAddress": "15 hẻm 4 đường Chợ Cũ, Thành phố Hồ Chí Minh",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 0,
+    "isActive": true
+  },
+  {
+    "name": "Tạp hóa Hạnh Phúc",
+    "kind": "individual",
+    "roles": ["customer"],
+    "taxCode": "099000000002",
+    "phone": "028 0000 0019",
+    "email": "contact19@partner.example",
+    "billingAddress": "28 đường Làng Hoa, Hà Nội",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 0,
+    "isActive": true
+  },
+  {
+    "name": "Đại lý Minh Tâm",
+    "kind": "individual",
+    "roles": ["customer"],
+    "taxCode": null,
+    "phone": "028 0000 0020",
+    "email": "contact20@partner.example",
+    "billingAddress": "162 đường Đầm Sen, Thành phố Hồ Chí Minh",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 7,
+    "isActive": true
+  },
+  {
+    "name": "Quán ăn Ngon Lành",
+    "kind": "individual",
+    "roles": ["customer"],
+    "taxCode": "099000000004",
+    "phone": "028 0000 0021",
+    "email": "contact21@partner.example",
+    "billingAddress": "7 đường Đồng Khởi Nghĩa, Vĩnh Long",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 0,
+    "isActive": true
+  },
+  {
+    "name": "Cửa hàng tiện lợi 5 Phút",
+    "kind": "individual",
+    "roles": ["customer"],
+    "taxCode": "099000000005",
+    "phone": "028 0000 0022",
+    "email": "contact22@partner.example",
+    "billingAddress": "90 đường Sinh Viên, Thủ Đức, Thành phố Hồ Chí Minh",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 7,
+    "isActive": true
+  },
+  {
+    "name": "Tạp hóa Bến Đò",
+    "kind": "individual",
+    "roles": ["customer"],
+    "taxCode": null,
+    "phone": "028 0000 0023",
+    "email": "contact23@partner.example",
+    "billingAddress": "2 đường Bến Đò, An Giang",
+    "deliveryAddresses": [],
+    "paymentTermsDays": 0,
+    "isActive": true
+  }
+]

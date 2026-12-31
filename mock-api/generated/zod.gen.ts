@@ -222,6 +222,69 @@ export const zUpdateProductRequest = z.object({
     status: zProductStatus.optional()
 });
 
+/**
+ * Decides the form of the tax code. company: 10 digits. branch: the 10 digits of its company, a hyphen and 3 digits. individual, which includes household businesses: the 12 digits of the personal identity number.
+ */
+export const zPartnerKind = z.enum([
+    'company',
+    'branch',
+    'individual'
+]);
+
+export const zPartnerRole = z.enum(['customer', 'supplier']);
+
+export const zPartnerStatus = z.enum(['active', 'inactive']);
+
+export const zDeliveryAddress = z.object({
+    name: z.string().min(1).max(100).regex(/\S/),
+    address: z.string().min(1).max(300).regex(/\S/)
+});
+
+export const zPartner = z.object({
+    id: z.string(),
+    name: z.string(),
+    kind: zPartnerKind,
+    roles: z.array(zPartnerRole),
+    tax_code: z.string().nullable(),
+    phone: z.string().nullable(),
+    email: z.string().nullable(),
+    billing_address: z.string(),
+    delivery_addresses: z.array(zDeliveryAddress),
+    payment_terms_days: z.int(),
+    status: zPartnerStatus,
+    is_editable: z.boolean()
+});
+
+export const zPartnerPage = z.object({
+    items: z.array(zPartner),
+    total: z.int()
+});
+
+export const zCreatePartnerRequest = z.object({
+    name: z.string().min(1).max(200).regex(/\S/),
+    kind: zPartnerKind,
+    roles: z.array(zPartnerRole).min(1).max(2),
+    tax_code: z.string().min(1).max(20).nullable(),
+    phone: z.string().regex(/^[0-9+ ().-]{8,20}$/).nullable(),
+    email: z.email().max(150).nullable(),
+    billing_address: z.string().min(1).max(300).regex(/\S/),
+    delivery_addresses: z.array(zDeliveryAddress).max(20),
+    payment_terms_days: z.int().gte(0).lte(365)
+});
+
+export const zUpdatePartnerRequest = z.object({
+    name: z.string().min(1).max(200).regex(/\S/).optional(),
+    kind: zPartnerKind.optional(),
+    roles: z.array(zPartnerRole).min(1).max(2).optional(),
+    tax_code: z.string().min(1).max(20).nullish(),
+    phone: z.string().regex(/^[0-9+ ().-]{8,20}$/).nullish(),
+    email: z.email().max(150).nullish(),
+    billing_address: z.string().min(1).max(300).regex(/\S/).optional(),
+    delivery_addresses: z.array(zDeliveryAddress).max(20).optional(),
+    payment_terms_days: z.int().gte(0).lte(365).optional(),
+    status: zPartnerStatus.optional()
+});
+
 export const zPermission = z.enum([
     'dashboard.finance',
     'product.read',
@@ -557,3 +620,53 @@ export const zGetProductImagePath = z.object({
  * The image.
  */
 export const zGetProductImageResponse = z.string();
+
+export const zListPartnersQuery = z.object({
+    q: z.string().max(100).optional(),
+    role: zPartnerRole.optional(),
+    status: zPartnerStatus.optional(),
+    sort: z.enum(['name', '-name']).optional().default('name'),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of partners.
+ */
+export const zListPartnersResponse = zPartnerPage;
+
+export const zCreatePartnerBody = zCreatePartnerRequest;
+
+/**
+ * The new partner.
+ */
+export const zCreatePartnerResponse = zPartner;
+
+export const zDeletePartnerPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The partner is gone.
+ */
+export const zDeletePartnerResponse = z.void();
+
+export const zGetPartnerPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The partner.
+ */
+export const zGetPartnerResponse = zPartner;
+
+export const zUpdatePartnerBody = zUpdatePartnerRequest;
+
+export const zUpdatePartnerPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed partner.
+ */
+export const zUpdatePartnerResponse = zPartner;

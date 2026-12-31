@@ -12,15 +12,19 @@ declare module 'vue-router' {
   interface RouteMeta {
     readonly isPublic?: boolean
     readonly isBare?: boolean
-    readonly permission?: Permission
+    readonly permission?: Permission | readonly Permission[]
     readonly title?:
       | 'dashboard.title'
       | 'account.title'
       | 'signIn.title'
       | 'notFound.title'
       | 'menu.items.users'
+      | 'menu.items.partners'
       | 'menu.items.products'
       | 'menu.items.settings'
+      | 'partners.create'
+      | 'partners.details'
+      | 'partners.edit'
       | 'products.create'
       | 'products.details'
       | 'products.edit'

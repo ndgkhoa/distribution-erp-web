@@ -68,6 +68,34 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/partners/': RouteRecordInfo<
+      '/partners/',
+      '/partners',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/partners/[id]/': RouteRecordInfo<
+      '/partners/[id]/',
+      '/partners/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/partners/[id]/edit': RouteRecordInfo<
+      '/partners/[id]/edit',
+      '/partners/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/partners/new': RouteRecordInfo<
+      '/partners/new',
+      '/partners/new',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/products/': RouteRecordInfo<
       '/products/',
       '/products',
@@ -158,6 +186,38 @@ declare module 'vue-router/auto-routes' {
     'src/pages/login.vue': {
       routes:
         | '/login'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/partners/index.vue': {
+      routes:
+        | '/partners/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/partners/[id]/index.vue': {
+      routes:
+        | '/partners/[id]/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/partners/[id]/edit.vue': {
+      routes:
+        | '/partners/[id]/edit'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/partners/new.vue': {
+      routes:
+        | '/partners/new'
       views:
         | never
       pathParamNames:

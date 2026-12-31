@@ -1,6 +1,6 @@
 # Phase 6: Purchasing
 
-**Status:** Not started (0/8)
+**Status:** Not started (0/9)
 
 **Screens:** 10–13, 21–22
 **Rules:** [purchase order](../../docs/business-rules.md#purchase-order), [goods receipt](../../docs/business-rules.md#goods-receipt)
@@ -23,6 +23,7 @@
 - [ ] Search-as-you-type field, for choosing a supplier and the product of a line
 
 ## Done when
+- [ ] A partner on an order can be made inactive, not deleted
 - [ ] Every row of the transition table is tested, allowed and refused
 - [ ] The creator cannot approve, admins included; the button says why
 - [ ] The form total equals the API total for the same lines

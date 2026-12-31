@@ -17,6 +17,8 @@ tags:
     description: Warehouses, units, categories, VAT and limits.
   - name: catalog
     description: Products and their images.
+  - name: partners
+    description: Customers and suppliers.
   - name: system
     description: The state of the service itself.
 paths:
@@ -833,6 +835,143 @@ paths:
                 format: binary
         default:
           $ref: '#/components/responses/Problem'
+  /v1/partners:
+    get:
+      operationId: listPartners
+      tags: [partners]
+      summary: List partners
+      description: |-
+        Needs `partner.customer` or `partner.supplier`. Lists only partners with a role the user has the permission for.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the name, tax code or phone number. Case and Vietnamese marks do not matter.
+          schema:
+            type: string
+            maxLength: 100
+        - name: role
+          in: query
+          schema:
+            $ref: '#/components/schemas/PartnerRole'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PartnerStatus'
+        - name: sort
+          in: query
+          description: A field, with a minus sign for descending order.
+          schema:
+            type: string
+            enum: [name, -name]
+            default: name
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of partners.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createPartner
+      tags: [partners]
+      summary: Create a partner
+      description: |-
+        Needs the permission of every role the partner gets: `partner.customer`, `partner.supplier`.
+
+        Error codes: validation_failed (400; `tax_code` with `required`, `tax_code_invalid` or `already_used`), forbidden (403).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePartnerRequest'
+      responses:
+        '201':
+          description: The new partner.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Partner'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/partners/{id}:
+    get:
+      operationId: getPartner
+      tags: [partners]
+      summary: Read one partner
+      description: |-
+        Needs the permission of one of its roles; without it the partner is not found.
+
+        Error codes: forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The partner.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Partner'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updatePartner
+      tags: [partners]
+      summary: Change a partner, stop or resume dealing with it
+      description: |-
+        Needs the permission of every role it has and gets. Changes only the fields that are sent.
+
+        Error codes: as for creating a partner, and not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePartnerRequest'
+      responses:
+        '200':
+          description: The changed partner.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Partner'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deletePartner
+      tags: [partners]
+      summary: Delete a partner that no order names
+      description: |-
+        Needs the permission of every role it has. A used one can only be made inactive.
+
+        Error codes: forbidden (403), not_found (404), record_in_use (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: The partner is gone.
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     Page:
@@ -1397,6 +1536,178 @@ components:
           type: [string, 'null']
         status:
           $ref: '#/components/schemas/ProductStatus'
+    PartnerKind:
+      type: string
+      description: |-
+        Decides the form of the tax code. company: 10 digits. branch: the 10 digits of its company, a hyphen and 3 digits. individual, which includes household businesses: the 12 digits of the personal identity number.
+      enum: [company, branch, individual]
+    PartnerRole:
+      type: string
+      enum: [customer, supplier]
+    PartnerStatus:
+      type: string
+      enum: [active, inactive]
+    DeliveryAddress:
+      type: object
+      required: [name, address]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: '\S'
+        address:
+          type: string
+          minLength: 1
+          maxLength: 300
+          pattern: '\S'
+    Partner:
+      type: object
+      required:
+        [
+          id,
+          name,
+          kind,
+          roles,
+          tax_code,
+          phone,
+          email,
+          billing_address,
+          delivery_addresses,
+          payment_terms_days,
+          status,
+          is_editable,
+        ]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/PartnerKind'
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerRole'
+        tax_code:
+          type: [string, 'null']
+        phone:
+          type: [string, 'null']
+        email:
+          type: [string, 'null']
+        billing_address:
+          type: string
+        delivery_addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryAddress'
+        payment_terms_days:
+          type: integer
+        status:
+          $ref: '#/components/schemas/PartnerStatus'
+        is_editable:
+          type: boolean
+          description: Whether the signed-in user has the permission of every role of the partner.
+    PartnerPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Partner'
+        total:
+          type: integer
+    CreatePartnerRequest:
+      type: object
+      required:
+        [name, kind, roles, tax_code, phone, email, billing_address, delivery_addresses, payment_terms_days]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '\S'
+        kind:
+          $ref: '#/components/schemas/PartnerKind'
+        roles:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/PartnerRole'
+        tax_code:
+          type: [string, 'null']
+          description: Required for a company or branch.
+          minLength: 1
+          maxLength: 20
+        phone:
+          type: [string, 'null']
+          pattern: '^[0-9+ ().-]{8,20}$'
+        email:
+          type: [string, 'null']
+          format: email
+          maxLength: 150
+        billing_address:
+          type: string
+          minLength: 1
+          maxLength: 300
+          pattern: '\S'
+        delivery_addresses:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/DeliveryAddress'
+        payment_terms_days:
+          type: integer
+          description: Days from the invoice until payment is due; 0 means at once.
+          minimum: 0
+          maximum: 365
+    UpdatePartnerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '\S'
+        kind:
+          $ref: '#/components/schemas/PartnerKind'
+        roles:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/PartnerRole'
+        tax_code:
+          type: [string, 'null']
+          description: Required for a company or branch.
+          minLength: 1
+          maxLength: 20
+        phone:
+          type: [string, 'null']
+          pattern: '^[0-9+ ().-]{8,20}$'
+        email:
+          type: [string, 'null']
+          format: email
+          maxLength: 150
+        billing_address:
+          type: string
+          minLength: 1
+          maxLength: 300
+          pattern: '\S'
+        delivery_addresses:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/DeliveryAddress'
+        payment_terms_days:
+          type: integer
+          description: Days from the invoice until payment is due; 0 means at once.
+          minimum: 0
+          maximum: 365
+        status:
+          $ref: '#/components/schemas/PartnerStatus'
     Permission:
       type: string
       enum:

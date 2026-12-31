@@ -1,0 +1,32 @@
+info:
+  name: update partner forbidden
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: '{{baseUrl}}/v1/partners/:id'
+  params:
+    - name: id
+      value: partner-14
+      type: path
+  auth:
+    type: bearer
+    token: '{{partnersSalesToken}}'
+  body:
+    type: json
+    data: |-
+      {
+        "payment_terms_days": 60
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("needs the permission of every role", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

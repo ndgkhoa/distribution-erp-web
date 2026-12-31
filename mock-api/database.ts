@@ -6,12 +6,13 @@ import type { HistoryRecord } from '#mock-api/documents/document-history.ts'
 import type { DocumentSequence } from '#mock-api/documents/document-numbers.ts'
 import type { IdempotencyRecord } from '#mock-api/documents/idempotency.ts'
 import type { SessionRecord, UserRecord } from '#mock-api/identity/identity-records.ts'
+import type { PartnerRecord } from '#mock-api/partners/partner-record.ts'
 import type { CompanySettingsRecord } from '#mock-api/settings/company-settings-record.ts'
 import type { ReferenceRecord } from '#mock-api/settings/reference-record.ts'
 import type { VatCategoryRecord, VatRateRecord } from '#mock-api/settings/vat-record.ts'
 import type { WarehouseRecord } from '#mock-api/settings/warehouse-record.ts'
 
-const SCHEMA_VERSION = 5
+const SCHEMA_VERSION = 6
 
 export class Database {
   readonly users: Table<UserRecord, string>
@@ -24,6 +25,7 @@ export class Database {
   readonly companySettings: Table<CompanySettingsRecord, string>
   readonly products: Table<ProductRecord, string>
   readonly productImages: Table<ProductImageRecord, string>
+  readonly partners: Table<PartnerRecord, string>
   readonly sequences: Table<DocumentSequence, string>
   readonly idempotency: Table<IdempotencyRecord, string>
   readonly history: EntityTable<HistoryRecord, 'id'>
@@ -44,6 +46,7 @@ export class Database {
         companySettings: 'id',
         products: 'id, categoryId',
         productImages: 'id',
+        partners: 'id',
         sequences: 'id',
         idempotency: 'id',
         history: '++id, documentId',
@@ -61,6 +64,7 @@ export class Database {
     this.companySettings = this.dexie.table('companySettings')
     this.products = this.dexie.table('products')
     this.productImages = this.dexie.table('productImages')
+    this.partners = this.dexie.table('partners')
     this.sequences = this.dexie.table('sequences')
     this.idempotency = this.dexie.table('idempotency')
     this.history = this.dexie.table('history')

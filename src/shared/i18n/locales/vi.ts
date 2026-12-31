@@ -1,3 +1,4 @@
+import { partners } from '@/shared/i18n/locales/vi/partners'
 import { products } from '@/shared/i18n/locales/vi/products'
 import { settings } from '@/shared/i18n/locales/vi/settings'
 
@@ -140,6 +141,7 @@ export const vi = {
     description: 'Bạn đang dùng mật khẩu tạm. Hãy đổi mật khẩu để bắt đầu làm việc.',
   },
   delete: 'Xóa',
+  partners,
   products,
   settings,
   money: '{amount} đ',
@@ -182,6 +184,9 @@ export const vi = {
     unit_repeated: 'Mỗi đơn vị chỉ được dùng một lần, kể cả đơn vị cơ bản',
     conversion_incomplete: 'Mỗi dòng cần một đơn vị và số lượng từ 2 trở lên',
     number_too_small: 'Phải từ {minimum} trở lên',
+    tax_code_invalid: 'Không đúng mã số thuế của loại đối tác này',
+    address_incomplete: 'Mỗi dòng cần tên và địa chỉ',
+    role_required: 'Chọn ít nhất một vai trò',
     invalid_format: 'Không đúng định dạng',
     too_small: 'Cần ít nhất {minimum} ký tự',
   },

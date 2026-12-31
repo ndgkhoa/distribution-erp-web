@@ -1,5 +1,6 @@
 import type { Database } from '#mock-api/database.ts'
 import { hashPassword } from '#mock-api/identity/password.ts'
+import { SAMPLE_PARTNERS } from '#mock-api/seed/sample-partners.ts'
 import { SAMPLE_PRODUCT_IMAGES, SAMPLE_PRODUCTS } from '#mock-api/seed/sample-products.ts'
 import {
   SAMPLE_CATEGORIES,
@@ -24,6 +25,7 @@ export async function seedDatabase(database: Database): Promise<void> {
     await database.companySettings.put(SAMPLE_COMPANY_SETTINGS)
     await database.productImages.bulkPut(SAMPLE_PRODUCT_IMAGES)
     await database.products.bulkPut(SAMPLE_PRODUCTS)
+    await database.partners.bulkPut(SAMPLE_PARTNERS)
     await database.users.bulkPut(
       SAMPLE_USERS.map((user) => ({ ...user, passwordHash, isPasswordTemporary: false, isLocked: false })),
     )

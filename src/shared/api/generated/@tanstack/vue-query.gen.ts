@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { client } from '../client.gen';
-import { addVatRate, changePassword, createCategory, createProduct, createSession, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deleteProduct, deleteUnit, deleteVatRate, deleteWarehouse, getHealth, getMe, getProduct, getProductImage, getSettings, listCategories, listProducts, listUnits, listUsers, listVatCategories, listWarehouses, type Options, refreshSession, resetUserPassword, updateCategory, updateProduct, updateSettings, updateUnit, updateUser, updateVatRate, updateWarehouse, uploadProductImage } from '../sdk.gen';
-import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeleteProductData, DeleteProductError, DeleteProductResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetProductData, GetProductError, GetProductImageData, GetProductImageError, GetProductImageResponse, GetProductResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListProductsData, ListProductsError, ListProductsResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse, UploadProductImageData, UploadProductImageError, UploadProductImageResponse } from '../types.gen';
+import { addVatRate, changePassword, createCategory, createPartner, createProduct, createSession, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deletePartner, deleteProduct, deleteUnit, deleteVatRate, deleteWarehouse, getHealth, getMe, getPartner, getProduct, getProductImage, getSettings, listCategories, listPartners, listProducts, listUnits, listUsers, listVatCategories, listWarehouses, type Options, refreshSession, resetUserPassword, updateCategory, updatePartner, updateProduct, updateSettings, updateUnit, updateUser, updateVatRate, updateWarehouse, uploadProductImage } from '../sdk.gen';
+import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreatePartnerData, CreatePartnerError, CreatePartnerResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeletePartnerData, DeletePartnerError, DeletePartnerResponse, DeleteProductData, DeleteProductError, DeleteProductResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetPartnerData, GetPartnerError, GetPartnerResponse, GetProductData, GetProductError, GetProductImageData, GetProductImageError, GetProductImageResponse, GetProductResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListPartnersData, ListPartnersError, ListPartnersResponse, ListProductsData, ListProductsError, ListProductsResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdatePartnerData, UpdatePartnerError, UpdatePartnerResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse, UploadProductImageData, UploadProductImageError, UploadProductImageResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -849,3 +849,144 @@ export const getProductImageOptions = (options: Options<GetProductImageData>) =>
     },
     queryKey: getProductImageQueryKey(options)
 });
+
+export const listPartnersQueryKey = (options?: Options<ListPartnersData>) => createQueryKey('listPartners', options);
+
+/**
+ * List partners
+ *
+ * Needs `partner.customer` or `partner.supplier`. Lists only partners with a role the user has the permission for.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listPartnersOptions = (options?: Options<ListPartnersData>) => queryOptions<ListPartnersResponse, ListPartnersError, ListPartnersResponse, ReturnType<typeof listPartnersQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listPartners({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listPartnersQueryKey(options)
+});
+
+export const listPartnersInfiniteQueryKey = (options?: Options<ListPartnersData>): QueryKey<Options<ListPartnersData>> => createQueryKey('listPartners', options, true);
+
+/**
+ * List partners
+ *
+ * Needs `partner.customer` or `partner.supplier`. Lists only partners with a role the user has the permission for.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listPartnersInfiniteOptions = (options?: Options<ListPartnersData>) => {
+    const opts = infiniteQueryOptions<ListPartnersResponse, ListPartnersError, InfiniteData<ListPartnersResponse>, QueryKey<Options<ListPartnersData>>, number | Pick<QueryKey<Options<ListPartnersData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListPartnersData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listPartners({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listPartnersInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Create a partner
+ *
+ * Needs the permission of every role the partner gets: `partner.customer`, `partner.supplier`.
+ *
+ * Error codes: validation_failed (400; `tax_code` with `required`, `tax_code_invalid` or `already_used`), forbidden (403).
+ */
+export const createPartnerMutation = (options?: Partial<Options<CreatePartnerData>>): UseMutationOptions<CreatePartnerResponse, CreatePartnerError, Options<CreatePartnerData>> => {
+    const mutationOptions: UseMutationOptions<CreatePartnerResponse, CreatePartnerError, Options<CreatePartnerData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createPartner({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a partner that no order names
+ *
+ * Needs the permission of every role it has. A used one can only be made inactive.
+ *
+ * Error codes: forbidden (403), not_found (404), record_in_use (422).
+ */
+export const deletePartnerMutation = (options?: Partial<Options<DeletePartnerData>>): UseMutationOptions<DeletePartnerResponse, DeletePartnerError, Options<DeletePartnerData>> => {
+    const mutationOptions: UseMutationOptions<DeletePartnerResponse, DeletePartnerError, Options<DeletePartnerData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deletePartner({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getPartnerQueryKey = (options: Options<GetPartnerData>) => createQueryKey('getPartner', options);
+
+/**
+ * Read one partner
+ *
+ * Needs the permission of one of its roles; without it the partner is not found.
+ *
+ * Error codes: forbidden (403), not_found (404).
+ */
+export const getPartnerOptions = (options: Options<GetPartnerData>) => queryOptions<GetPartnerResponse, GetPartnerError, GetPartnerResponse, ReturnType<typeof getPartnerQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPartner({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPartnerQueryKey(options)
+});
+
+/**
+ * Change a partner, stop or resume dealing with it
+ *
+ * Needs the permission of every role it has and gets. Changes only the fields that are sent.
+ *
+ * Error codes: as for creating a partner, and not_found (404).
+ */
+export const updatePartnerMutation = (options?: Partial<Options<UpdatePartnerData>>): UseMutationOptions<UpdatePartnerResponse, UpdatePartnerError, Options<UpdatePartnerData>> => {
+    const mutationOptions: UseMutationOptions<UpdatePartnerResponse, UpdatePartnerError, Options<UpdatePartnerData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updatePartner({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};

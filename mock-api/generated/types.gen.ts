@@ -316,6 +316,80 @@ export type UpdateProductRequest = {
     status?: ProductStatus;
 };
 
+/**
+ * Decides the form of the tax code. company: 10 digits. branch: the 10 digits of its company, a hyphen and 3 digits. individual, which includes household businesses: the 12 digits of the personal identity number.
+ */
+export type PartnerKind = 'company' | 'branch' | 'individual';
+
+export type PartnerRole = 'customer' | 'supplier';
+
+export type PartnerStatus = 'active' | 'inactive';
+
+export type DeliveryAddress = {
+    name: string;
+    address: string;
+};
+
+export type Partner = {
+    id: string;
+    name: string;
+    kind: PartnerKind;
+    roles: Array<PartnerRole>;
+    tax_code: string | null;
+    phone: string | null;
+    email: string | null;
+    billing_address: string;
+    delivery_addresses: Array<DeliveryAddress>;
+    payment_terms_days: number;
+    status: PartnerStatus;
+    /**
+     * Whether the signed-in user has the permission of every role of the partner.
+     */
+    is_editable: boolean;
+};
+
+export type PartnerPage = {
+    items: Array<Partner>;
+    total: number;
+};
+
+export type CreatePartnerRequest = {
+    name: string;
+    kind: PartnerKind;
+    roles: Array<PartnerRole>;
+    /**
+     * Required for a company or branch.
+     */
+    tax_code: string | null;
+    phone: string | null;
+    email: string | null;
+    billing_address: string;
+    delivery_addresses: Array<DeliveryAddress>;
+    /**
+     * Days from the invoice until payment is due; 0 means at once.
+     */
+    payment_terms_days: number;
+};
+
+export type UpdatePartnerRequest = {
+    name?: string;
+    kind?: PartnerKind;
+    roles?: Array<PartnerRole>;
+    /**
+     * Required for a company or branch.
+     */
+    tax_code?: string | null;
+    phone?: string | null;
+    email?: string | null;
+    billing_address?: string;
+    delivery_addresses?: Array<DeliveryAddress>;
+    /**
+     * Days from the invoice until payment is due; 0 means at once.
+     */
+    payment_terms_days?: number;
+    status?: PartnerStatus;
+};
+
 export type Permission = 'dashboard.finance' | 'product.read' | 'product.write' | 'product.cost' | 'partner.supplier' | 'partner.customer' | 'purchase.read' | 'purchase.create' | 'purchase.approve' | 'sale.read' | 'sale.create' | 'sale.override' | 'stock.read' | 'stock.receive' | 'stock.ship' | 'stock.transfer' | 'stock.count' | 'stock.count.approve' | 'user.manage' | 'settings.manage';
 
 export type Page = number;
@@ -1252,3 +1326,147 @@ export type GetProductImageResponses = {
 };
 
 export type GetProductImageResponse = GetProductImageResponses[keyof GetProductImageResponses];
+
+export type ListPartnersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the name, tax code or phone number. Case and Vietnamese marks do not matter.
+         */
+        q?: string;
+        role?: PartnerRole;
+        status?: PartnerStatus;
+        /**
+         * A field, with a minus sign for descending order.
+         */
+        sort?: 'name' | '-name';
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/partners';
+};
+
+export type ListPartnersErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListPartnersError = ListPartnersErrors[keyof ListPartnersErrors];
+
+export type ListPartnersResponses = {
+    /**
+     * One page of partners.
+     */
+    200: PartnerPage;
+};
+
+export type ListPartnersResponse = ListPartnersResponses[keyof ListPartnersResponses];
+
+export type CreatePartnerData = {
+    body: CreatePartnerRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/partners';
+};
+
+export type CreatePartnerErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CreatePartnerError = CreatePartnerErrors[keyof CreatePartnerErrors];
+
+export type CreatePartnerResponses = {
+    /**
+     * The new partner.
+     */
+    201: Partner;
+};
+
+export type CreatePartnerResponse = CreatePartnerResponses[keyof CreatePartnerResponses];
+
+export type DeletePartnerData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/partners/{id}';
+};
+
+export type DeletePartnerErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type DeletePartnerError = DeletePartnerErrors[keyof DeletePartnerErrors];
+
+export type DeletePartnerResponses = {
+    /**
+     * The partner is gone.
+     */
+    204: void;
+};
+
+export type DeletePartnerResponse = DeletePartnerResponses[keyof DeletePartnerResponses];
+
+export type GetPartnerData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/partners/{id}';
+};
+
+export type GetPartnerErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetPartnerError = GetPartnerErrors[keyof GetPartnerErrors];
+
+export type GetPartnerResponses = {
+    /**
+     * The partner.
+     */
+    200: Partner;
+};
+
+export type GetPartnerResponse = GetPartnerResponses[keyof GetPartnerResponses];
+
+export type UpdatePartnerData = {
+    body: UpdatePartnerRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/partners/{id}';
+};
+
+export type UpdatePartnerErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdatePartnerError = UpdatePartnerErrors[keyof UpdatePartnerErrors];
+
+export type UpdatePartnerResponses = {
+    /**
+     * The changed partner.
+     */
+    200: Partner;
+};
+
+export type UpdatePartnerResponse = UpdatePartnerResponses[keyof UpdatePartnerResponses];

@@ -1,0 +1,37 @@
+info:
+  name: create partner wrong tax code
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/partners'
+  auth:
+    type: bearer
+    token: '{{partnersManagerToken}}'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Công ty Thử",
+        "kind": "company",
+        "roles": ["customer"],
+        "tax_code": "0100233480",
+        "phone": null,
+        "email": null,
+        "billing_address": "1 đường Mới",
+        "delivery_addresses": [],
+        "payment_terms_days": 30
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("names the tax code field", function() {
+          expect(res.status).to.equal(400);
+          expect(res.body.errors[0]).to.deep.equal({ field: "tax_code", code: "tax_code_invalid" });
+        });
+
+settings:
+  encodeUrl: true

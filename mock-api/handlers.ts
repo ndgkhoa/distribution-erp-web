@@ -13,6 +13,8 @@ import { createSessionHandlers } from '#mock-api/identity/session-handlers.ts'
 import { SessionService } from '#mock-api/identity/session-service.ts'
 import { createUserHandlers } from '#mock-api/identity/user-handlers.ts'
 import { UserService } from '#mock-api/identity/user-service.ts'
+import { createPartnerHandlers } from '#mock-api/partners/partner-handlers.ts'
+import { PartnerService } from '#mock-api/partners/partner-service.ts'
 import { createCompanySettingsHandlers } from '#mock-api/settings/company-settings-handlers.ts'
 import { CompanySettingsService } from '#mock-api/settings/company-settings-service.ts'
 import { createReferenceHandlers } from '#mock-api/settings/reference-handlers.ts'
@@ -43,6 +45,7 @@ export function createHandlers(database: Database, clock: Clock): HttpHandler[] 
     ...createCompanySettingsHandlers(sessions, new CompanySettingsService(database)),
     ...createProductHandlers(sessions, new ProductService(database)),
     ...createProductImageHandlers(sessions, new ProductImageService(database)),
+    ...createPartnerHandlers(sessions, new PartnerService(database)),
     ...createUnknownEndpointHandlers(),
   ]
 }
