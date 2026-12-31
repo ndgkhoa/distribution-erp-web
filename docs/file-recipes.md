@@ -17,11 +17,16 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Texts | `src/shared/i18n/locales/vi.ts`, `en.ts` | same |
 | Pure domain code for both sides | `kernel/<name>.ts` | `kernel/money.ts` |
 | Aggregate | `mock-api/<area>/<noun>.ts` | the `PurchaseOrder` sample in [architecture](architecture-and-patterns.md#reference-code) |
-| Application service | `mock-api/<area>/<noun>-service.ts` | first one written |
+| Application service | `mock-api/<area>/<noun>-service.ts` | `mock-api/identity/session-service.ts` |
 | Repository | `mock-api/<area>/<noun>-repository.ts` | first one written |
 | Policy | `mock-api/<area>/<noun>-policy.ts` | first one written |
-| Handlers | `mock-api/<area>/<noun>-handlers.ts` | `mock-api/system/health-handlers.ts` |
-| Bruno request | `bruno/<area>/<verb> <noun>.yml` | `bruno/system/get health.yml` |
+| Handlers | `mock-api/<area>/<noun>-handlers.ts` | `mock-api/identity/session-handlers.ts` |
+| Handler test | next to it, `.test.ts`, through `TestApi` | `mock-api/identity/session-handlers.test.ts` |
+| Stored row | `mock-api/<area>/<noun>-record.ts` | `mock-api/settings/warehouse-record.ts` |
+| What all endpoints share | `mock-api/http/<name>.ts` | `mock-api/http/endpoint.ts` |
+| What all documents share | `mock-api/documents/<name>.ts` | `mock-api/documents/idempotency.ts` |
+| Sample data | `mock-api/seed/sample-<nouns>.ts` | `mock-api/seed/sample-users.ts` |
+| Bruno request | `bruno/<area>/<verb> <noun>.yml` | `bruno/identity/get me.yml` |
 | Browser test | `e2e/<flow>.spec.ts` | `e2e/app-shell.spec.ts` |
 
 "First one written": whoever writes it puts its path here in the same commit. It then is the reference for the rest.
@@ -35,7 +40,7 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Class | static fields, fields, constructor, factories, getters, public methods, private methods |
 | Domain file | imports, types, transition table, props interface, class |
 | Composable | imports, result type if named, one exported function: read inputs, queries, computed, functions, return |
-| Handlers | imports, one exported array named `<noun>Handlers` |
+| Handlers | imports, constants, one exported function `create<Noun>Handlers(services)`, response helpers |
 | Test | imports, constants, builders, one `describe` per unit, `it` as "does this when that", with arrange, act and assert separated by blank lines |
 
 ## Names that repeat across areas

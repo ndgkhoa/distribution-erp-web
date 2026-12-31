@@ -19,4 +19,4 @@
 - [ ] No open question left in the plan
 
 ## Needs the owner
-- GitHub repository, Cloudflare and Sentry accounts.
+- Cloudflare and Sentry accounts.

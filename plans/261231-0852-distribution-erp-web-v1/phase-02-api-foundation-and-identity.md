@@ -3,6 +3,8 @@
 **Goal:** everything each later endpoint relies on, proven with sign-in.
 **Rules:** [permissions](../../docs/business-rules.md#permissions), [documents](../../docs/business-rules.md#documents)
 
+**Status:** done, except what is unticked below.
+
 ## Scope
 - Database: Dexie schema, one transaction per use case, reset to sample data.
 - Requests: JSON decoding checked by the generated Zod schemas, problem responses, request ID.
@@ -20,15 +22,19 @@
 6. Idempotency, version, numbering, history, each with tests.
 7. Seed, and Bruno requests with 401, 403 and validation cases.
 
-## Decide first
-- Refresh token storage. Preferred: an `HttpOnly` cookie, as a real API would. Test that MSW handles it both in the Service Worker and in `@msw/serve`; if it cannot, write down the fallback and why.
+## Decided
+- The refresh token is an `HttpOnly`, `SameSite=Strict` cookie and works once. Tested in Chromium through the Service Worker and in `@msw/serve`.
+- Tokens are stored as SHA-256 hashes, passwords with PBKDF2.
+- `Actor` carries the permissions: handlers call `actor.requirePermission('purchase.approve')`.
 
 ## Done when
-- [ ] Each role signs in and gets exactly its permissions
-- [ ] A failed use case leaves no trace in any table
-- [ ] The same key twice creates one record; the same key with another body is refused
-- [ ] Two numbers requested together differ
-- [ ] Bruno passes on Node and through Docker
+- [x] Each role signs in and gets exactly its permissions
+- [x] A failed use case leaves no trace in any table
+- [x] The same key twice creates one record; the same key with another body is refused
+- [x] Two numbers requested together differ
+- [x] Bruno passes on Node and through Docker
+- [ ] A 403 over HTTP: no endpoint needs a permission yet, so it comes with the first one, users
+- [ ] Reset to sample data from the app: comes with the app shell
 
 ## Risks
 - Awaiting anything but Dexie inside a transaction ends it early: hash and parse before opening it.

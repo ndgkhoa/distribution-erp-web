@@ -1,11 +1,11 @@
 # distribution-erp-web v1
 
-**Status:** the project skeleton works end to end with one health endpoint. Next: phase 2.
+**Status:** the project skeleton works end to end with one health endpoint. Sign-in works in the API, without a screen yet. Next: phase 3.
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | [Project setup](phase-01-project-setup.md): Vite, TypeScript, lint and boundaries, Tailwind, shadcn-vue, i18n, test runners, Docker, CI | Done; CI has not run on GitHub yet |
-| 2 | [Contract, kernel, and mock API base](phase-02-api-foundation-and-identity.md): errors, idempotency, transactions, sessions, permissions, seed, HTTP server, Bruno | Not started |
+| 1 | [Project setup](phase-01-project-setup.md): Vite, TypeScript, lint and boundaries, Tailwind, shadcn-vue, i18n, test runners, Docker, CI | Done |
+| 2 | [Contract, kernel, and mock API base](phase-02-api-foundation-and-identity.md): errors, idempotency, transactions, sessions, permissions, seed, HTTP server, Bruno | Done |
 | 3 | [App shell](phase-03-app-shell-and-shared-components.md): sign in, refresh, guards, layout, DataTable, form fields, page states | Not started |
 | 4 | [Catalogue, partners, users, settings](phase-04-settings-catalog-partners-users.md) | Not started |
 | 5 | [Stock](phase-05-inventory.md): ledger, balances, average cost, counts, transfers | Not started |
