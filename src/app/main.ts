@@ -15,15 +15,7 @@ import { i18n } from '@/shared/i18n/i18n'
 
 const app = createApp(App)
 
-if (import.meta.env.VITE_SENTRY_DSN) {
-  const { startErrorMonitoring } = await import('@/app/error-monitoring')
-  startErrorMonitoring(app, import.meta.env.VITE_SENTRY_DSN)
-}
-
-if (import.meta.env.VITE_API_MODE === 'mock') {
-  const { startMockApi } = await import('#mock-api/browser.ts')
-  app.provide(RESET_SAMPLE_DATA, await startMockApi(import.meta.env.VITE_SAMPLE_DATA === 'fixed'))
-}
+await Promise.all([loadErrorMonitoring(), loadMockApi()])
 
 configureApiClient(() => {
   queryClient.clear()
@@ -35,3 +27,15 @@ app.use(createPinia()).use(VueQueryPlugin, { queryClient }).use(i18n).use(router
 usePreferencesStore()
 await router.isReady()
 app.mount('#app')
+
+async function loadErrorMonitoring(): Promise<void> {
+  if (!import.meta.env.VITE_SENTRY_DSN) return
+  const { startErrorMonitoring } = await import('@/app/error-monitoring')
+  startErrorMonitoring(app, import.meta.env.VITE_SENTRY_DSN)
+}
+
+async function loadMockApi(): Promise<void> {
+  if (import.meta.env.VITE_API_MODE !== 'mock') return
+  const { startMockApi } = await import('#mock-api/browser.ts')
+  app.provide(RESET_SAMPLE_DATA, await startMockApi(import.meta.env.VITE_SAMPLE_DATA === 'fixed'))
+}
