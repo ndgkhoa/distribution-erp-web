@@ -2,7 +2,7 @@
 
 **Now:** phase 4, products.
 
-**Next:** partners, then stock (phase 5). What is open in phase 3 names what it waits for.
+**Next:** partners, then stock (phase 5).
 
 The status of a phase is counted from its ticked items by `bun run plan`; a commit where they differ is refused.
 
@@ -10,10 +10,10 @@ The status of a phase is counted from its ticked items by `bun run plan`; a comm
 |---|---|---|
 | 1 | [Project setup](phase-01-project-setup.md): Vite, TypeScript, lint and boundaries, Tailwind, shadcn-vue, i18n, test runners, Docker, CI | Done (5/5) |
 | 2 | [Contract, kernel, and mock API base](phase-02-api-foundation-and-identity.md): errors, idempotency, transactions, sessions, permissions, seed, HTTP server, Bruno | Done (7/7) |
-| 3 | [App shell](phase-03-app-shell-and-shared-components.md): sign in, refresh, guards, layout, DataTable, form fields, page states | In progress (21/24) |
+| 3 | [App shell](phase-03-app-shell-and-shared-components.md): sign in, refresh, guards, layout, DataTable, form fields, page states | Done (22/22) |
 | 4 | [Catalogue, partners, users, settings](phase-04-settings-catalog-partners-users.md) | In progress (6/11) |
 | 5 | [Stock](phase-05-inventory.md): ledger, balances, average cost, counts, transfers | Not started (0/6) |
-| 6 | [Purchasing](phase-06-purchasing.md): orders, approval, receipts, print | Not started (0/6) |
+| 6 | [Purchasing](phase-06-purchasing.md): orders, approval, receipts, print | Not started (0/8) |
 | 7 | [Sales](phase-07-sales.md): orders, reservation, deliveries, print | Not started (0/5) |
 | 8 | [Dashboard, `Ctrl+K`, CSV export](phase-08-dashboard-and-search.md) | Not started (0/6) |
 | 9 | [End-to-end, accessibility, performance, deployment, README](phase-09-release-readiness.md) | Not started (0/4) |

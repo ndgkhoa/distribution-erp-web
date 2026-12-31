@@ -1,6 +1,6 @@
 # Phase 6: Purchasing
 
-**Status:** Not started (0/6)
+**Status:** Not started (0/8)
 
 **Screens:** 10–13, 21–22
 **Rules:** [purchase order](../../docs/business-rules.md#purchase-order), [goods receipt](../../docs/business-rules.md#goods-receipt)
@@ -17,6 +17,10 @@
 3. Receipt aggregate; `PostReceipt` changes receipt, order, stock and history in one transaction.
 4. Order list, form, detail; then receipts.
 5. Print layouts, after comparing with the official annex.
+
+## Shared parts this phase builds
+- [ ] Confirm dialog that asks for a reason, for rejecting and cancelling an order
+- [ ] Search-as-you-type field, for choosing a supplier and the product of a line
 
 ## Done when
 - [ ] Every row of the transition table is tested, allowed and refused

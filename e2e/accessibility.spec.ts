@@ -1,0 +1,78 @@
+import AxeBuilder from '@axe-core/playwright'
+import type { Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+
+const SCREENS = [
+  { path: '/', shows: 'Hệ thống' },
+  { path: '/users', shows: 'Đỗ Văn Nam' },
+  { path: '/account', shows: 'admin@erp.example' },
+  { path: '/settings?tab=warehouses', shows: 'Kho Long Biên' },
+  { path: '/settings?tab=vat', shows: 'Đang áp dụng' },
+  { path: '/settings?tab=limits', shows: 'Đơn mua cần duyệt từ' },
+  { path: '/missing-page', shows: 'Không tìm thấy' },
+]
+
+async function signInByKeyboard(page: Page): Promise<void> {
+  await page.getByLabel('Email').focus()
+  await page.keyboard.type('admin@erp.example')
+  await page.keyboard.press('Tab')
+  await page.keyboard.type('demo-password-2027')
+  await page.keyboard.press('Enter')
+  await expect(page).not.toHaveURL(/\/login/)
+}
+
+async function expectAccessible(page: Page): Promise<void> {
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ html }) => html) }))).toEqual([])
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`every screen is accessible in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.goto('/login')
+    await expect(page.getByRole('button', { name: 'Đăng nhập' })).toBeVisible()
+    await expectAccessible(page)
+    await signInByKeyboard(page)
+
+    for (const { path, shows } of SCREENS) {
+      await test.step(path, async () => {
+        await page.goto(path)
+        await expect(page.getByRole('main').getByText(shows).first()).toBeVisible()
+        await expectAccessible(page)
+      })
+    }
+  })
+}
+
+test('settings work with the keyboard alone', async ({ page }) => {
+  await page.goto('/settings')
+  await signInByKeyboard(page)
+  const actions = page.getByRole('button', { name: 'Thao tác với Kho Bình Tân' })
+  await expect(actions).toBeVisible()
+
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Đến nội dung chính' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('tab', { name: 'Kho' })).toBeFocused()
+
+  await actions.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('menuitem', { name: 'Sửa tên' })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('alertdialog').getByRole('button', { name: 'Hủy' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(actions).toBeFocused()
+
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  await expect(page.getByLabel('Tên', { exact: true })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(actions).toBeFocused()
+
+  await page.getByRole('tab', { name: 'Kho' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('tab', { name: 'Nhóm hàng' })).toBeFocused()
+  await expect(page.getByText('Thực phẩm khô')).toBeVisible()
+})
