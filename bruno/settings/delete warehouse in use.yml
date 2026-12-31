@@ -5,7 +5,11 @@ info:
 
 http:
   method: DELETE
-  url: '{{baseUrl}}/v1/warehouses/wh-hcm'
+  url: '{{baseUrl}}/v1/warehouses/:id'
+  params:
+    - name: id
+      value: wh-hcm
+      type: path
   auth:
     type: bearer
     token: '{{adminAccessToken}}'

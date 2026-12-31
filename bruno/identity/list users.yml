@@ -6,6 +6,13 @@ info:
 http:
   method: GET
   url: '{{baseUrl}}/v1/users?q=do van&page_size=5'
+  params:
+    - name: q
+      value: do van
+      type: query
+    - name: page_size
+      value: '5'
+      type: query
   auth:
     type: bearer
     token: '{{adminAccessToken}}'

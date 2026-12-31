@@ -5,7 +5,11 @@ info:
 
 http:
   method: GET
-  url: '{{baseUrl}}/v1/product-images/image-du-001'
+  url: '{{baseUrl}}/v1/product-images/:id'
+  params:
+    - name: id
+      value: image-du-001
+      type: path
 
 runtime:
   scripts:

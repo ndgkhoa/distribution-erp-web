@@ -5,7 +5,11 @@ info:
 
 http:
   method: PATCH
-  url: '{{baseUrl}}/v1/users/user-admin'
+  url: '{{baseUrl}}/v1/users/:id'
+  params:
+    - name: id
+      value: user-admin
+      type: path
   auth:
     type: bearer
     token: '{{adminAccessToken}}'

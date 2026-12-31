@@ -22,6 +22,7 @@ Handler tests send real requests through `mock-api/testing/test-api.ts`: a fresh
 Bruno sends real HTTP and cannot reach a Service Worker, so the same handlers also run as a server: `mock-api/server.ts`, using `@msw/serve`.
 
 - YAML collection in `bruno/`, one folder per area, requests named `<verb> <noun>`.
+- An id or a query value goes in `params`, not only in the address: `/v1/products/:id` with a `path` parameter, `?q=…` repeated as a `query` parameter. Reference: `bruno/identity/list users.yml`.
 - Each area covers success, missing permission, wrong state and invalid input.
 - The base URL is an environment variable, so `distribution-erp-api` is checked by the same collection.
 

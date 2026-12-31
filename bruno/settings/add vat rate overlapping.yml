@@ -5,7 +5,11 @@ info:
 
 http:
   method: POST
-  url: '{{baseUrl}}/v1/vat-categories/vat-1-standard/rates'
+  url: '{{baseUrl}}/v1/vat-categories/:id/rates'
+  params:
+    - name: id
+      value: vat-1-standard
+      type: path
   auth:
     type: bearer
     token: '{{adminAccessToken}}'
