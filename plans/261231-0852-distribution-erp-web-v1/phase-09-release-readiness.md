@@ -21,9 +21,7 @@
 - [ ] No open question left in the plan
 
 ## Decided
-- Cloudflare builds and deploys each push to `main` itself, without tokens in GitHub. The setup is in the repository.
+- CI deploys each push to `main` to Cloudflare once every other job passes.
+- Sentry gets errors only: no tracing, no replay, no business or personal data.
+- The app keeps the name "ERP phân phối".
 
-## Needs the owner
-- Connect the repository in the Cloudflare dashboard.
-- The DSN of the Sentry project.
-- The name of the app; today it is only "ERP phân phối".
