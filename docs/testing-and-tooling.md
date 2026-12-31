@@ -1,5 +1,7 @@
 # Testing and tooling
 
+Handler tests send real requests through `mock-api/testing/test-api.ts`: a fresh database per test, a clock that moves with `advanceSeconds`, no network. Reach for the database only to set up what the API cannot do yet.
+
 ## Tests
 
 | Level | Tool | Covers |

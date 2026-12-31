@@ -8,7 +8,11 @@ info:
     identifier: MIT
 servers:
   - url: /
+security:
+  - bearerAuth: []
 tags:
+  - name: identity
+    description: Sessions and the signed-in user.
   - name: system
     description: The state of the service itself.
 paths:
@@ -16,6 +20,7 @@ paths:
     get:
       operationId: getHealth
       tags: [system]
+      security: []
       summary: Tell whether the API can answer
       responses:
         '200':
@@ -26,7 +31,115 @@ paths:
                 $ref: '#/components/schemas/Health'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/sessions:
+    post:
+      operationId: createSession
+      tags: [identity]
+      security: []
+      summary: Sign in
+      description: |-
+        Answers with a short-lived access token and sets the refresh token as an HttpOnly cookie.
+
+        Error codes: validation_failed (400), invalid_credentials (401), account_locked (403).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSessionRequest'
+      responses:
+        '201':
+          description: The new session.
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/RefreshTokenCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/sessions/refresh:
+    post:
+      operationId: refreshSession
+      tags: [identity]
+      security:
+        - refreshToken: []
+      summary: Exchange the refresh token for new tokens
+      description: |-
+        Each refresh token works once.
+
+        Error codes: unauthenticated (401).
+      responses:
+        '200':
+          description: The session with new tokens.
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/RefreshTokenCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/sessions/current:
+    delete:
+      operationId: deleteCurrentSession
+      tags: [identity]
+      summary: Sign out
+      responses:
+        '204':
+          description: The session is over and the cookie is cleared.
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/me:
+    get:
+      operationId: getMe
+      tags: [identity]
+      summary: Get the signed-in user and what they may do
+      responses:
+        '200':
+          description: The signed-in user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/me/password:
+    put:
+      operationId: changePassword
+      tags: [identity]
+      summary: Change the password
+      description: |-
+        Ends every other session of the user.
+
+        Error codes: validation_failed (400), password_incorrect (422).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '204':
+          description: The password is changed.
+        default:
+          $ref: '#/components/responses/Problem'
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+    refreshToken:
+      type: apiKey
+      in: cookie
+      name: refresh_token
+  headers:
+    RefreshTokenCookie:
+      description: The refresh token, HttpOnly and SameSite=Strict, sent only to /v1/sessions.
+      schema:
+        type: string
   responses:
     Problem:
       description: An RFC 9457 problem.
@@ -57,3 +170,111 @@ components:
           description: Stable identifier; clients branch on it.
         request_id:
           type: string
+        details:
+          type: object
+          description: Facts about a refused request, such as the quantity still available.
+          additionalProperties: true
+        errors:
+          type: array
+          description: The fields that are wrong, when the code is validation_failed.
+          items:
+            $ref: '#/components/schemas/FieldError'
+    FieldError:
+      type: object
+      required: [field, code]
+      properties:
+        field:
+          type: string
+          description: Path in the request body, such as lines[0].quantity.
+        code:
+          type: string
+    CreateSessionRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+    Session:
+      type: object
+      required: [access_token, token_type, expires_in]
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          enum: [Bearer]
+        expires_in:
+          type: integer
+          description: Seconds until the access token expires.
+    ChangePasswordRequest:
+      type: object
+      required: [current_password, new_password]
+      properties:
+        current_password:
+          type: string
+          minLength: 1
+        new_password:
+          type: string
+          minLength: 12
+          maxLength: 128
+    Me:
+      type: object
+      required: [id, email, full_name, role, permissions, warehouses]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        full_name:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+        warehouses:
+          type: array
+          description: The warehouses the user works in; every warehouse unless the role is limited to some.
+          items:
+            $ref: '#/components/schemas/WarehouseSummary'
+    WarehouseSummary:
+      type: object
+      required: [id, code, name]
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+    Role:
+      type: string
+      enum: [admin, manager, buyer, warehouse, sales]
+    Permission:
+      type: string
+      enum:
+        - dashboard.finance
+        - product.read
+        - product.write
+        - product.cost
+        - partner.supplier
+        - partner.customer
+        - purchase.read
+        - purchase.create
+        - purchase.approve
+        - sale.read
+        - sale.create
+        - sale.override
+        - stock.read
+        - stock.receive
+        - stock.ship
+        - stock.transfer
+        - stock.count
+        - stock.count.approve
+        - user.manage
+        - settings.manage

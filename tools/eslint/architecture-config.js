@@ -66,7 +66,11 @@ export const architectureConfig = [
         {
           paths: [
             { name: 'axios', message: 'Use the generated API client.' },
-            { name: 'msw', message: "Import from 'msw/http', 'msw/browser' or 'msw/node'." },
+            {
+              name: 'msw',
+              allowImportNames: ['getResponse'],
+              message: "Import from 'msw/http', 'msw/browser' or 'msw/node'.",
+            },
           ],
           patterns: [{ group: ['./*', '../*'], message: "Use '@/', '#kernel/' or '#mock-api/'." }],
         },

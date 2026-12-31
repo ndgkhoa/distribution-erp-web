@@ -8,9 +8,9 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import ApiStatus from '@/features/system/components/api-status.vue'
 import { configureApiClient } from '@/shared/api/api-client'
 import { i18n } from '@/shared/i18n/i18n'
-import { handlers } from '#mock-api/handlers.ts'
+import { createHealthHandlers } from '#mock-api/system/health-handlers.ts'
 
-const server = setupServer(...handlers)
+const server = setupServer(...createHealthHandlers())
 
 function mountApiStatus(): VueWrapper {
   return mount(ApiStatus, { global: { plugins: [i18n, VueQueryPlugin] } })

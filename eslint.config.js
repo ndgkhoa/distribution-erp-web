@@ -9,7 +9,7 @@ import { typescriptConfig } from './tools/eslint/typescript-config.js'
 import { vueConfig } from './tools/eslint/vue-config.js'
 
 const VENDORED = ['src/shared/ui/**']
-const GENERATED = ['src/shared/api/generated/**', 'src/route-map.d.ts', 'public/mockServiceWorker.js']
+const GENERATED = ['**/generated/**', 'src/route-map.d.ts', 'public/mockServiceWorker.js']
 
 export default defineConfigWithVueTs(
   { ignores: ['dist/**', 'coverage/**', 'playwright-report/**', 'test-results/**', ...GENERATED] },
@@ -56,7 +56,7 @@ export default defineConfigWithVueTs(
 
   {
     name: 'exceptions/command-line',
-    files: ['tools/**', 'mock-api/server.ts'],
+    files: ['tools/**', 'mock-api/server.ts', 'mock-api/http/problem.ts'],
     rules: { 'no-console': 'off' },
   },
 

@@ -1,10 +1,18 @@
+import 'fake-indexeddb/auto'
+
 import { createServer } from '@msw/serve'
 
-import { handlers } from '#mock-api/handlers.ts'
+import { systemClock } from '#kernel/clock.ts'
+import { Database } from '#mock-api/database.ts'
+import { createHandlers } from '#mock-api/handlers.ts'
+import { seedDatabase } from '#mock-api/seed/seed-database.ts'
 
 const port = Number(process.env.PORT ?? 9090)
 
-const server = createServer(...handlers).listen(port, () => {
+const database = new Database('distribution-erp')
+await seedDatabase(database)
+
+const server = createServer(...createHandlers(database, systemClock)).listen(port, () => {
   console.log(`Mock API listening on http://localhost:${port}`)
 })
 

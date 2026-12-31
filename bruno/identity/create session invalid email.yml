@@ -1,0 +1,28 @@
+info:
+  name: create session invalid email
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/sessions'
+  body:
+    type: json
+    data: |-
+      {
+        "email": "not-an-email",
+        "password": "x"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("names the wrong field", function() {
+          expect(res.status).to.equal(400);
+          expect(res.body.code).to.equal("validation_failed");
+          expect(res.body.errors[0].field).to.equal("email");
+        });
+
+settings:
+  encodeUrl: true

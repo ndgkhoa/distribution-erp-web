@@ -10,6 +10,7 @@
   ],
   "ignoreIssues": {
     "src/shared/api/generated/**": ["exports", "types", "files", "duplicates"],
-    "src/shared/ui/**": ["exports", "types", "files", "duplicates"]
+    "src/shared/ui/**": ["exports", "types", "files", "duplicates"],
+    "mock-api/generated/**": ["exports", "types", "files", "duplicates"]
   }
 }

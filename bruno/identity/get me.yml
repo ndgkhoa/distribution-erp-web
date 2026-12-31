@@ -1,0 +1,24 @@
+info:
+  name: get me
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/me'
+  auth:
+    type: bearer
+    token: '{{accessToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("lists the buyer’s permissions", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.permissions).to.include("purchase.create");
+          expect(res.body.permissions).to.not.include("purchase.approve");
+        });
+
+settings:
+  encodeUrl: true

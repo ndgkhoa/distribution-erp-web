@@ -32,6 +32,8 @@ const ALLOWED_PATHS = [
   'src/shared/ui/.+',
   `kernel/${NAME}${TEST}\\.ts`,
   'mock-api/(?:browser|server|handlers|database)\\.ts',
+  'mock-api/generated/.+',
+  `mock-api/(?:http|documents|testing)/${NAME}${TEST}\\.ts`,
   `mock-api/seed/${NAME}\\.(?:ts|json)`,
   `mock-api/${AREA}/${NAME}${TEST}\\.ts`,
   'bruno/opencollection\\.yml',
@@ -50,7 +52,7 @@ function listFiles(): string[] {
 }
 
 function isVendored(path: string): boolean {
-  return path.startsWith('src/shared/ui/') || path.startsWith('src/shared/api/generated/')
+  return path.startsWith('src/shared/ui/') || path.includes('/generated/')
 }
 
 function findProblem(path: string): string | undefined {

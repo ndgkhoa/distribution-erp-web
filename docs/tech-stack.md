@@ -57,6 +57,10 @@ Installed together, generated, type-checked and built in a scratch project on 20
 
 **Tailwind 4.** Configured in CSS with `@theme` through `@tailwindcss/vite`. No `tailwind.config.js`. Animations: `tw-animate-css`.
 
+**MSW cookies.** `Set-Cookie` with `HttpOnly` works in the Service Worker, across a reload, and in `@msw/serve`. Read `cookies` from the resolver; in the browser the `Cookie` header itself is empty. Outside a browser, `getResponse` needs `{ baseUrl }` to match relative paths.
+
+**Dexie.** Inside `Database.transact`, await only Dexie. Hash, parse and derive keys before it, or the transaction ends early.
+
 **shadcn-vue.** Add a component with `bunx shadcn-vue@latest add <name>`. Components import `cn` from the `cn` package; there is no `lib/utils.ts`. The CLI reads `paths` from the root `tsconfig.json`, so keep them there too.
 
 **ESLint boundaries 7.** The rule is `boundaries/dependencies` with `policies`; `element-types` is from older versions. It needs `eslint-import-resolver-typescript` to resolve `@/`.

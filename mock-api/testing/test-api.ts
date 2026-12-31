@@ -1,0 +1,54 @@
+import 'fake-indexeddb/auto'
+
+import { getResponse } from 'msw'
+
+import { Database } from '#mock-api/database.ts'
+import { createHandlers } from '#mock-api/handlers.ts'
+import { SAMPLE_PASSWORD } from '#mock-api/seed/sample-users.ts'
+import { seedDatabase } from '#mock-api/seed/seed-database.ts'
+
+const BASE_URL = 'http://localhost'
+const START = new Date('2027-01-04T02:00:00Z')
+
+interface RequestOptions {
+  readonly token?: string
+  readonly cookie?: string
+  readonly body?: unknown
+}
+
+export class TestApi {
+  readonly database: Database
+  private readonly handlers: ReturnType<typeof createHandlers>
+  private now = START.getTime()
+
+  private constructor(database: Database) {
+    this.database = database
+    this.handlers = createHandlers(database, () => new Date(this.now))
+  }
+
+  static async start(): Promise<TestApi> {
+    const database = new Database(crypto.randomUUID())
+    await seedDatabase(database)
+    return new TestApi(database)
+  }
+
+  advanceSeconds(seconds: number): void {
+    this.now += seconds * 1000
+  }
+
+  async send(method: string, path: string, options: RequestOptions = {}): Promise<Response> {
+    const headers = new Headers({ 'Content-Type': 'application/json' })
+    if (options.token) headers.set('Authorization', `Bearer ${options.token}`)
+    if (options.cookie) headers.set('Cookie', options.cookie)
+    const body = options.body === undefined ? null : JSON.stringify(options.body)
+
+    const request = new Request(new URL(path, BASE_URL), { method, headers, body })
+    const response = await getResponse(this.handlers, request, { baseUrl: BASE_URL })
+    if (!response) throw new Error(`No handler for ${method} ${path}`)
+    return response
+  }
+
+  async signIn(email: string, password = SAMPLE_PASSWORD): Promise<Response> {
+    return this.send('POST', '/v1/sessions', { body: { email, password } })
+  }
+}

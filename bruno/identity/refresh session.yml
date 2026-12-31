@@ -1,0 +1,22 @@
+info:
+  name: refresh session
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/sessions/refresh'
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("accessToken", res.body.access_token);
+    - type: tests
+      code: |-
+        test("exchanges the cookie for new tokens", function() {
+          expect(res.status).to.equal(200);
+        });
+
+settings:
+  encodeUrl: true

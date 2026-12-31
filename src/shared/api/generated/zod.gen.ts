@@ -6,15 +6,113 @@ export const zHealth = z.object({
     status: z.enum(['ok'])
 });
 
+export const zFieldError = z.object({
+    field: z.string(),
+    code: z.string()
+});
+
 export const zProblem = z.object({
     type: z.string(),
     title: z.string(),
     status: z.int(),
     code: z.string(),
-    request_id: z.string()
+    request_id: z.string(),
+    details: z.record(z.string(), z.unknown()).optional(),
+    errors: z.array(zFieldError).optional()
+});
+
+export const zCreateSessionRequest = z.object({
+    email: z.email(),
+    password: z.string().min(1)
+});
+
+export const zSession = z.object({
+    access_token: z.string(),
+    token_type: z.enum(['Bearer']),
+    expires_in: z.int()
+});
+
+export const zChangePasswordRequest = z.object({
+    current_password: z.string().min(1),
+    new_password: z.string().min(12).max(128)
+});
+
+export const zWarehouseSummary = z.object({
+    id: z.string(),
+    code: z.string(),
+    name: z.string()
+});
+
+export const zRole = z.enum([
+    'admin',
+    'manager',
+    'buyer',
+    'warehouse',
+    'sales'
+]);
+
+export const zPermission = z.enum([
+    'dashboard.finance',
+    'product.read',
+    'product.write',
+    'product.cost',
+    'partner.supplier',
+    'partner.customer',
+    'purchase.read',
+    'purchase.create',
+    'purchase.approve',
+    'sale.read',
+    'sale.create',
+    'sale.override',
+    'stock.read',
+    'stock.receive',
+    'stock.ship',
+    'stock.transfer',
+    'stock.count',
+    'stock.count.approve',
+    'user.manage',
+    'settings.manage'
+]);
+
+export const zMe = z.object({
+    id: z.string(),
+    email: z.string(),
+    full_name: z.string(),
+    role: zRole,
+    permissions: z.array(zPermission),
+    warehouses: z.array(zWarehouseSummary)
 });
 
 /**
  * The API is up.
  */
 export const zGetHealthResponse = zHealth;
+
+export const zCreateSessionBody = zCreateSessionRequest;
+
+/**
+ * The new session.
+ */
+export const zCreateSessionResponse = zSession;
+
+/**
+ * The session with new tokens.
+ */
+export const zRefreshSessionResponse = zSession;
+
+/**
+ * The session is over and the cookie is cleared.
+ */
+export const zDeleteCurrentSessionResponse = z.void();
+
+/**
+ * The signed-in user.
+ */
+export const zGetMeResponse = zMe;
+
+export const zChangePasswordBody = zChangePasswordRequest;
+
+/**
+ * The password is changed.
+ */
+export const zChangePasswordResponse = z.void();
