@@ -38,3 +38,13 @@ test('an order that is not approved says so on paper', async ({ page }) => {
   await expect(sheet).toContainText('Chưa duyệt')
   await expect(sheet).toContainText('Sáu triệu bốn trăm bảy mươi bảy nghìn bốn trăm lẻ tám đồng')
 })
+
+test('a confirmed sales order prints where it goes and what it costs', async ({ page }) => {
+  await openToPrint(page, '/sales-orders/so-2026-00001', 'sales@erp.example')
+  const sheet = page.getByRole('article')
+
+  await expect(sheet.getByRole('heading', { name: 'ĐƠN BÁN HÀNG' })).toBeVisible()
+  await expect(sheet).toContainText('Công ty CP Bán lẻ Phố Xanh')
+  await expect(sheet).toContainText('Giao đến:')
+  await expect(sheet).not.toContainText('Bản nháp')
+})

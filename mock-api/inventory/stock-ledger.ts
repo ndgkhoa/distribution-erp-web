@@ -1,5 +1,7 @@
 import type { Clock } from '#kernel/clock.ts'
+import { DomainError } from '#kernel/domain-error.ts'
 import type { Database } from '#mock-api/database.ts'
+import { loadAvailable } from '#mock-api/inventory/available-stock.ts'
 import { StockBalance } from '#mock-api/inventory/stock-balance.ts'
 import type { StockDocumentReference } from '#mock-api/inventory/stock-movement-record.ts'
 
@@ -61,8 +63,19 @@ export class StockLedger {
         if (change.direction === 'move') posted.push(...(await this.move(document, change)))
         else posted.push(await this.applyChange(document, change, isReversal))
       }
+      await this.requireReserved(posted.filter(({ quantity }) => quantity < 0))
       return posted
     })
+  }
+
+  private async requireReserved(leaving: readonly PostedMovement[]): Promise<void> {
+    if (leaving.length === 0) return
+    const available = await loadAvailable(this.database)
+    for (const { warehouseId, productId } of leaving) {
+      if ((available.get(`${warehouseId}/${productId}`) ?? 0) < 0) {
+        throw new DomainError('stock_reserved', { warehouse_id: warehouseId, product_id: productId })
+      }
+    }
   }
 
   private async move(

@@ -3,26 +3,32 @@ import { X } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import type { PurchaseOrderFormLine } from '@/features/purchasing/schemas/purchase-order-form-schema'
-import { amountOf, changeUnit } from '@/features/purchasing/schemas/purchase-order-form-schema'
 import NumberCell from '@/shared/components/number-cell.vue'
 import { useMoney } from '@/shared/composables/use-money'
+import type { OrderFormLine } from '@/shared/lib/order-line'
+import { amountOf, baseQuantityOf, changeUnit } from '@/shared/lib/order-line'
 import { Button } from '@/shared/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { TableCell, TableRow } from '@/shared/ui/table'
 
-const props = defineProps<{ invalidFields: ReadonlySet<string>; error?: string | undefined }>()
-const line = defineModel<PurchaseOrderFormLine>({ required: true })
+const props = defineProps<{
+  invalidFields: ReadonlySet<string>
+  error?: string | undefined
+  hasFixedPrice?: boolean
+  available?: number | undefined
+}>()
+const line = defineModel<OrderFormLine>({ required: true })
 defineEmits<{ remove: [] }>()
 
-const { t } = useI18n()
+const { t, n } = useI18n()
 const { formatMoney } = useMoney()
+const isShort = computed(() => props.available !== undefined && baseQuantityOf(line.value) > props.available)
 const amount = computed(() => amountOf(line.value))
 const message = computed(
   () => props.error ?? (props.invalidFields.size > 0 ? t('validation.invalid') : undefined),
 )
 
-function change(changes: Partial<PurchaseOrderFormLine>): void {
+function change(changes: Partial<OrderFormLine>): void {
   line.value = { ...line.value, ...changes }
 }
 
@@ -37,6 +43,13 @@ function labelOf(field: string): string {
       <span class="grid min-w-44 whitespace-normal">
         <span class="font-medium">{{ line.name }}</span>
         <span class="text-xs text-muted-foreground">{{ line.sku }}</span>
+        <span
+          v-if="available !== undefined"
+          class="text-xs"
+          :class="isShort ? 'text-destructive' : 'text-muted-foreground'"
+        >
+          {{ t('orders.available', { quantity: n(available), unit: line.units[0]?.name }) }}
+        </span>
         <span v-if="message" role="alert" class="text-xs text-destructive">{{ message }}</span>
       </span>
     </TableCell>
@@ -60,7 +73,11 @@ function labelOf(field: string): string {
       />
     </TableCell>
     <TableCell class="px-2 py-2">
+      <span v-if="hasFixedPrice" class="block text-right tabular-nums">
+        {{ formatMoney(Number(line.unit_price)) }}
+      </span>
       <NumberCell
+        v-else
         class="w-28"
         :model-value="line.unit_price"
         :label="labelOf(t('orders.unitPrice'))"

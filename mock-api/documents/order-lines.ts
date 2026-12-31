@@ -1,0 +1,100 @@
+import { DomainError } from '#kernel/domain-error.ts'
+import { totalOrder } from '#kernel/pricing.ts'
+import type { HistoryChange } from '#mock-api/documents/document-history.ts'
+
+export interface PlannedLine {
+  readonly productId: string
+  readonly unitId: string
+  readonly factor: number
+  readonly quantity: number
+  readonly unitPrice: number
+  readonly discountPercent: number
+  readonly vatPercent: number
+}
+
+export interface OrderLine extends PlannedLine {
+  readonly doneQty: number
+}
+
+export interface ProductQuantity {
+  readonly productId: string
+  readonly quantity: number
+}
+
+interface OpenOrder {
+  readonly warehouseId: string
+  readonly lines: readonly OrderLine[]
+}
+
+export type OrderProgress = 'none' | 'partial' | 'full'
+
+export function orderedQty({ quantity, factor }: PlannedLine): number {
+  return quantity * factor
+}
+
+export function openQty(line: OrderLine): number {
+  return orderedQty(line) - line.doneQty
+}
+
+export function progressOf(lines: readonly OrderLine[]): OrderProgress {
+  if (lines.every(({ doneQty }) => doneQty === 0)) return 'none'
+  return lines.every((line) => openQty(line) === 0) ? 'full' : 'partial'
+}
+
+export function toOpenLines(lines: readonly PlannedLine[]): OrderLine[] {
+  if (new Set(lines.map(({ productId }) => productId)).size !== lines.length) {
+    throw new DomainError('product_repeated')
+  }
+  return lines.map((line) => ({ ...line, doneQty: 0 }))
+}
+
+export function changeDone(
+  lines: readonly OrderLine[],
+  changes: readonly ProductQuantity[],
+  excessCode: string,
+): OrderLine[] {
+  const quantities = new Map(changes.map(({ productId, quantity }) => [productId, quantity]))
+  for (const productId of quantities.keys()) {
+    if (!lines.some((line) => line.productId === productId)) {
+      throw new DomainError('line_not_found', { productId })
+    }
+  }
+  return lines.map((line) => {
+    const { productId, doneQty } = line
+    const quantity = quantities.get(productId) ?? 0
+    if (quantity > openQty(line)) throw new DomainError(excessCode, { productId, open: openQty(line) })
+    if (doneQty + quantity < 0) throw new DomainError('invalid_quantity', { productId })
+    return { ...line, doneQty: doneQty + quantity }
+  })
+}
+
+export function undo(changes: readonly ProductQuantity[]): ProductQuantity[] {
+  return changes.map(({ productId, quantity }) => ({ productId, quantity: -quantity }))
+}
+
+export function listLineChanges(
+  before: readonly PlannedLine[],
+  after: readonly PlannedLine[],
+): HistoryChange[] {
+  const earlier = new Map(before.map((line) => [line.productId, orderedQty(line)]))
+  const later = new Map(after.map((line) => [line.productId, orderedQty(line)]))
+  return [
+    ...[...new Set([...earlier.keys(), ...later.keys()])].map((productId) => ({
+      field: productId,
+      from: earlier.get(productId) ?? null,
+      to: later.get(productId) ?? null,
+    })),
+    { field: 'total', from: totalOrder(before).total.amount, to: totalOrder(after).total.amount },
+  ]
+}
+
+export function sumOpenByPlace(orders: readonly OpenOrder[]): Map<string, number> {
+  const quantities = new Map<string, number>()
+  for (const { warehouseId, lines } of orders) {
+    for (const line of lines) {
+      const place = `${warehouseId}/${line.productId}`
+      quantities.set(place, (quantities.get(place) ?? 0) + openQty(line))
+    }
+  }
+  return quantities
+}

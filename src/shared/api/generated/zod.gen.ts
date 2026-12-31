@@ -370,6 +370,8 @@ export const zDocumentAction = z.enum([
     'receive',
     'take_back',
     'post',
+    'confirm',
+    'deliver',
     'close',
     'auto_approve',
     'cancel'
@@ -631,7 +633,7 @@ export const zPurchaseOrderSummary = z.object({
 /**
  * As the partner has them now, for the printed order.
  */
-export const zSupplierContact = z.object({
+export const zPartnerContact = z.object({
     tax_code: z.string().nullable(),
     phone: z.string().nullable(),
     address: z.string()
@@ -643,7 +645,7 @@ export const zPurchaseOrder = z.object({
     status: zPurchaseOrderStatus,
     receipt_status: zReceiptStatus,
     supplier: zNamedReference,
-    supplier_contact: zSupplierContact,
+    supplier_contact: zPartnerContact,
     warehouse: zNamedReference,
     ordered_on: z.iso.date(),
     expected_on: z.iso.date().nullable(),
@@ -659,6 +661,120 @@ export const zPurchaseOrder = z.object({
 
 export const zPurchaseOrderPage = z.object({
     items: z.array(zPurchaseOrderSummary),
+    total: z.int()
+});
+
+export const zSalesOrderStatus = z.enum([
+    'draft',
+    'confirmed',
+    'completed',
+    'closed',
+    'cancelled'
+]);
+
+/**
+ * How much of the order was delivered.
+ */
+export const zDeliveryProgress = z.enum([
+    'none',
+    'partial',
+    'full'
+]);
+
+export const zSalesOrderAction = z.enum([
+    'edit',
+    'confirm',
+    'deliver',
+    'close',
+    'cancel'
+]);
+
+export const zSalesOrderAllowedAction = z.object({
+    action: zSalesOrderAction,
+    allowed: z.boolean(),
+    reason: z.string().optional()
+});
+
+export const zSalesOrderRequestLine = z.object({
+    product_id: z.string().min(1),
+    unit_id: z.string().min(1),
+    quantity: z.int().gte(1).lte(10000000),
+    discount_percent: z.number().gte(0).lte(100)
+});
+
+export const zSalesOrderRequest = z.object({
+    customer_id: z.string().min(1),
+    warehouse_id: z.string().min(1),
+    delivery_address: z.string().min(1).max(300).regex(/\S/),
+    expected_on: z.iso.date().nullable(),
+    note: z.string().max(500).nullable(),
+    lines: z.array(zSalesOrderRequestLine).max(200)
+});
+
+export const zUpdateSalesOrderRequest = z.object({
+    version: z.int(),
+    customer_id: z.string().min(1),
+    warehouse_id: z.string().min(1),
+    delivery_address: z.string().min(1).max(300).regex(/\S/),
+    expected_on: z.iso.date().nullable(),
+    note: z.string().max(500).nullable(),
+    lines: z.array(zSalesOrderRequestLine).max(200)
+});
+
+export const zSalesOrderLine = z.object({
+    product: zStockProduct,
+    unit: zNamedReference,
+    units: z.array(zUnitConversion),
+    factor: z.int(),
+    quantity: z.int(),
+    ordered: z.int(),
+    delivered: z.int(),
+    open: z.int(),
+    vat_percent: z.number(),
+    unit_price: z.int(),
+    discount_percent: z.number(),
+    amount: z.int(),
+    available: z.int().optional()
+});
+
+export const zSalesOrderSummary = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zSalesOrderStatus,
+    delivery_status: zDeliveryProgress,
+    customer: zNamedReference,
+    warehouse: zNamedReference,
+    ordered_on: z.iso.date(),
+    expected_on: z.iso.date().nullable(),
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    total: z.int()
+});
+
+export const zSalesOrder = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zSalesOrderStatus,
+    delivery_status: zDeliveryProgress,
+    customer: zNamedReference,
+    customer_contact: zPartnerContact,
+    warehouse: zNamedReference,
+    delivery_address: z.string(),
+    ordered_on: z.iso.date(),
+    expected_on: z.iso.date().nullable(),
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    total: z.int(),
+    version: z.int(),
+    note: z.string().nullable(),
+    lines: z.array(zSalesOrderLine),
+    totals: zOrderTotals,
+    history: z.array(zDocumentHistoryEntry),
+    allowed_actions: z.array(zSalesOrderAllowedAction)
+});
+
+export const zSalesOrderPage = z.object({
+    items: z.array(zSalesOrderSummary),
     total: z.int()
 });
 
@@ -1548,3 +1664,82 @@ export const zCancelGoodsReceiptPath = z.object({
  * The cancelled receipt.
  */
 export const zCancelGoodsReceiptResponse = zGoodsReceipt;
+
+export const zListSalesOrdersQuery = z.object({
+    q: z.string().max(100).optional(),
+    customer_id: z.string().optional(),
+    warehouse_id: z.string().optional(),
+    product_id: z.string().optional(),
+    status: zSalesOrderStatus.optional(),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of sales orders.
+ */
+export const zListSalesOrdersResponse = zSalesOrderPage;
+
+export const zCreateSalesOrderBody = zSalesOrderRequest;
+
+export const zCreateSalesOrderHeaders = z.object({
+    'Idempotency-Key': z.string().min(1).max(100)
+});
+
+/**
+ * The new order.
+ */
+export const zCreateSalesOrderResponse = zSalesOrder;
+
+export const zGetSalesOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The order.
+ */
+export const zGetSalesOrderResponse = zSalesOrder;
+
+export const zUpdateSalesOrderBody = zUpdateSalesOrderRequest;
+
+export const zUpdateSalesOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed order.
+ */
+export const zUpdateSalesOrderResponse = zSalesOrder;
+
+export const zConfirmSalesOrderBody = zDocumentStepRequest;
+
+export const zConfirmSalesOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed order.
+ */
+export const zConfirmSalesOrderResponse = zSalesOrder;
+
+export const zCancelSalesOrderBody = zDocumentStepWithReasonRequest;
+
+export const zCancelSalesOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed order.
+ */
+export const zCancelSalesOrderResponse = zSalesOrder;
+
+export const zCloseSalesOrderBody = zDocumentStepWithReasonRequest;
+
+export const zCloseSalesOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed order.
+ */
+export const zCloseSalesOrderResponse = zSalesOrder;

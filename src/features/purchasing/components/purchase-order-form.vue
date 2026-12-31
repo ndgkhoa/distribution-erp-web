@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import { useForm } from '@tanstack/vue-form'
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import PurchaseOrderLineFields from '@/features/purchasing/components/purchase-order-line-fields.vue'
-import SupplierField from '@/features/purchasing/components/supplier-field.vue'
 import {
   toOrderFormValues,
   toOrderRequest,
   zPurchaseOrderForm,
 } from '@/features/purchasing/schemas/purchase-order-form-schema'
-import type { PurchaseOrder, PurchaseOrderRequest } from '@/shared/api/generated/types.gen'
+import type { Product, PurchaseOrder, PurchaseOrderRequest } from '@/shared/api/generated/types.gen'
 import FormAlert from '@/shared/components/form-alert.vue'
 import FormButtons from '@/shared/components/form-buttons.vue'
 import FormSection from '@/shared/components/form-section.vue'
 import LeaveGuard from '@/shared/components/leave-guard.vue'
+import OrderLineFields from '@/shared/components/order-line-fields.vue'
+import PartnerField from '@/shared/components/partner-field.vue'
 import SelectField from '@/shared/components/select-field.vue'
 import TextField from '@/shared/components/text-field.vue'
 import { useFieldError } from '@/shared/composables/use-field-error'
+import { useOrderLineErrors } from '@/shared/composables/use-order-line-errors'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
 import { useWarehouseOptions } from '@/shared/composables/use-warehouse-options'
 import { validateForm } from '@/shared/lib/validate-form'
@@ -47,26 +47,16 @@ const orderedOn = props.order?.ordered_on ?? toLocalDate(new Date())
 const values = form.useSelector((state) => state.values)
 const isDirty = form.useSelector((state) => state.isDirty)
 const wasSubmitted = form.useSelector(({ submissionAttempts }) => submissionAttempts > 0)
-const invalidFields = computed(() => {
-  const fields = new Map<number, Set<string>>()
-  if (!wasSubmitted.value) return fields
-  for (const { path } of zPurchaseOrderForm.safeParse(values.value).error?.issues ?? []) {
-    const [, index, field] = path
-    if (typeof index === 'number') fields.set(index, (fields.get(index) ?? new Set()).add(String(field)))
-  }
-  return fields
+const { invalidFields, lineErrors } = useOrderLineErrors({
+  schema: zPurchaseOrderForm,
+  values,
+  wasSubmitted,
+  error: () => props.error,
 })
-const lineErrors = computed(
-  () =>
-    new Map(
-      values.value.lines.flatMap((_, index) => {
-        const message =
-          toApiFieldError(props.error, `lines[${index}].product_id`) ??
-          toApiFieldError(props.error, `lines[${index}].unit_id`)
-        return message ? [[index, message] as const] : []
-      }),
-    ),
-)
+
+function priceOf({ purchase_price }: Product): number {
+  return purchase_price ?? 0
+}
 
 function errorOf(name: string, errors: readonly unknown[]): string | undefined {
   return toFieldError(errors) ?? toApiFieldError(props.error, name)
@@ -79,7 +69,8 @@ function errorOf(name: string, errors: readonly unknown[]): string | undefined {
     <FormAlert v-if="error && !hasFieldErrors(error)" :message="toMessage(error)" />
     <FormSection :title="t('orders.general')">
       <Field v-slot="{ field, state }" name="supplier">
-        <SupplierField
+        <PartnerField
+          role="supplier"
           :model-value="state.value"
           :error="errorOf('supplier_id', state.meta.errors)"
           @update:model-value="field.handleChange"
@@ -114,11 +105,12 @@ function errorOf(name: string, errors: readonly unknown[]): string | undefined {
       </Field>
     </FormSection>
     <Field v-slot="{ field, state }" name="lines">
-      <PurchaseOrderLineFields
+      <OrderLineFields
         :model-value="state.value"
         :ordered-on="orderedOn"
         :invalid-fields="invalidFields"
         :line-errors="lineErrors"
+        :price-of="priceOf"
         :error="state.value.length === 0 ? errorOf('lines', state.meta.errors) : undefined"
         @update:model-value="field.handleChange"
       />

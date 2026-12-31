@@ -8,6 +8,7 @@ import type {
   StockTransferSummary,
 } from '#mock-api/generated/types.gen.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
+import { loadAvailable } from '#mock-api/inventory/available-stock.ts'
 import type { StockTransfer } from '#mock-api/inventory/stock-transfer.ts'
 import { listTransferActions } from '#mock-api/inventory/stock-transfer-policy.ts'
 import { loadStockProducts } from '#mock-api/inventory/stock-view.ts'
@@ -15,7 +16,7 @@ import { loadStockProducts } from '#mock-api/inventory/stock-view.ts'
 interface TransferLookups {
   readonly products: ReadonlyMap<string, StockProduct>
   readonly names: ReadonlyMap<string, string>
-  readonly onHand: ReadonlyMap<string, number>
+  readonly available: ReadonlyMap<string, number>
 }
 
 export class StockTransferView {
@@ -31,16 +32,13 @@ export class StockTransferView {
     const products = await loadStockProducts(database)
     const users = await database.users.toArray()
     const warehouses = await database.warehouses.toArray()
-    const balances = await database.stockBalances.toArray()
     return new StockTransferView(actor, {
       products,
       names: new Map([
         ...users.map(({ id, fullName }) => [id, fullName] as const),
         ...warehouses.map(({ id, name }) => [id, name] as const),
       ]),
-      onHand: new Map(
-        balances.map(({ warehouseId, productId, onHand }) => [`${warehouseId}/${productId}`, onHand]),
-      ),
+      available: await loadAvailable(database),
     })
   }
 
@@ -60,7 +58,7 @@ export class StockTransferView {
 
   toDetails(transfer: StockTransfer, history: readonly HistoryRecord[]): StockTransferResponse {
     const { version, note, lines, fromWarehouseId } = transfer.toProps()
-    const { products, names, onHand } = this.lookups
+    const { products, names, available } = this.lookups
     const seesSource = this.actor.worksIn(fromWarehouseId)
     const seesCost = this.actor.can('product.cost')
     return {
@@ -70,12 +68,12 @@ export class StockTransferView {
       lines: lines.flatMap(({ productId, quantity, value }) => {
         const product = products.get(productId)
         if (!product) return []
-        const available = onHand.get(`${fromWarehouseId}/${productId}`) ?? 0
+        const free = available.get(`${fromWarehouseId}/${productId}`) ?? 0
         return [
           {
             product,
             quantity,
-            ...(seesSource && { available }),
+            ...(seesSource && { available: free }),
             ...(seesCost && value !== null && { value }),
           },
         ]

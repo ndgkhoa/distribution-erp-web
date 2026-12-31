@@ -4,6 +4,7 @@ import { writeSampleOrders } from '#mock-api/seed/sample-orders.ts'
 import { SAMPLE_PARTNERS } from '#mock-api/seed/sample-partners.ts'
 import { SAMPLE_PRODUCT_IMAGES, SAMPLE_PRODUCTS } from '#mock-api/seed/sample-products.ts'
 import { writeSampleReceipts } from '#mock-api/seed/sample-receipts.ts'
+import { writeSampleSales } from '#mock-api/seed/sample-sales.ts'
 import {
   SAMPLE_CATEGORIES,
   SAMPLE_COMPANY_SETTINGS,
@@ -37,5 +38,6 @@ export async function seedDatabase(database: Database): Promise<void> {
     await postSampleTransfers(database)
     await writeSampleOrders(database)
     await writeSampleReceipts(database)
+    await writeSampleSales(database)
   })
 }

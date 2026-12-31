@@ -1,6 +1,7 @@
 import { DomainError } from '#kernel/domain-error.ts'
 import { isTaxCode } from '#kernel/tax-code.ts'
 import type { Database } from '#mock-api/database.ts'
+import { isPartnerOrdered } from '#mock-api/documents/order-usage.ts'
 import type {
   CreatePartnerRequest,
   Partner,
@@ -18,7 +19,6 @@ import {
 import type { PartnerRecord } from '#mock-api/partners/partner-record.ts'
 import type { PartnerQuery } from '#mock-api/partners/partner-search.ts'
 import { searchPartners } from '#mock-api/partners/partner-search.ts'
-import { isPartnerOrdered } from '#mock-api/purchasing/purchase-usage.ts'
 
 export class PartnerService {
   private readonly database: Database

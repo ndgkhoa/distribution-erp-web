@@ -5,6 +5,7 @@ import { orders } from '@/shared/i18n/locales/en/orders'
 import { partners } from '@/shared/i18n/locales/en/partners'
 import { products } from '@/shared/i18n/locales/en/products'
 import { receipts } from '@/shared/i18n/locales/en/receipts'
+import { sales } from '@/shared/i18n/locales/en/sales'
 import { settings } from '@/shared/i18n/locales/en/settings'
 import { stock } from '@/shared/i18n/locales/en/stock'
 import { transfers } from '@/shared/i18n/locales/en/transfers'
@@ -158,6 +159,7 @@ export const en: Messages = {
   counts,
   orders,
   receipts,
+  sales,
   prints,
   print: 'Print',
   transfers,

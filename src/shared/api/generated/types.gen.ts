@@ -483,7 +483,7 @@ export type DocumentHistoryChange = {
     to: string | null;
 };
 
-export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'take_back' | 'post' | 'close' | 'auto_approve' | 'cancel';
+export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'take_back' | 'post' | 'confirm' | 'deliver' | 'close' | 'auto_approve' | 'cancel';
 
 export type DocumentHistoryEntry = {
     id: string;
@@ -814,7 +814,7 @@ export type PurchaseOrderSummary = {
 /**
  * As the partner has them now, for the printed order.
  */
-export type SupplierContact = {
+export type PartnerContact = {
     tax_code: string | null;
     phone: string | null;
     address: string;
@@ -826,7 +826,7 @@ export type PurchaseOrder = {
     status: PurchaseOrderStatus;
     receipt_status: ReceiptStatus;
     supplier: NamedReference;
-    supplier_contact: SupplierContact;
+    supplier_contact: PartnerContact;
     warehouse: NamedReference;
     ordered_on: string;
     expected_on: string | null;
@@ -845,6 +845,158 @@ export type PurchaseOrder = {
 
 export type PurchaseOrderPage = {
     items: Array<PurchaseOrderSummary>;
+    total: number;
+};
+
+export type SalesOrderStatus = 'draft' | 'confirmed' | 'completed' | 'closed' | 'cancelled';
+
+/**
+ * How much of the order was delivered.
+ */
+export type DeliveryProgress = 'none' | 'partial' | 'full';
+
+export type SalesOrderAction = 'edit' | 'confirm' | 'deliver' | 'close' | 'cancel';
+
+export type SalesOrderAllowedAction = {
+    action: SalesOrderAction;
+    allowed: boolean;
+    /**
+     * The error code the action would give, when it is not allowed.
+     */
+    reason?: string;
+};
+
+export type SalesOrderRequestLine = {
+    product_id: string;
+    /**
+     * The base unit of the product or one of its larger units.
+     */
+    unit_id: string;
+    /**
+     * In that unit.
+     */
+    quantity: number;
+    discount_percent: number;
+};
+
+export type SalesOrderRequest = {
+    customer_id: string;
+    /**
+     * Where the goods will be taken from.
+     */
+    warehouse_id: string;
+    delivery_address: string;
+    /**
+     * The day promised to the customer.
+     */
+    expected_on: string | null;
+    note: string | null;
+    lines: Array<SalesOrderRequestLine>;
+};
+
+export type UpdateSalesOrderRequest = {
+    version: number;
+    customer_id: string;
+    /**
+     * Where the goods will be taken from.
+     */
+    warehouse_id: string;
+    delivery_address: string;
+    /**
+     * The day promised to the customer.
+     */
+    expected_on: string | null;
+    note: string | null;
+    lines: Array<SalesOrderRequestLine>;
+};
+
+export type SalesOrderLine = {
+    product: StockProduct;
+    unit: NamedReference;
+    /**
+     * The units the product has now, the base unit first.
+     */
+    units: Array<UnitConversion>;
+    /**
+     * How many base units the unit held when it was ordered.
+     */
+    factor: number;
+    /**
+     * In the unit.
+     */
+    quantity: number;
+    /**
+     * In base units.
+     */
+    ordered: number;
+    /**
+     * So far, in base units.
+     */
+    delivered: number;
+    /**
+     * Still to deliver, in base units.
+     */
+    open: number;
+    vat_percent: number;
+    unit_price: number;
+    discount_percent: number;
+    /**
+     * After discount, before VAT.
+     */
+    amount: number;
+    /**
+     * Free to promise in the warehouse, in base units. Only while the order is a draft.
+     */
+    available?: number;
+};
+
+export type SalesOrderSummary = {
+    id: string;
+    number: string;
+    status: SalesOrderStatus;
+    delivery_status: DeliveryProgress;
+    customer: NamedReference;
+    warehouse: NamedReference;
+    ordered_on: string;
+    expected_on: string | null;
+    created_by: NamedReference;
+    created_at: string;
+    /**
+     * With VAT, in dong.
+     */
+    total: number;
+};
+
+export type SalesOrder = {
+    id: string;
+    number: string;
+    status: SalesOrderStatus;
+    delivery_status: DeliveryProgress;
+    customer: NamedReference;
+    customer_contact: PartnerContact;
+    warehouse: NamedReference;
+    delivery_address: string;
+    ordered_on: string;
+    expected_on: string | null;
+    created_by: NamedReference;
+    created_at: string;
+    /**
+     * With VAT, in dong.
+     */
+    total: number;
+    version: number;
+    note: string | null;
+    lines: Array<SalesOrderLine>;
+    totals: OrderTotals;
+    history: Array<DocumentHistoryEntry>;
+    /**
+     * What this user may do now. The screen shows these and decides nothing itself.
+     */
+    allowed_actions: Array<SalesOrderAllowedAction>;
+};
+
+export type SalesOrderPage = {
+    items: Array<SalesOrderSummary>;
     total: number;
 };
 
@@ -3036,3 +3188,205 @@ export type CancelGoodsReceiptResponses = {
 };
 
 export type CancelGoodsReceiptResponse = CancelGoodsReceiptResponses[keyof CancelGoodsReceiptResponses];
+
+export type ListSalesOrdersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the number or of the name of the customer.
+         */
+        q?: string;
+        customer_id?: string;
+        warehouse_id?: string;
+        product_id?: string;
+        status?: SalesOrderStatus;
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/sales-orders';
+};
+
+export type ListSalesOrdersErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListSalesOrdersError = ListSalesOrdersErrors[keyof ListSalesOrdersErrors];
+
+export type ListSalesOrdersResponses = {
+    /**
+     * One page of sales orders.
+     */
+    200: SalesOrderPage;
+};
+
+export type ListSalesOrdersResponse = ListSalesOrdersResponses[keyof ListSalesOrdersResponses];
+
+export type CreateSalesOrderData = {
+    body: SalesOrderRequest;
+    headers: {
+        /**
+         * A new random value for every document; a repeat with the same value returns the first result.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/sales-orders';
+};
+
+export type CreateSalesOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CreateSalesOrderError = CreateSalesOrderErrors[keyof CreateSalesOrderErrors];
+
+export type CreateSalesOrderResponses = {
+    /**
+     * The new order.
+     */
+    201: SalesOrder;
+};
+
+export type CreateSalesOrderResponse = CreateSalesOrderResponses[keyof CreateSalesOrderResponses];
+
+export type GetSalesOrderData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/sales-orders/{id}';
+};
+
+export type GetSalesOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetSalesOrderError = GetSalesOrderErrors[keyof GetSalesOrderErrors];
+
+export type GetSalesOrderResponses = {
+    /**
+     * The order.
+     */
+    200: SalesOrder;
+};
+
+export type GetSalesOrderResponse = GetSalesOrderResponses[keyof GetSalesOrderResponses];
+
+export type UpdateSalesOrderData = {
+    body: UpdateSalesOrderRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/sales-orders/{id}';
+};
+
+export type UpdateSalesOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdateSalesOrderError = UpdateSalesOrderErrors[keyof UpdateSalesOrderErrors];
+
+export type UpdateSalesOrderResponses = {
+    /**
+     * The changed order.
+     */
+    200: SalesOrder;
+};
+
+export type UpdateSalesOrderResponse = UpdateSalesOrderResponses[keyof UpdateSalesOrderResponses];
+
+export type ConfirmSalesOrderData = {
+    body: DocumentStepRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/sales-orders/{id}/confirm';
+};
+
+export type ConfirmSalesOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ConfirmSalesOrderError = ConfirmSalesOrderErrors[keyof ConfirmSalesOrderErrors];
+
+export type ConfirmSalesOrderResponses = {
+    /**
+     * The changed order.
+     */
+    200: SalesOrder;
+};
+
+export type ConfirmSalesOrderResponse = ConfirmSalesOrderResponses[keyof ConfirmSalesOrderResponses];
+
+export type CancelSalesOrderData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/sales-orders/{id}/cancel';
+};
+
+export type CancelSalesOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CancelSalesOrderError = CancelSalesOrderErrors[keyof CancelSalesOrderErrors];
+
+export type CancelSalesOrderResponses = {
+    /**
+     * The changed order.
+     */
+    200: SalesOrder;
+};
+
+export type CancelSalesOrderResponse = CancelSalesOrderResponses[keyof CancelSalesOrderResponses];
+
+export type CloseSalesOrderData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/sales-orders/{id}/close';
+};
+
+export type CloseSalesOrderErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CloseSalesOrderError = CloseSalesOrderErrors[keyof CloseSalesOrderErrors];
+
+export type CloseSalesOrderResponses = {
+    /**
+     * The changed order.
+     */
+    200: SalesOrder;
+};
+
+export type CloseSalesOrderResponse = CloseSalesOrderResponses[keyof CloseSalesOrderResponses];

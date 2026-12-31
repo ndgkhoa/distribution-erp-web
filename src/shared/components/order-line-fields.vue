@@ -2,15 +2,15 @@
 import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import OrderTotals from '@/features/purchasing/components/order-totals.vue'
-import PurchaseOrderLineRow from '@/features/purchasing/components/purchase-order-line-row.vue'
-import { useProductOptions, useVatRates } from '@/features/purchasing/composables/use-order-choices'
-import type { PurchaseOrderFormLine } from '@/features/purchasing/schemas/purchase-order-form-schema'
-import { toNewLine, totalsOf, vatPercentOn } from '@/features/purchasing/schemas/purchase-order-form-schema'
 import type { Product } from '@/shared/api/generated/types.gen'
 import FieldError from '@/shared/components/field-error.vue'
+import OrderLineRow from '@/shared/components/order-line-row.vue'
+import OrderTotals from '@/shared/components/order-totals.vue'
 import SearchPicker from '@/shared/components/search-picker.vue'
 import { useMoney } from '@/shared/composables/use-money'
+import { useProductOptions, useVatRates } from '@/shared/composables/use-order-choices'
+import type { OrderFormLine } from '@/shared/lib/order-line'
+import { toNewLine, totalsOf, vatPercentOn } from '@/shared/lib/order-line'
 import { Table, TableBody, TableCaption, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 
 const props = defineProps<{
@@ -18,8 +18,11 @@ const props = defineProps<{
   invalidFields: ReadonlyMap<number, ReadonlySet<string>>
   lineErrors: ReadonlyMap<number, string>
   error?: string | undefined
+  priceOf: (product: Product) => number
+  hasFixedPrice?: boolean
+  available?: ReadonlyMap<string, number>
 }>()
-const lines = defineModel<PurchaseOrderFormLine[]>({ required: true })
+const lines = defineModel<OrderFormLine[]>({ required: true })
 
 const NO_FIELDS: ReadonlySet<string> = new Set()
 
@@ -34,26 +37,14 @@ const options = computed(() =>
     ? products.value.filter(({ id }) => !lines.value.some(({ product_id }) => product_id === id))
     : [],
 )
-const totals = computed(() => {
-  const { net, vat, total, vatByRate } = totalsOf(lines.value)
-  return {
-    net: net.amount,
-    vat: vat.amount,
-    total: total.amount,
-    vat_by_rate: vatByRate.map((rate) => ({
-      percent: rate.percent,
-      base: rate.base.amount,
-      vat: rate.vat.amount,
-    })),
-  }
-})
+const totals = computed(() => totalsOf(lines.value))
 
 function pick(product: Product): void {
   const percent = vatPercentOn(vatCategories.value ?? [], product.vat_category.id, props.orderedOn)
-  lines.value = [...lines.value, toNewLine(product, percent ?? 0)]
+  lines.value = [...lines.value, toNewLine(product, props.priceOf(product), percent ?? 0)]
 }
 
-function replace(index: number, line: PurchaseOrderFormLine): void {
+function replace(index: number, line: OrderFormLine): void {
   lines.value = lines.value.map((current, position) => (position === index ? line : current))
 }
 
@@ -81,7 +72,7 @@ function remove(index: number): void {
         <span class="text-muted-foreground tabular-nums">
           {{
             t('orders.pricePerUnit', {
-              price: formatMoney(option.purchase_price ?? 0),
+              price: formatMoney(priceOf(option)),
               unit: option.base_unit.name,
             })
           }}
@@ -107,12 +98,14 @@ function remove(index: number): void {
           </TableRow>
         </TableHeader>
         <TableBody>
-          <PurchaseOrderLineRow
+          <OrderLineRow
             v-for="(line, index) in lines"
             :key="line.product_id"
             :model-value="line"
             :invalid-fields="invalidFields.get(index) ?? NO_FIELDS"
             :error="lineErrors.get(index)"
+            :has-fixed-price="hasFixedPrice"
+            :available="available?.get(line.product_id)"
             @update:model-value="replace(index, $event)"
             @remove="remove(index)"
           />

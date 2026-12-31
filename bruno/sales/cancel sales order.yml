@@ -1,0 +1,34 @@
+info:
+  name: cancel sales order
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/sales-orders/:id/cancel'
+  params:
+    - name: id
+      value: '{{salesOrderId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 2,
+        "reason": "Customer changed the plan"
+      }
+  auth:
+    type: bearer
+    token: '{{salesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("releases the goods", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("cancelled");
+        });
+
+settings:
+  encodeUrl: true

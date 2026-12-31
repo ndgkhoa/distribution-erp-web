@@ -6,6 +6,7 @@ import { partners } from '@/shared/i18n/locales/vi/partners'
 import { prints } from '@/shared/i18n/locales/vi/prints'
 import { products } from '@/shared/i18n/locales/vi/products'
 import { receipts } from '@/shared/i18n/locales/vi/receipts'
+import { sales } from '@/shared/i18n/locales/vi/sales'
 import { settings } from '@/shared/i18n/locales/vi/settings'
 import { stock } from '@/shared/i18n/locales/vi/stock'
 import { transfers } from '@/shared/i18n/locales/vi/transfers'
@@ -161,6 +162,7 @@ export const vi = {
   counts,
   orders,
   receipts,
+  sales,
   prints,
   print: 'In',
   transfers,

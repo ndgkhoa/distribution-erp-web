@@ -180,6 +180,34 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/sales-orders/': RouteRecordInfo<
+      '/sales-orders/',
+      '/sales-orders',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/sales-orders/[id]/': RouteRecordInfo<
+      '/sales-orders/[id]/',
+      '/sales-orders/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/sales-orders/[id]/edit': RouteRecordInfo<
+      '/sales-orders/[id]/edit',
+      '/sales-orders/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/sales-orders/new': RouteRecordInfo<
+      '/sales-orders/new',
+      '/sales-orders/new',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/settings': RouteRecordInfo<
       '/settings',
       '/settings',
@@ -433,6 +461,38 @@ declare module 'vue-router/auto-routes' {
     'src/pages/receipts/new.vue': {
       routes:
         | '/receipts/new'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/sales-orders/index.vue': {
+      routes:
+        | '/sales-orders/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/sales-orders/[id]/index.vue': {
+      routes:
+        | '/sales-orders/[id]/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/sales-orders/[id]/edit.vue': {
+      routes:
+        | '/sales-orders/[id]/edit'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/sales-orders/new.vue': {
+      routes:
+        | '/sales-orders/new'
       views:
         | never
       pathParamNames:

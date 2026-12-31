@@ -23,6 +23,8 @@ tags:
     description: Stock figures and the ledger they come from.
   - name: purchasing
     description: Orders to suppliers and the goods they send.
+  - name: sales
+    description: Orders of customers and the goods sent to them.
   - name: system
     description: The state of the service itself.
 paths:
@@ -1958,6 +1960,217 @@ paths:
                 $ref: '#/components/schemas/GoodsReceipt'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/sales-orders:
+    get:
+      operationId: listSalesOrders
+      tags: [sales]
+      summary: List sales orders, the latest first
+      description: |-
+        Needs `sale.read`. Warehouse staff see orders for their own warehouses, sales staff the orders they wrote.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the number or of the name of the customer.
+          schema:
+            type: string
+            maxLength: 100
+        - name: customer_id
+          in: query
+          schema:
+            type: string
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: product_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/SalesOrderStatus'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of sales orders.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrderPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createSalesOrder
+      tags: [sales]
+      summary: Write a sales order
+      description: |-
+        Needs `sale.create`. A draft reserves nothing. The unit price comes from the product. A discount above the limit in the company settings needs `sale.override`; otherwise the line answers discount_above_limit.
+
+        Error codes: validation_failed (400), idempotency_key_missing (400), forbidden (403), product_repeated (422), invalid_amount (422), idempotency_key_reused (422).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalesOrderRequest'
+      responses:
+        '201':
+          description: The new order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/sales-orders/{id}:
+    get:
+      operationId: getSalesOrder
+      tags: [sales]
+      summary: Get a sales order with its lines and history
+      description: |-
+        Needs `sale.read`. Outside the warehouses of the user, or written by a colleague of sales staff, it is not_found.
+
+        Error codes: forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateSalesOrder
+      tags: [sales]
+      summary: Replace the content of a draft
+      description: |-
+        Needs `sale.create`. The lines sent replace all lines. The VAT rates stay those of the day of the order. A product that stays keeps its price and may keep its discount.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), product_repeated (422), invalid_amount (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSalesOrderRequest'
+      responses:
+        '200':
+          description: The changed order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/sales-orders/{id}/confirm:
+    post:
+      operationId: confirmSalesOrder
+      tags: [sales]
+      summary: Confirm the order and reserve the goods
+      description: |-
+        Needs `sale.create`. Refused when a line asks for more than is available in the warehouse; `details.product_ids` names the short lines.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), customer_inactive (422), insufficient_stock (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepRequest'
+      responses:
+        '200':
+          description: The changed order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/sales-orders/{id}/cancel:
+    post:
+      operationId: cancelSalesOrder
+      tags: [sales]
+      summary: Cancel the order
+      description: |-
+        Needs `sale.create`, before anything was delivered. Releases the reserved goods.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), already_delivered (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The changed order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/sales-orders/{id}/close:
+    post:
+      operationId: closeSalesOrder
+      tags: [sales]
+      summary: Stop waiting for the rest
+      description: |-
+        Needs `sale.create`. What was delivered stays; the rest is released.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The changed order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     Page:
@@ -2809,6 +3022,8 @@ components:
           receive,
           take_back,
           post,
+          confirm,
+          deliver,
           close,
           auto_approve,
           cancel,
@@ -3371,7 +3586,7 @@ components:
         total:
           type: integer
           description: With VAT, in dong. Only with `product.cost`.
-    SupplierContact:
+    PartnerContact:
       type: object
       description: As the partner has them now, for the printed order.
       required: [tax_code, phone, address]
@@ -3415,7 +3630,7 @@ components:
         supplier:
           $ref: '#/components/schemas/NamedReference'
         supplier_contact:
-          $ref: '#/components/schemas/SupplierContact'
+          $ref: '#/components/schemas/PartnerContact'
         warehouse:
           $ref: '#/components/schemas/NamedReference'
         ordered_on:
@@ -3456,6 +3671,287 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PurchaseOrderSummary'
+        total:
+          type: integer
+    SalesOrderStatus:
+      type: string
+      enum: [draft, confirmed, completed, closed, cancelled]
+    DeliveryProgress:
+      type: string
+      description: How much of the order was delivered.
+      enum: [none, partial, full]
+    SalesOrderAction:
+      type: string
+      enum: [edit, confirm, deliver, close, cancel]
+    SalesOrderAllowedAction:
+      type: object
+      required: [action, allowed]
+      properties:
+        action:
+          $ref: '#/components/schemas/SalesOrderAction'
+        allowed:
+          type: boolean
+        reason:
+          type: string
+          description: The error code the action would give, when it is not allowed.
+    SalesOrderRequestLine:
+      type: object
+      required: [product_id, unit_id, quantity, discount_percent]
+      properties:
+        product_id:
+          type: string
+          minLength: 1
+        unit_id:
+          type: string
+          description: The base unit of the product or one of its larger units.
+          minLength: 1
+        quantity:
+          type: integer
+          description: In that unit.
+          minimum: 1
+          maximum: 10000000
+        discount_percent:
+          type: number
+          minimum: 0
+          maximum: 100
+          multipleOf: 0.01
+    SalesOrderRequest:
+      type: object
+      required: [customer_id, warehouse_id, delivery_address, expected_on, note, lines]
+      properties:
+        customer_id:
+          type: string
+          minLength: 1
+        warehouse_id:
+          type: string
+          description: Where the goods will be taken from.
+          minLength: 1
+        delivery_address:
+          type: string
+          minLength: 1
+          maxLength: 300
+          pattern: '\S'
+        expected_on:
+          type: [string, 'null']
+          description: The day promised to the customer.
+          format: date
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        lines:
+          type: array
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/SalesOrderRequestLine'
+    UpdateSalesOrderRequest:
+      type: object
+      required: [version, customer_id, warehouse_id, delivery_address, expected_on, note, lines]
+      properties:
+        version:
+          type: integer
+        customer_id:
+          type: string
+          minLength: 1
+        warehouse_id:
+          type: string
+          description: Where the goods will be taken from.
+          minLength: 1
+        delivery_address:
+          type: string
+          minLength: 1
+          maxLength: 300
+          pattern: '\S'
+        expected_on:
+          type: [string, 'null']
+          description: The day promised to the customer.
+          format: date
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        lines:
+          type: array
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/SalesOrderRequestLine'
+    SalesOrderLine:
+      type: object
+      required:
+        [
+          product,
+          units,
+          unit,
+          factor,
+          quantity,
+          ordered,
+          delivered,
+          open,
+          unit_price,
+          discount_percent,
+          vat_percent,
+          amount,
+        ]
+      properties:
+        product:
+          $ref: '#/components/schemas/StockProduct'
+        unit:
+          $ref: '#/components/schemas/NamedReference'
+        units:
+          type: array
+          description: The units the product has now, the base unit first.
+          items:
+            $ref: '#/components/schemas/UnitConversion'
+        factor:
+          type: integer
+          description: How many base units the unit held when it was ordered.
+        quantity:
+          type: integer
+          description: In the unit.
+        ordered:
+          type: integer
+          description: In base units.
+        delivered:
+          type: integer
+          description: So far, in base units.
+        open:
+          type: integer
+          description: Still to deliver, in base units.
+        vat_percent:
+          type: number
+        unit_price:
+          type: integer
+        discount_percent:
+          type: number
+        amount:
+          type: integer
+          description: After discount, before VAT.
+        available:
+          type: integer
+          description: Free to promise in the warehouse, in base units. Only while the order is a draft.
+    SalesOrderSummary:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          delivery_status,
+          customer,
+          warehouse,
+          ordered_on,
+          expected_on,
+          created_by,
+          created_at,
+          total,
+        ]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/SalesOrderStatus'
+        delivery_status:
+          $ref: '#/components/schemas/DeliveryProgress'
+        customer:
+          $ref: '#/components/schemas/NamedReference'
+        warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        ordered_on:
+          type: string
+          format: date
+        expected_on:
+          type: [string, 'null']
+          format: date
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        total:
+          type: integer
+          description: With VAT, in dong.
+    SalesOrder:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          delivery_status,
+          customer,
+          customer_contact,
+          warehouse,
+          delivery_address,
+          ordered_on,
+          expected_on,
+          created_by,
+          created_at,
+          total,
+          version,
+          note,
+          lines,
+          totals,
+          history,
+          allowed_actions,
+        ]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/SalesOrderStatus'
+        delivery_status:
+          $ref: '#/components/schemas/DeliveryProgress'
+        customer:
+          $ref: '#/components/schemas/NamedReference'
+        customer_contact:
+          $ref: '#/components/schemas/PartnerContact'
+        warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        delivery_address:
+          type: string
+        ordered_on:
+          type: string
+          format: date
+        expected_on:
+          type: [string, 'null']
+          format: date
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        total:
+          type: integer
+          description: With VAT, in dong.
+        version:
+          type: integer
+        note:
+          type: [string, 'null']
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesOrderLine'
+        totals:
+          $ref: '#/components/schemas/OrderTotals'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentHistoryEntry'
+        allowed_actions:
+          type: array
+          description: What this user may do now. The screen shows these and decides nothing itself.
+          items:
+            $ref: '#/components/schemas/SalesOrderAllowedAction'
+    SalesOrderPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalesOrderSummary'
         total:
           type: integer
     GoodsReceiptStatus:

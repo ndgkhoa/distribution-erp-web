@@ -23,6 +23,10 @@ export const problems: Messages['problems'] = {
   nothing_counted: 'Nothing is counted yet.',
   difference_reason_missing: 'Every difference needs a reason.',
   insufficient_stock: 'There is not enough stock left for this change.',
+  stock_reserved:
+    'These goods are reserved for a confirmed sales order. Take fewer, or close or cancel it first.',
+  customer_inactive: 'The customer is no longer active. Choose another one.',
+  already_delivered: 'Goods were delivered, so it cannot be cancelled. Close it to stop delivering the rest.',
   warehouse_has_open_documents: 'The warehouse still has open documents.',
   other_warehouse_must_act: 'The other warehouse does this step.',
   transfer_has_no_lines: 'The transfer has no products yet.',
@@ -60,6 +64,7 @@ export const validation: Messages['validation'] = {
   lines_required: 'Add at least one product',
   vat_rate_missing: 'No VAT rate for the day of the order',
   conversion_in_use: 'An order uses this unit, so its quantity cannot change',
+  discount_above_limit: 'Above the discount you may give. Ask a manager to edit the order.',
   over_open: 'More than is open',
   goods_required: 'Enter a quantity for at least one product',
   unit_in_use: 'The product is in the stock ledger, so its base unit cannot change',

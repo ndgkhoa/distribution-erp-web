@@ -22,6 +22,10 @@ export const problems = {
   nothing_counted: 'Chưa đếm dòng nào.',
   difference_reason_missing: 'Mỗi dòng lệch cần một lý do.',
   insufficient_stock: 'Kho không còn đủ hàng để ghi thay đổi này.',
+  stock_reserved:
+    'Hàng này đang giữ cho đơn bán đã xác nhận. Hãy giảm số lượng, hoặc đóng hay hủy đơn đó trước.',
+  customer_inactive: 'Khách hàng đã ngừng giao dịch. Hãy chọn khách hàng khác.',
+  already_delivered: 'Đơn đã giao hàng nên không hủy được. Hãy đóng đơn nếu không giao phần còn lại.',
   warehouse_has_open_documents: 'Kho còn phiếu chưa xong nên chưa ngừng dùng được.',
   other_warehouse_must_act: 'Bước này do kho bên kia thực hiện.',
   transfer_has_no_lines: 'Phiếu chưa có sản phẩm nào.',
@@ -59,6 +63,7 @@ export const validation = {
   lines_required: 'Thêm ít nhất một sản phẩm',
   vat_rate_missing: 'Chưa có mức thuế cho ngày của đơn',
   conversion_in_use: 'Đơn vị này đã có trong đơn hàng nên không sửa được số lượng quy đổi',
+  discount_above_limit: 'Chiết khấu vượt mức được phép. Hãy nhờ quản lý sửa đơn.',
   over_open: 'Vượt số còn chờ',
   goods_required: 'Nhập số lượng cho ít nhất một sản phẩm',
   unit_in_use: 'Sản phẩm đã có trong sổ kho nên không đổi được đơn vị cơ bản',

@@ -4,6 +4,7 @@ import { ProductReferences, unitIdsOf } from '#mock-api/catalog/product-referenc
 import type { ProductQuery } from '#mock-api/catalog/product-search.ts'
 import { searchProducts } from '#mock-api/catalog/product-search.ts'
 import type { Database } from '#mock-api/database.ts'
+import { isConversionLost, isProductOrdered } from '#mock-api/documents/order-usage.ts'
 import type {
   CreateProductRequest,
   Product,
@@ -13,7 +14,6 @@ import type {
 import { ValidationError } from '#mock-api/http/problem.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import { isNamedInStock } from '#mock-api/inventory/stock-usage.ts'
-import { isConversionLost, isProductOrdered } from '#mock-api/purchasing/purchase-usage.ts'
 
 export class ProductService {
   private readonly database: Database

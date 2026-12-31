@@ -14,7 +14,7 @@ The status of a phase is counted from its ticked items by `bun run plan`; a comm
 | 4 | [Catalogue, partners, users, settings](phase-04-settings-catalog-partners-users.md) | Done (14/14) |
 | 5 | [Stock](phase-05-inventory.md): ledger, balances, average cost, counts, transfers | Done (12/12) |
 | 6 | [Purchasing](phase-06-purchasing.md): orders, approval, receipts, print | Done (13/13) |
-| 7 | [Sales](phase-07-sales.md): orders, reservation, deliveries, print | Not started (0/6) |
+| 7 | [Sales](phase-07-sales.md): orders, reservation, deliveries, print | In progress (5/9) |
 | 8 | [Dashboard, `Ctrl+K`, CSV export](phase-08-dashboard-and-search.md) | Not started (0/6) |
 | 9 | [End-to-end, accessibility, performance, deployment, README](phase-09-release-readiness.md) | Not started (0/4) |
 

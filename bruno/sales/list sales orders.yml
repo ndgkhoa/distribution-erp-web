@@ -1,0 +1,27 @@
+info:
+  name: list sales orders
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/sales-orders?status=confirmed'
+  params:
+    - name: status
+      value: 'confirmed'
+      type: query
+  auth:
+    type: bearer
+    token: '{{salesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("lists confirmed orders only", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.items.every((order) => order.status === "confirmed")).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true

@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import OrderTotals from '@/features/purchasing/components/order-totals.vue'
 import type { PurchaseOrder, PurchaseOrderLine } from '@/shared/api/generated/types.gen'
+import OrderTotals from '@/shared/components/order-totals.vue'
 import ProductLink from '@/shared/components/product-link.vue'
 import { useMoney } from '@/shared/composables/use-money'
 import {

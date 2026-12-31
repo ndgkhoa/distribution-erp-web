@@ -1,6 +1,7 @@
 import type { Database } from '#mock-api/database.ts'
 import type { HistoryRecord } from '#mock-api/documents/document-history.ts'
 import { toHistoryEntries } from '#mock-api/documents/document-view.ts'
+import { openQty, orderedQty } from '#mock-api/documents/order-lines.ts'
 import type {
   GoodsReceipt as GoodsReceiptResponse,
   GoodsReceiptSummary,
@@ -12,7 +13,6 @@ import { loadStockProducts } from '#mock-api/inventory/stock-view.ts'
 import type { GoodsReceipt } from '#mock-api/purchasing/goods-receipt.ts'
 import { listReceiptActions } from '#mock-api/purchasing/goods-receipt-policy.ts'
 import type { PurchaseOrderProps } from '#mock-api/purchasing/purchase-order.ts'
-import { openQty, orderedQty } from '#mock-api/purchasing/purchase-order-lines.ts'
 
 interface ReceiptLookups {
   readonly products: ReadonlyMap<string, StockProduct>

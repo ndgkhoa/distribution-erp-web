@@ -35,3 +35,4 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
 }
 
 export const WAREHOUSE_SCOPED_ROLES: readonly Role[] = ['warehouse']
+export const OWN_ORDER_ROLES: readonly Role[] = ['sales']

@@ -1,9 +1,9 @@
 import { DomainError } from '#kernel/domain-error.ts'
 import { toOptionalText } from '#kernel/optional-text.ts'
+import { openQty } from '#mock-api/documents/order-lines.ts'
 import type { UpdateGoodsReceiptRequest } from '#mock-api/generated/types.gen.ts'
 import type { GoodsReceiptContent } from '#mock-api/purchasing/goods-receipt.ts'
 import type { PurchaseOrder } from '#mock-api/purchasing/purchase-order.ts'
-import { openQty } from '#mock-api/purchasing/purchase-order-lines.ts'
 
 export function planReceipt(
   order: PurchaseOrder,

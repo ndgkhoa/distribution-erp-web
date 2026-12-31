@@ -1,7 +1,7 @@
 import type { Database } from '#mock-api/database.ts'
+import { hasOpenOrders, isWarehouseOrdered } from '#mock-api/documents/order-usage.ts'
 import { StockCountRepository } from '#mock-api/inventory/stock-count-repository.ts'
 import { StockTransferRepository } from '#mock-api/inventory/stock-transfer-repository.ts'
-import { hasOpenOrders, isWarehouseOrdered } from '#mock-api/purchasing/purchase-usage.ts'
 
 async function hasStockMovements(
   database: Database,

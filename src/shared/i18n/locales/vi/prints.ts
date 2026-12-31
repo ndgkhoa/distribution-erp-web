@@ -63,4 +63,13 @@ export const prints = {
     approvedBy: 'Người duyệt',
     confirmedBy: 'Nhà cung cấp xác nhận',
   },
+  sale: {
+    title: 'ĐƠN BÁN HÀNG',
+    notValid: { draft: 'Bản nháp, chưa xác nhận', cancelled: 'Đơn đã hủy' },
+    customer: 'Khách hàng:',
+    deliveryAddress: 'Giao đến:',
+    warehouse: 'Xuất tại kho:',
+    soldBy: 'Đại diện bên bán',
+    confirmedBy: 'Khách hàng xác nhận',
+  },
 }

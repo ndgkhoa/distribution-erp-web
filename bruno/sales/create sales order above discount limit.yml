@@ -1,0 +1,39 @@
+info:
+  name: create sales order above discount limit
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/sales-orders'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "customer_id": "partner-10",
+        "warehouse_id": "wh-hcm",
+        "delivery_address": "12 Le Loi",
+        "expected_on": null,
+        "note": null,
+        "lines": [
+          { "product_id": "product-gv-004", "unit_id": "unit-carton", "quantity": 1, "discount_percent": 50 }
+        ]
+      }
+  auth:
+    type: bearer
+    token: '{{salesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("needs a manager for the discount", function() {
+          expect(res.status).to.equal(400);
+          expect(res.body.errors[0].code).to.equal("discount_above_limit");
+        });
+
+settings:
+  encodeUrl: true

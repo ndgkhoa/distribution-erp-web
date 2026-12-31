@@ -4,19 +4,13 @@ import { totalOrder } from '#kernel/pricing.ts'
 import type { Transitions } from '#kernel/state-machine.ts'
 import { assertTransition } from '#kernel/state-machine.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
-import type { PurchaseOrderLine, PurchaseOrderPlan } from '#mock-api/purchasing/purchase-order-lines.ts'
-import {
-  changeReceived,
-  listPlanChanges,
-  orderedQty,
-  toOpenLines,
-  valueReceived,
-} from '#mock-api/purchasing/purchase-order-lines.ts'
+import type { OrderLine, OrderProgress, ProductQuantity } from '#mock-api/documents/order-lines.ts'
+import { changeDone, progressOf, toOpenLines, undo } from '#mock-api/documents/order-lines.ts'
+import type { PurchaseOrderPlan } from '#mock-api/purchasing/purchase-order-lines.ts'
+import { listPlanChanges, valueReceived } from '#mock-api/purchasing/purchase-order-lines.ts'
 
 export type PurchaseOrderStatus =
   'draft' | 'pending_approval' | 'approved' | 'completed' | 'closed' | 'cancelled'
-
-type ReceiptStatus = 'none' | 'partial' | 'full'
 
 interface PurchaseOrderOrigin {
   readonly id: string
@@ -29,12 +23,7 @@ interface PurchaseOrderOrigin {
 export interface PurchaseOrderProps extends PurchaseOrderOrigin, Omit<PurchaseOrderPlan, 'lines'> {
   readonly version: number
   readonly status: PurchaseOrderStatus
-  readonly lines: readonly PurchaseOrderLine[]
-}
-
-export interface ReceivedQuantity {
-  readonly productId: string
-  readonly quantity: number
+  readonly lines: readonly OrderLine[]
 }
 
 const TRANSITIONS: Transitions<PurchaseOrderStatus> = {
@@ -71,10 +60,8 @@ export class PurchaseOrder {
     return totalOrder(this.props.lines)
   }
 
-  get receiptStatus(): ReceiptStatus {
-    const { lines } = this.props
-    if (lines.every(({ receivedQty }) => receivedQty === 0)) return 'none'
-    return lines.every((line) => line.receivedQty === orderedQty(line)) ? 'full' : 'partial'
+  get receiptStatus(): OrderProgress {
+    return progressOf(this.props.lines)
   }
 
   edit(plan: PurchaseOrderPlan): HistoryChange[] {
@@ -110,17 +97,16 @@ export class PurchaseOrder {
     this.moveTo('closed')
   }
 
-  receive(received: readonly ReceivedQuantity[]): Map<string, number> {
+  receive(received: readonly ProductQuantity[]): Map<string, number> {
     this.assertStatus('approved')
     const values = valueReceived(this.props.lines, received)
-    this.change({ lines: changeReceived(this.props.lines, received) })
+    this.change({ lines: changeDone(this.props.lines, received, 'over_receipt') })
     if (this.receiptStatus === 'full') this.moveTo('completed')
     return values
   }
 
-  takeBack(received: readonly ReceivedQuantity[]): void {
-    const returned = received.map(({ productId, quantity }) => ({ productId, quantity: -quantity }))
-    this.change({ lines: changeReceived(this.props.lines, returned) })
+  takeBack(received: readonly ProductQuantity[]): void {
+    this.change({ lines: changeDone(this.props.lines, undo(received), 'over_receipt') })
     if (this.props.status === 'completed' && this.receiptStatus !== 'full') this.moveTo('approved')
   }
 

@@ -2,6 +2,7 @@ import type { ProductRecord } from '#mock-api/catalog/product-record.ts'
 import type { Database } from '#mock-api/database.ts'
 import type { StockLine, StockPage, StockProduct } from '#mock-api/generated/types.gen.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
+import { loadReserved } from '#mock-api/inventory/available-stock.ts'
 import { StockBalance } from '#mock-api/inventory/stock-balance.ts'
 import type { StockQuery } from '#mock-api/inventory/stock-search.ts'
 import { searchStock } from '#mock-api/inventory/stock-search.ts'
@@ -37,6 +38,7 @@ export class StockService {
     const products = await this.database.products.toArray()
     const stored = await this.database.stockBalances.toArray()
     const incoming = await loadIncoming(this.database)
+    const reserved = await loadReserved(this.database)
     const balances: BalanceByPlace = new Map(
       stored.map((props) => [toPlace(props.warehouseId, props.productId), StockBalance.restore(props)]),
     )
@@ -53,6 +55,7 @@ export class StockService {
                 record,
                 warehouse,
                 canSeeCost,
+                reserved: reserved.get(toPlace(warehouse.id, record.id)) ?? 0,
                 incoming: incoming.get(toPlace(warehouse.id, record.id)) ?? 0,
               })
             : []
@@ -66,17 +69,17 @@ interface StockPlace {
   readonly record: ProductRecord
   readonly warehouse: WarehouseRecord
   readonly canSeeCost: boolean
+  readonly reserved: number
   readonly incoming: number
 }
 
 function toLines(
   balance: StockBalance,
-  { product, record, warehouse, canSeeCost, incoming }: StockPlace,
+  { product, record, warehouse, canSeeCost, reserved, incoming }: StockPlace,
 ): StockLine[] {
   const { onHand, value } = balance.toProps()
   const isSellable = warehouse.kind === 'storage'
   if (onHand === 0 && !(isSellable && record.isSelling)) return []
-  const reserved = 0
   const available = isSellable ? onHand - reserved : 0
   const projected = available + incoming
 

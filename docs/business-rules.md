@@ -66,7 +66,10 @@ Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `pa
 
 - Confirming reserves stock in the order's warehouse. A reservation is not a stock movement ([sales order](https://docs.frappe.io/erpnext/sales-order)).
 - **Decision:** confirming is refused with `insufficient_stock`, naming the short lines, when available stock does not cover the order. ERPNext can also reserve part of an order; v1 does not.
-- A discount above the limit in settings needs `sale.override`.
+- A discount above the limit in settings needs `sale.override`. **Decision:** a manager gives it by editing the draft; the salesperson may then keep it, not raise it.
+- **Decision:** the unit price is the sale price of the product on the day the line was written; the discount is the only way to sell for less, so the limit cannot be avoided. A line that stays on a draft keeps its price.
+- **Decision:** whoever may write an order may confirm it; there is no approval, because the discount limit and the stock already guard it.
+- The order copies the delivery address, so a later change of the customer does not move goods already promised.
 - Cancel only when nothing was delivered. Cancel and close release what is still reserved.
 - `delivery_status` is `none`, `partial` or `full`.
 
@@ -111,14 +114,14 @@ Per product and warehouse:
 | Incoming | Open quantity of approved purchase orders |
 | Projected | On hand + incoming − reserved |
 
-- Never negative: on hand and available.
+- Never negative: on hand and available. Anything that takes goods out, a count or a cancelled receipt included, is refused with `stock_reserved` when it would touch goods promised to a customer.
 - One reorder point per product, compared in each warehouse. A stopped product is never low.
 - The list has a line for every product on sale in every active warehouse, zeros included.
 - Stock enters the system for the first time with a stock count, valued at the purchase price of the product.
 - A warehouse that holds stock, its quarantine location included, cannot be taken out of use. A product with stock movements can be stopped, not deleted, and keeps its base unit. An open document keeps its warehouse in use too.
 - Low stock: projected ≤ reorder point. Projected is used so goods already ordered do not raise the alarm again.
 - Quarantine and transit locations are excluded from available.
-- `reserved` and `on_hand` may be stored for speed, but must equal the recomputed value; a test proves it.
+- `on_hand` is stored for speed and must equal the sum of the movements; a test proves it. `reserved` is always computed from the open orders, so it cannot drift.
 
 ## Cost
 Moving average per product and warehouse ([ERPNext](https://docs.frappe.io/erpnext/fifo-and-moving-average)):

@@ -1,7 +1,11 @@
 import { DomainError } from '#kernel/domain-error.ts'
 import type { Permission } from '#mock-api/generated/types.gen.ts'
 import type { UserRecord } from '#mock-api/identity/identity-records.ts'
-import { ROLE_PERMISSIONS, WAREHOUSE_SCOPED_ROLES } from '#mock-api/identity/role-permissions.ts'
+import {
+  OWN_ORDER_ROLES,
+  ROLE_PERMISSIONS,
+  WAREHOUSE_SCOPED_ROLES,
+} from '#mock-api/identity/role-permissions.ts'
 
 export class Actor {
   readonly userId: string
@@ -32,5 +36,9 @@ export class Actor {
 
   worksIn(warehouseId: string): boolean {
     return !WAREHOUSE_SCOPED_ROLES.includes(this.user.role) || this.user.warehouseIds.includes(warehouseId)
+  }
+
+  maySeeOrderOf(userId: string): boolean {
+    return !OWN_ORDER_ROLES.includes(this.user.role) || this.user.id === userId
   }
 }

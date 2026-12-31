@@ -4,10 +4,10 @@ import { useI18n } from 'vue-i18n'
 
 import type { PurchaseOrder } from '@/shared/api/generated/types.gen'
 import PrintLine from '@/shared/components/print-line.vue'
+import PrintOrderLines from '@/shared/components/print-order-lines.vue'
 import PrintSignatures from '@/shared/components/print-signatures.vue'
 import type { Company } from '@/shared/composables/use-company'
-import { formatPrintNumber, toDayParts } from '@/shared/lib/print-format'
-import { toAmountInWords } from '#kernel/amount-in-words.ts'
+import { toDayParts } from '@/shared/lib/print-format'
 
 const props = defineProps<{ order: PurchaseOrder; company: Company }>()
 
@@ -54,57 +54,6 @@ const signers = computed(() => [
     </div>
     <PrintLine v-if="order.note" :label="t('prints.order.note')" :text="order.note" />
   </div>
-  <table class="mt-4">
-    <thead>
-      <tr>
-        <th>{{ t('prints.index') }}</th>
-        <th>{{ t('prints.order.goods') }}</th>
-        <th>{{ t('prints.code') }}</th>
-        <th>{{ t('prints.unitOfMeasure') }}</th>
-        <th>{{ t('prints.quantity') }}</th>
-        <template v-if="order.totals">
-          <th>{{ t('prints.price') }}</th>
-          <th>{{ t('prints.order.discount') }}</th>
-          <th>{{ t('prints.order.vat') }}</th>
-          <th>{{ t('prints.amount') }}</th>
-        </template>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="(line, index) in order.lines" :key="line.product.id">
-        <td class="text-center">{{ index + 1 }}</td>
-        <td>{{ line.product.name }}</td>
-        <td class="whitespace-nowrap">{{ line.product.sku }}</td>
-        <td class="text-center">{{ line.unit.name }}</td>
-        <td class="text-right">{{ formatPrintNumber(line.quantity) }}</td>
-        <template v-if="order.totals">
-          <td class="text-right">{{ formatPrintNumber(line.unit_price ?? 0) }}</td>
-          <td class="text-right">{{ formatPrintNumber(line.discount_percent ?? 0) }}</td>
-          <td class="text-right">{{ formatPrintNumber(line.vat_percent) }}</td>
-          <td class="text-right">{{ formatPrintNumber(line.amount ?? 0) }}</td>
-        </template>
-      </tr>
-    </tbody>
-    <tbody v-if="order.totals" class="break-inside-avoid">
-      <tr>
-        <td colspan="8" class="text-right">{{ t('prints.order.net') }}</td>
-        <td class="text-right">{{ formatPrintNumber(order.totals.net) }}</td>
-      </tr>
-      <tr v-for="rate in order.totals.vat_by_rate" :key="rate.percent">
-        <td colspan="8" class="text-right">{{ t('prints.order.vatAt', { percent: rate.percent }) }}</td>
-        <td class="text-right">{{ formatPrintNumber(rate.vat) }}</td>
-      </tr>
-      <tr class="font-bold">
-        <td colspan="8" class="text-right">{{ t('prints.order.total') }}</td>
-        <td class="text-right">{{ formatPrintNumber(order.totals.total) }}</td>
-      </tr>
-    </tbody>
-  </table>
-  <PrintLine
-    v-if="order.totals"
-    class="mt-4"
-    :label="t('prints.inWords')"
-    :text="toAmountInWords(order.totals.total)"
-  />
+  <PrintOrderLines :lines="order.lines" :totals="order.totals" />
   <PrintSignatures class="mt-6" :signers="signers" />
 </template>

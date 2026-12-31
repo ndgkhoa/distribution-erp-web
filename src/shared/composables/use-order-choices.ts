@@ -7,15 +7,15 @@ import {
   listProductsOptions,
   listVatCategoriesOptions,
 } from '@/shared/api/generated/@tanstack/vue-query.gen'
-import type { Partner, Product, VatCategory } from '@/shared/api/generated/types.gen'
+import type { Partner, PartnerRole, Product, VatCategory } from '@/shared/api/generated/types.gen'
 
 const OPTION_COUNT = 20
 
-export function useSupplierOptions(text: MaybeRefOrGetter<string>): ComputedRef<Partner[]> {
+export function usePartnerOptions(role: PartnerRole, text: MaybeRefOrGetter<string>): ComputedRef<Partner[]> {
   const { data } = useQuery(
     computed(() => ({
       ...listPartnersOptions({
-        query: { q: toValue(text), role: 'supplier', status: 'active', page_size: OPTION_COUNT },
+        query: { q: toValue(text), role, status: 'active', page_size: OPTION_COUNT },
       }),
       placeholderData: keepPreviousData,
     })),
