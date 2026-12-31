@@ -6,13 +6,15 @@ import type { HistoryRecord } from '#mock-api/documents/document-history.ts'
 import type { DocumentSequence } from '#mock-api/documents/document-numbers.ts'
 import type { IdempotencyRecord } from '#mock-api/documents/idempotency.ts'
 import type { SessionRecord, UserRecord } from '#mock-api/identity/identity-records.ts'
+import type { StockBalanceProps } from '#mock-api/inventory/stock-balance.ts'
+import type { StockMovementRecord } from '#mock-api/inventory/stock-movement-record.ts'
 import type { PartnerRecord } from '#mock-api/partners/partner-record.ts'
 import type { CompanySettingsRecord } from '#mock-api/settings/company-settings-record.ts'
 import type { ReferenceRecord } from '#mock-api/settings/reference-record.ts'
 import type { VatCategoryRecord, VatRateRecord } from '#mock-api/settings/vat-record.ts'
 import type { WarehouseRecord } from '#mock-api/settings/warehouse-record.ts'
 
-const SCHEMA_VERSION = 6
+const SCHEMA_VERSION = 7
 
 export class Database {
   readonly users: Table<UserRecord, string>
@@ -26,6 +28,8 @@ export class Database {
   readonly products: Table<ProductRecord, string>
   readonly productImages: Table<ProductImageRecord, string>
   readonly partners: Table<PartnerRecord, string>
+  readonly stockBalances: Table<StockBalanceProps, [string, string]>
+  readonly stockMovements: EntityTable<StockMovementRecord, 'id'>
   readonly sequences: Table<DocumentSequence, string>
   readonly idempotency: Table<IdempotencyRecord, string>
   readonly history: EntityTable<HistoryRecord, 'id'>
@@ -47,6 +51,8 @@ export class Database {
         products: 'id, categoryId',
         productImages: 'id',
         partners: 'id',
+        stockBalances: '[warehouseId+productId], productId',
+        stockMovements: '++id, documentId, productId, warehouseId',
         sequences: 'id',
         idempotency: 'id',
         history: '++id, documentId',
@@ -65,6 +71,8 @@ export class Database {
     this.products = this.dexie.table('products')
     this.productImages = this.dexie.table('productImages')
     this.partners = this.dexie.table('partners')
+    this.stockBalances = this.dexie.table('stockBalances')
+    this.stockMovements = this.dexie.table('stockMovements')
     this.sequences = this.dexie.table('sequences')
     this.idempotency = this.dexie.table('idempotency')
     this.history = this.dexie.table('history')

@@ -22,4 +22,8 @@ export class Money {
   times(factor: Big.BigSource): Money {
     return Money.vnd(new Big(this.amount).times(factor).round(0, Big.roundHalfUp).toNumber())
   }
+
+  share(part: number, whole: number): Money {
+    return Money.vnd(new Big(this.amount).times(part).div(whole).round(0, Big.roundHalfUp).toNumber())
+  }
 }

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreatePartnerData, CreatePartnerErrors, CreatePartnerResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeletePartnerData, DeletePartnerErrors, DeletePartnerResponses, DeleteProductData, DeleteProductErrors, DeleteProductResponses, DeleteUnitData, DeleteUnitErrors, DeleteUnitResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, DeleteWarehouseData, DeleteWarehouseErrors, DeleteWarehouseResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetPartnerData, GetPartnerErrors, GetPartnerResponses, GetProductData, GetProductErrors, GetProductImageData, GetProductImageErrors, GetProductImageResponses, GetProductResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListPartnersData, ListPartnersErrors, ListPartnersResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdatePartnerData, UpdatePartnerErrors, UpdatePartnerResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses, UploadProductImageData, UploadProductImageErrors, UploadProductImageResponses } from './types.gen';
+import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreatePartnerData, CreatePartnerErrors, CreatePartnerResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeletePartnerData, DeletePartnerErrors, DeletePartnerResponses, DeleteProductData, DeleteProductErrors, DeleteProductResponses, DeleteUnitData, DeleteUnitErrors, DeleteUnitResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, DeleteWarehouseData, DeleteWarehouseErrors, DeleteWarehouseResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetPartnerData, GetPartnerErrors, GetPartnerResponses, GetProductData, GetProductErrors, GetProductImageData, GetProductImageErrors, GetProductImageResponses, GetProductResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListPartnersData, ListPartnersErrors, ListPartnersResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListStockData, ListStockErrors, ListStockMovementsData, ListStockMovementsErrors, ListStockMovementsResponses, ListStockResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdatePartnerData, UpdatePartnerErrors, UpdatePartnerResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses, UploadProductImageData, UploadProductImageErrors, UploadProductImageResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -195,7 +195,7 @@ export const deleteWarehouse = <ThrowOnError extends boolean = false>(options: O
  *
  * Needs `settings.manage`.
  *
- * Error codes: validation_failed (400), forbidden (403), not_found (404).
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), warehouse_holds_stock (422).
  */
 export const updateWarehouse = <ThrowOnError extends boolean = false>(options: Options<UpdateWarehouseData, ThrowOnError>): RequestResult<UpdateWarehouseResponses, UpdateWarehouseErrors, ThrowOnError> => (options.client ?? client).patch<UpdateWarehouseResponses, UpdateWarehouseErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -462,7 +462,7 @@ export const getProduct = <ThrowOnError extends boolean = false>(options: Option
  *
  * Needs `product.write`. Changes only the fields that are sent.
  *
- * Error codes: as for creating a product, and not_found (404).
+ * Error codes: as for creating a product, `base_unit_id` with `unit_in_use` once the product has stock movements, and not_found (404).
  */
 export const updateProduct = <ThrowOnError extends boolean = false>(options: Options<UpdateProductData, ThrowOnError>): RequestResult<UpdateProductResponses, UpdateProductErrors, ThrowOnError> => (options.client ?? client).patch<UpdateProductResponses, UpdateProductErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -572,4 +572,30 @@ export const updatePartner = <ThrowOnError extends boolean = false>(options: Opt
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * List stock figures per product and warehouse
+ *
+ * Needs `stock.read`. Has a line for every product on sale in every active warehouse, and for a stopped product while some is left. Warehouse staff see their own warehouses only. Without `product.cost` no line has a cost.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listStock = <ThrowOnError extends boolean = false>(options?: Options<ListStockData, ThrowOnError>): RequestResult<ListStockResponses, ListStockErrors, ThrowOnError> => (options?.client ?? client).get<ListStockResponses, ListStockErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock',
+    ...options
+});
+
+/**
+ * List stock movements, the latest first
+ *
+ * Needs `stock.read`. Movements are never changed or removed; a cancelled document adds the opposite ones. Warehouse staff see their own warehouses only. Without `product.cost` no movement has a value.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listStockMovements = <ThrowOnError extends boolean = false>(options?: Options<ListStockMovementsData, ThrowOnError>): RequestResult<ListStockMovementsResponses, ListStockMovementsErrors, ThrowOnError> => (options?.client ?? client).get<ListStockMovementsResponses, ListStockMovementsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock-movements',
+    ...options
 });

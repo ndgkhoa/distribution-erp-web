@@ -34,7 +34,7 @@ const props = defineProps<{
   total: number
   page: number
   pageSize: number
-  sort: string
+  sort?: string
   isFetching: boolean
   hasFilters: boolean
   error: unknown
@@ -53,7 +53,9 @@ const ARIA_SORT = { asc: 'ascending', desc: 'descending', none: undefined } as c
 const { t } = useI18n()
 const { toMessage } = useProblemMessage()
 const visibility = useLocalStorage<ColumnVisibilityState>(() => `columns:${props.name}`, {})
-const sorting = computed(() => [{ id: props.sort.replace(/^-/, ''), desc: props.sort.startsWith('-') }])
+const sorting = computed(() =>
+  props.sort ? [{ id: props.sort.replace(/^-/, ''), desc: props.sort.startsWith('-') }] : [],
+)
 const table = useTable({
   features: LIST_TABLE_FEATURES,
   get columns() {

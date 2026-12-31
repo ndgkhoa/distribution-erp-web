@@ -19,6 +19,8 @@ tags:
     description: Products and their images.
   - name: partners
     description: Customers and suppliers.
+  - name: inventory
+    description: Stock figures and the ledger they come from.
   - name: system
     description: The state of the service itself.
 paths:
@@ -298,7 +300,7 @@ paths:
       description: |-
         Needs `settings.manage`.
 
-        Error codes: validation_failed (400), forbidden (403), not_found (404).
+        Error codes: validation_failed (400), forbidden (403), not_found (404), warehouse_holds_stock (422).
       parameters:
         - name: id
           in: path
@@ -743,7 +745,7 @@ paths:
       description: |-
         Needs `product.write`. Changes only the fields that are sent.
 
-        Error codes: as for creating a product, and not_found (404).
+        Error codes: as for creating a product, `base_unit_id` with `unit_in_use` once the product has stock movements, and not_found (404).
       parameters:
         - name: id
           in: path
@@ -970,6 +972,99 @@ paths:
       responses:
         '204':
           description: The partner is gone.
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/stock:
+    get:
+      operationId: listStock
+      tags: [inventory]
+      summary: List stock figures per product and warehouse
+      description: |-
+        Needs `stock.read`. Has a line for every product on sale in every active warehouse, and for a stopped product while some is left. Warehouse staff see their own warehouses only. Without `product.cost` no line has a cost.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the name, SKU or barcode of the product. Case and Vietnamese marks do not matter.
+          schema:
+            type: string
+            maxLength: 100
+        - name: product_id
+          in: query
+          schema:
+            type: string
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: level
+          in: query
+          schema:
+            $ref: '#/components/schemas/StockLevel'
+        - name: sort
+          in: query
+          description: A field, with a minus sign for descending order.
+          schema:
+            type: string
+            enum: [name, -name, on_hand, -on_hand, available, -available]
+            default: name
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of stock figures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockPage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/stock-movements:
+    get:
+      operationId: listStockMovements
+      tags: [inventory]
+      summary: List stock movements, the latest first
+      description: |-
+        Needs `stock.read`. Movements are never changed or removed; a cancelled document adds the opposite ones. Warehouse staff see their own warehouses only. Without `product.cost` no movement has a value.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the product name, SKU, or document number.
+          schema:
+            type: string
+            maxLength: 100
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: document_type
+          in: query
+          schema:
+            $ref: '#/components/schemas/StockDocumentType'
+        - name: from
+          in: query
+          description: The first day, in Vietnam.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: The last day, in Vietnam.
+          schema:
+            type: string
+            format: date
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of movements.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovementPage'
         default:
           $ref: '#/components/responses/Problem'
 components:
@@ -1616,6 +1711,126 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Partner'
+        total:
+          type: integer
+    StockLevel:
+      type: string
+      description: |-
+        low: projected stock is at or below the reorder point. out: nothing on hand. A stopped product is never low.
+      enum: [low, out]
+    StockDocumentType:
+      type: string
+      enum: [goods_receipt, delivery, stock_transfer, stock_count]
+    StockProduct:
+      type: object
+      required: [id, sku, name, unit, reorder_point]
+      properties:
+        id:
+          type: string
+        sku:
+          type: string
+        name:
+          type: string
+        unit:
+          type: string
+          description: The name of the base unit.
+        reorder_point:
+          type: integer
+    StockLine:
+      type: object
+      required: [id, product, warehouse, on_hand, reserved, available, incoming, projected, is_low]
+      properties:
+        id:
+          type: string
+        product:
+          $ref: '#/components/schemas/StockProduct'
+        warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        on_hand:
+          type: integer
+        reserved:
+          type: integer
+          description: Still to deliver on confirmed sales orders.
+        available:
+          type: integer
+          description: On hand less reserved.
+        incoming:
+          type: integer
+          description: Still to receive on approved purchase orders.
+        projected:
+          type: integer
+          description: On hand and incoming, less reserved.
+        is_low:
+          type: boolean
+        average_cost:
+          type: number
+          description: Per base unit, in dong, with at most 4 decimals. Only with `product.cost`.
+        value:
+          type: integer
+          description: In dong. Only with `product.cost`.
+    StockPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockLine'
+        total:
+          type: integer
+    StockMovement:
+      type: object
+      required:
+        [
+          id,
+          at,
+          product,
+          warehouse,
+          document_type,
+          document_id,
+          document_number,
+          quantity,
+          on_hand_after,
+          is_reversal,
+          created_by,
+        ]
+      properties:
+        id:
+          type: string
+        at:
+          type: string
+          format: date-time
+        product:
+          $ref: '#/components/schemas/StockProduct'
+        warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        document_type:
+          $ref: '#/components/schemas/StockDocumentType'
+        document_id:
+          type: string
+        document_number:
+          type: string
+        quantity:
+          type: integer
+          description: In base units; negative for goods that leave.
+        on_hand_after:
+          type: integer
+        value:
+          type: integer
+          description: In dong, with the sign of the quantity. Only with `product.cost`.
+        is_reversal:
+          type: boolean
+          description: Written by cancelling the document.
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+    StockMovementPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockMovement'
         total:
           type: integer
     CreatePartnerRequest:

@@ -19,6 +19,8 @@ for (const { path, action } of [
   { path: '/products/product-du-005', action: 'Thao tác với Nước cam Vườn Nắng 330 ml' },
   { path: '/partners', action: 'Cột' },
   { path: '/partners/partner-8', action: 'Thao tác với Công ty CP Bán lẻ Phố Xanh' },
+  { path: '/stock', action: 'Cột' },
+  { path: '/stock/movements', action: 'Cột' },
   { path: '/settings?tab=warehouses', action: 'Thêm kho' },
   { path: '/settings?tab=categories', action: 'Thêm nhóm hàng' },
   { path: '/settings?tab=units', action: 'Thêm đơn vị tính' },

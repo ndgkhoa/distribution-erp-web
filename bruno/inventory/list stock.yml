@@ -1,0 +1,31 @@
+info:
+  name: list stock
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/stock?q=DU-001&warehouse_id=wh-hcm'
+  params:
+    - name: q
+      value: DU-001
+      type: query
+    - name: warehouse_id
+      value: wh-hcm
+      type: query
+  auth:
+    type: bearer
+    token: '{{inventorySalesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("shows what is available, without costs", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.items[0].available).to.equal(1666);
+          expect(res.body.items[0]).to.not.have.property("average_cost");
+        });
+
+settings:
+  encodeUrl: true

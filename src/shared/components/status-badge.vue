@@ -5,6 +5,7 @@ defineProps<{ tone: keyof typeof DOT_CLASSES; label: string }>()
 
 const DOT_CLASSES = {
   success: 'bg-success',
+  warning: 'bg-warning',
   destructive: 'bg-destructive',
   info: 'bg-primary',
   neutral: 'bg-muted-foreground',

@@ -353,6 +353,90 @@ export type PartnerPage = {
     total: number;
 };
 
+/**
+ * low: projected stock is at or below the reorder point. out: nothing on hand. A stopped product is never low.
+ */
+export type StockLevel = 'low' | 'out';
+
+export type StockDocumentType = 'goods_receipt' | 'delivery' | 'stock_transfer' | 'stock_count';
+
+export type StockProduct = {
+    id: string;
+    sku: string;
+    name: string;
+    /**
+     * The name of the base unit.
+     */
+    unit: string;
+    reorder_point: number;
+};
+
+export type StockLine = {
+    id: string;
+    product: StockProduct;
+    warehouse: NamedReference;
+    on_hand: number;
+    /**
+     * Still to deliver on confirmed sales orders.
+     */
+    reserved: number;
+    /**
+     * On hand less reserved.
+     */
+    available: number;
+    /**
+     * Still to receive on approved purchase orders.
+     */
+    incoming: number;
+    /**
+     * On hand and incoming, less reserved.
+     */
+    projected: number;
+    is_low: boolean;
+    /**
+     * Per base unit, in dong, with at most 4 decimals. Only with `product.cost`.
+     */
+    average_cost?: number;
+    /**
+     * In dong. Only with `product.cost`.
+     */
+    value?: number;
+};
+
+export type StockPage = {
+    items: Array<StockLine>;
+    total: number;
+};
+
+export type StockMovement = {
+    id: string;
+    at: string;
+    product: StockProduct;
+    warehouse: NamedReference;
+    document_type: StockDocumentType;
+    document_id: string;
+    document_number: string;
+    /**
+     * In base units; negative for goods that leave.
+     */
+    quantity: number;
+    on_hand_after: number;
+    /**
+     * In dong, with the sign of the quantity. Only with `product.cost`.
+     */
+    value?: number;
+    /**
+     * Written by cancelling the document.
+     */
+    is_reversal: boolean;
+    created_by: NamedReference;
+};
+
+export type StockMovementPage = {
+    items: Array<StockMovement>;
+    total: number;
+};
+
 export type CreatePartnerRequest = {
     name: string;
     kind: PartnerKind;
@@ -1470,3 +1554,84 @@ export type UpdatePartnerResponses = {
 };
 
 export type UpdatePartnerResponse = UpdatePartnerResponses[keyof UpdatePartnerResponses];
+
+export type ListStockData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the name, SKU or barcode of the product. Case and Vietnamese marks do not matter.
+         */
+        q?: string;
+        product_id?: string;
+        warehouse_id?: string;
+        level?: StockLevel;
+        /**
+         * A field, with a minus sign for descending order.
+         */
+        sort?: 'name' | '-name' | 'on_hand' | '-on_hand' | 'available' | '-available';
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/stock';
+};
+
+export type ListStockErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListStockError = ListStockErrors[keyof ListStockErrors];
+
+export type ListStockResponses = {
+    /**
+     * One page of stock figures.
+     */
+    200: StockPage;
+};
+
+export type ListStockResponse = ListStockResponses[keyof ListStockResponses];
+
+export type ListStockMovementsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the product name, SKU, or document number.
+         */
+        q?: string;
+        warehouse_id?: string;
+        document_type?: StockDocumentType;
+        /**
+         * The first day, in Vietnam.
+         */
+        from?: string;
+        /**
+         * The last day, in Vietnam.
+         */
+        to?: string;
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/stock-movements';
+};
+
+export type ListStockMovementsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListStockMovementsError = ListStockMovementsErrors[keyof ListStockMovementsErrors];
+
+export type ListStockMovementsResponses = {
+    /**
+     * One page of movements.
+     */
+    200: StockMovementPage;
+};
+
+export type ListStockMovementsResponse = ListStockMovementsResponses[keyof ListStockMovementsResponses];

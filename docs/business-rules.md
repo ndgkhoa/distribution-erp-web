@@ -98,6 +98,10 @@ Per product and warehouse:
 | Projected | On hand + incoming − reserved |
 
 - Never negative: on hand and available.
+- One reorder point per product, compared in each warehouse. A stopped product is never low.
+- The list has a line for every product on sale in every active warehouse, zeros included.
+- Stock enters the system for the first time with a stock count, valued at the purchase price of the product.
+- A warehouse that holds stock, its quarantine location included, cannot be taken out of use. A product with stock movements can be stopped, not deleted, and keeps its base unit.
 - Low stock: projected ≤ reorder point. Projected is used so goods already ordered do not raise the alarm again.
 - Quarantine and transit locations are excluded from available.
 - `reserved` and `on_hand` may be stored for speed, but must equal the recomputed value; a test proves it.
@@ -109,7 +113,8 @@ Moving average per product and warehouse ([ERPNext](https://docs.frappe.io/erpne
 
 - Goods leaving use the current average and do not change it. Receiving 10 at 100 and 10 at 120 gives 110.
 - Unit cost is the purchase price after discount, before VAT.
-- The average keeps 4 decimals; stock values are rounded to the dong.
+- Quantity and value are what is stored; the average is derived, with 4 decimals. Values are whole dong, and the last piece takes the whole value left, so rounding never drifts.
+- Cancelling puts goods back at the value they left with, or takes them out at the value they came in with. **Decision:** if part of those goods has already left at another average, no more value is taken out than there is, and nothing on hand means no value.
 
 ## Units
 Stock is kept in the base unit, as whole numbers. A product may have a purchase or sales unit with a conversion factor: 1 thùng = 24 chai. Documents store the unit, the factor at that time and the base quantity.

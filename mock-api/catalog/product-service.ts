@@ -12,6 +12,7 @@ import type {
 } from '#mock-api/generated/types.gen.ts'
 import { ValidationError } from '#mock-api/http/problem.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
+import { hasStockMovements } from '#mock-api/inventory/stock-usage.ts'
 
 export class ProductService {
   private readonly database: Database
@@ -54,6 +55,12 @@ export class ProductService {
       const { status, ...fields } = changes
       const isSelling = status ? status === 'selling' : product.isSelling
       const changed = applyRequest({ id, isSelling }, { ...toRequest(product), ...fields })
+      if (
+        changed.baseUnitId !== product.baseUnitId &&
+        (await hasStockMovements(this.database, { productId: id }))
+      ) {
+        throw new ValidationError([{ field: 'base_unit_id', code: 'unit_in_use' }])
+      }
       return this.save(actor, changed, product)
     })
   }
@@ -63,6 +70,7 @@ export class ProductService {
 
     await this.database.transact(async () => {
       await this.load(id)
+      if (await hasStockMovements(this.database, { productId: id })) throw new DomainError('record_in_use')
       await this.database.products.delete(id)
     })
   }

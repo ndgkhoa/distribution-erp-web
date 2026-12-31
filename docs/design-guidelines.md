@@ -11,7 +11,7 @@ Tokens live in `src/shared/styles/theme.css`, each with a light and a dark value
 | `sidebar` | Menu and sign-in introduction: pale blue in light, navy in dark. Both follow the theme; text on them uses the `sidebar-*` tokens, never `text-white` |
 | `background`, `card` | Page, and what lies on it |
 | `muted-foreground` | Secondary text; still at least 4.5:1 |
-| `success`, `destructive` | State only. Green is never decoration, because it means posted or healthy |
+| `success`, `warning`, `destructive` | State only. Green is never decoration, because it means posted or healthy |
 
 State is never shown by colour alone: add an icon or a word.
 

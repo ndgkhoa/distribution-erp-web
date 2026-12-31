@@ -22,6 +22,8 @@ declare module 'vue-router' {
       | 'menu.items.partners'
       | 'menu.items.products'
       | 'menu.items.settings'
+      | 'menu.items.stock'
+      | 'menu.items.movements'
       | 'partners.create'
       | 'partners.details'
       | 'partners.edit'

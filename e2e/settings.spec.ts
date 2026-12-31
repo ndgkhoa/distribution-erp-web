@@ -70,7 +70,18 @@ test('a warehouse in use is kept, and taking it out of use asks first', async ({
   await expect(row).toContainText('Đang dùng')
   await chooseAction(page, 'Kho Bình Tân', 'Ngừng dùng')
   await dialog.getByRole('button', { name: 'Ngừng dùng' }).click()
-  await expect(row).toContainText('Ngừng dùng')
+  await expect(page.getByText('Kho còn hàng nên chưa ngừng dùng được')).toBeVisible()
+  await expect(row).toContainText('Đang dùng')
+})
+
+test('an empty warehouse is taken out of use', async ({ page }) => {
+  await page.getByRole('button', { name: 'Thêm kho' }).click()
+  await page.getByLabel('Mã', { exact: true }).fill('DN')
+  await page.getByLabel('Tên', { exact: true }).fill('Kho Đà Nẵng')
+  await page.getByRole('button', { name: 'Lưu' }).click()
+  await chooseAction(page, 'Kho Đà Nẵng', 'Ngừng dùng')
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Ngừng dùng' }).click()
+  await expect(page.getByRole('row', { name: 'Kho Đà Nẵng' })).toContainText('Ngừng dùng')
 })
 
 test('a category made by mistake is deleted', async ({ page }) => {

@@ -131,6 +131,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/stock/': RouteRecordInfo<
+      '/stock/',
+      '/stock',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/stock/movements': RouteRecordInfo<
+      '/stock/movements',
+      '/stock/movements',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/users': RouteRecordInfo<
       '/users',
       '/users',
@@ -258,6 +272,22 @@ declare module 'vue-router/auto-routes' {
     'src/pages/settings.vue': {
       routes:
         | '/settings'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/stock/index.vue': {
+      routes:
+        | '/stock/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/stock/movements.vue': {
+      routes:
+        | '/stock/movements'
       views:
         | never
       pathParamNames:

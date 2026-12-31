@@ -260,6 +260,65 @@ export const zPartnerPage = z.object({
     total: z.int()
 });
 
+/**
+ * low: projected stock is at or below the reorder point. out: nothing on hand. A stopped product is never low.
+ */
+export const zStockLevel = z.enum(['low', 'out']);
+
+export const zStockDocumentType = z.enum([
+    'goods_receipt',
+    'delivery',
+    'stock_transfer',
+    'stock_count'
+]);
+
+export const zStockProduct = z.object({
+    id: z.string(),
+    sku: z.string(),
+    name: z.string(),
+    unit: z.string(),
+    reorder_point: z.int()
+});
+
+export const zStockLine = z.object({
+    id: z.string(),
+    product: zStockProduct,
+    warehouse: zNamedReference,
+    on_hand: z.int(),
+    reserved: z.int(),
+    available: z.int(),
+    incoming: z.int(),
+    projected: z.int(),
+    is_low: z.boolean(),
+    average_cost: z.number().optional(),
+    value: z.int().optional()
+});
+
+export const zStockPage = z.object({
+    items: z.array(zStockLine),
+    total: z.int()
+});
+
+export const zStockMovement = z.object({
+    id: z.string(),
+    at: z.iso.datetime(),
+    product: zStockProduct,
+    warehouse: zNamedReference,
+    document_type: zStockDocumentType,
+    document_id: z.string(),
+    document_number: z.string(),
+    quantity: z.int(),
+    on_hand_after: z.int(),
+    value: z.int().optional(),
+    is_reversal: z.boolean(),
+    created_by: zNamedReference
+});
+
+export const zStockMovementPage = z.object({
+    items: z.array(zStockMovement),
+    total: z.int()
+});
+
 export const zCreatePartnerRequest = z.object({
     name: z.string().min(1).max(200).regex(/\S/),
     kind: zPartnerKind,
@@ -670,3 +729,40 @@ export const zUpdatePartnerPath = z.object({
  * The changed partner.
  */
 export const zUpdatePartnerResponse = zPartner;
+
+export const zListStockQuery = z.object({
+    q: z.string().max(100).optional(),
+    product_id: z.string().optional(),
+    warehouse_id: z.string().optional(),
+    level: zStockLevel.optional(),
+    sort: z.enum([
+        'name',
+        '-name',
+        'on_hand',
+        '-on_hand',
+        'available',
+        '-available'
+    ]).optional().default('name'),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of stock figures.
+ */
+export const zListStockResponse = zStockPage;
+
+export const zListStockMovementsQuery = z.object({
+    q: z.string().max(100).optional(),
+    warehouse_id: z.string().optional(),
+    document_type: zStockDocumentType.optional(),
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of movements.
+ */
+export const zListStockMovementsResponse = zStockMovementPage;

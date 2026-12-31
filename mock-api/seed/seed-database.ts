@@ -9,6 +9,7 @@ import {
   SAMPLE_VAT_CATEGORIES,
   SAMPLE_VAT_RATES,
 } from '#mock-api/seed/sample-settings.ts'
+import { postSampleStock } from '#mock-api/seed/sample-stock.ts'
 import { SAMPLE_PASSWORD, SAMPLE_USERS } from '#mock-api/seed/sample-users.ts'
 import { SAMPLE_WAREHOUSES } from '#mock-api/seed/sample-warehouses.ts'
 
@@ -29,5 +30,6 @@ export async function seedDatabase(database: Database): Promise<void> {
     await database.users.bulkPut(
       SAMPLE_USERS.map((user) => ({ ...user, passwordHash, isPasswordTemporary: false, isLocked: false })),
     )
+    await postSampleStock(database)
   })
 }

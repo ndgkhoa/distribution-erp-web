@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { client } from '../client.gen';
-import { addVatRate, changePassword, createCategory, createPartner, createProduct, createSession, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deletePartner, deleteProduct, deleteUnit, deleteVatRate, deleteWarehouse, getHealth, getMe, getPartner, getProduct, getProductImage, getSettings, listCategories, listPartners, listProducts, listUnits, listUsers, listVatCategories, listWarehouses, type Options, refreshSession, resetUserPassword, updateCategory, updatePartner, updateProduct, updateSettings, updateUnit, updateUser, updateVatRate, updateWarehouse, uploadProductImage } from '../sdk.gen';
-import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreatePartnerData, CreatePartnerError, CreatePartnerResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeletePartnerData, DeletePartnerError, DeletePartnerResponse, DeleteProductData, DeleteProductError, DeleteProductResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetPartnerData, GetPartnerError, GetPartnerResponse, GetProductData, GetProductError, GetProductImageData, GetProductImageError, GetProductImageResponse, GetProductResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListPartnersData, ListPartnersError, ListPartnersResponse, ListProductsData, ListProductsError, ListProductsResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdatePartnerData, UpdatePartnerError, UpdatePartnerResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse, UploadProductImageData, UploadProductImageError, UploadProductImageResponse } from '../types.gen';
+import { addVatRate, changePassword, createCategory, createPartner, createProduct, createSession, createUnit, createUser, createWarehouse, deleteCategory, deleteCurrentSession, deletePartner, deleteProduct, deleteUnit, deleteVatRate, deleteWarehouse, getHealth, getMe, getPartner, getProduct, getProductImage, getSettings, listCategories, listPartners, listProducts, listStock, listStockMovements, listUnits, listUsers, listVatCategories, listWarehouses, type Options, refreshSession, resetUserPassword, updateCategory, updatePartner, updateProduct, updateSettings, updateUnit, updateUser, updateVatRate, updateWarehouse, uploadProductImage } from '../sdk.gen';
+import type { AddVatRateData, AddVatRateError, AddVatRateResponse, ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreatePartnerData, CreatePartnerError, CreatePartnerResponse, CreateProductData, CreateProductError, CreateProductResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUnitData, CreateUnitError, CreateUnitResponse, CreateUserData, CreateUserError, CreateUserResponse, CreateWarehouseData, CreateWarehouseError, CreateWarehouseResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, DeletePartnerData, DeletePartnerError, DeletePartnerResponse, DeleteProductData, DeleteProductError, DeleteProductResponse, DeleteUnitData, DeleteUnitError, DeleteUnitResponse, DeleteVatRateData, DeleteVatRateError, DeleteVatRateResponse, DeleteWarehouseData, DeleteWarehouseError, DeleteWarehouseResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, GetPartnerData, GetPartnerError, GetPartnerResponse, GetProductData, GetProductError, GetProductImageData, GetProductImageError, GetProductImageResponse, GetProductResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListPartnersData, ListPartnersError, ListPartnersResponse, ListProductsData, ListProductsError, ListProductsResponse, ListStockData, ListStockError, ListStockMovementsData, ListStockMovementsError, ListStockMovementsResponse, ListStockResponse, ListUnitsData, ListUnitsError, ListUnitsResponse, ListUsersData, ListUsersError, ListUsersResponse, ListVatCategoriesData, ListVatCategoriesError, ListVatCategoriesResponse, ListWarehousesData, ListWarehousesError, ListWarehousesResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdatePartnerData, UpdatePartnerError, UpdatePartnerResponse, UpdateProductData, UpdateProductError, UpdateProductResponse, UpdateSettingsData, UpdateSettingsError, UpdateSettingsResponse, UpdateUnitData, UpdateUnitError, UpdateUnitResponse, UpdateUserData, UpdateUserError, UpdateUserResponse, UpdateVatRateData, UpdateVatRateError, UpdateVatRateResponse, UpdateWarehouseData, UpdateWarehouseError, UpdateWarehouseResponse, UploadProductImageData, UploadProductImageError, UploadProductImageResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -368,7 +368,7 @@ export const deleteWarehouseMutation = (options?: Partial<Options<DeleteWarehous
  *
  * Needs `settings.manage`.
  *
- * Error codes: validation_failed (400), forbidden (403), not_found (404).
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), warehouse_holds_stock (422).
  */
 export const updateWarehouseMutation = (options?: Partial<Options<UpdateWarehouseData>>): UseMutationOptions<UpdateWarehouseResponse, UpdateWarehouseError, Options<UpdateWarehouseData>> => {
     const mutationOptions: UseMutationOptions<UpdateWarehouseResponse, UpdateWarehouseError, Options<UpdateWarehouseData>> = {
@@ -791,7 +791,7 @@ export const getProductOptions = (options: Options<GetProductData>) => queryOpti
  *
  * Needs `product.write`. Changes only the fields that are sent.
  *
- * Error codes: as for creating a product, and not_found (404).
+ * Error codes: as for creating a product, `base_unit_id` with `unit_in_use` once the product has stock movements, and not_found (404).
  */
 export const updateProductMutation = (options?: Partial<Options<UpdateProductData>>): UseMutationOptions<UpdateProductResponse, UpdateProductError, Options<UpdateProductData>> => {
     const mutationOptions: UseMutationOptions<UpdateProductResponse, UpdateProductError, Options<UpdateProductData>> = {
@@ -989,4 +989,116 @@ export const updatePartnerMutation = (options?: Partial<Options<UpdatePartnerDat
         }
     };
     return mutationOptions;
+};
+
+export const listStockQueryKey = (options?: Options<ListStockData>) => createQueryKey('listStock', options);
+
+/**
+ * List stock figures per product and warehouse
+ *
+ * Needs `stock.read`. Has a line for every product on sale in every active warehouse, and for a stopped product while some is left. Warehouse staff see their own warehouses only. Without `product.cost` no line has a cost.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listStockOptions = (options?: Options<ListStockData>) => queryOptions<ListStockResponse, ListStockError, ListStockResponse, ReturnType<typeof listStockQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listStock({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listStockQueryKey(options)
+});
+
+export const listStockInfiniteQueryKey = (options?: Options<ListStockData>): QueryKey<Options<ListStockData>> => createQueryKey('listStock', options, true);
+
+/**
+ * List stock figures per product and warehouse
+ *
+ * Needs `stock.read`. Has a line for every product on sale in every active warehouse, and for a stopped product while some is left. Warehouse staff see their own warehouses only. Without `product.cost` no line has a cost.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listStockInfiniteOptions = (options?: Options<ListStockData>) => {
+    const opts = infiniteQueryOptions<ListStockResponse, ListStockError, InfiniteData<ListStockResponse>, QueryKey<Options<ListStockData>>, number | Pick<QueryKey<Options<ListStockData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListStockData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listStock({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listStockInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const listStockMovementsQueryKey = (options?: Options<ListStockMovementsData>) => createQueryKey('listStockMovements', options);
+
+/**
+ * List stock movements, the latest first
+ *
+ * Needs `stock.read`. Movements are never changed or removed; a cancelled document adds the opposite ones. Warehouse staff see their own warehouses only. Without `product.cost` no movement has a value.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listStockMovementsOptions = (options?: Options<ListStockMovementsData>) => queryOptions<ListStockMovementsResponse, ListStockMovementsError, ListStockMovementsResponse, ReturnType<typeof listStockMovementsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listStockMovements({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listStockMovementsQueryKey(options)
+});
+
+export const listStockMovementsInfiniteQueryKey = (options?: Options<ListStockMovementsData>): QueryKey<Options<ListStockMovementsData>> => createQueryKey('listStockMovements', options, true);
+
+/**
+ * List stock movements, the latest first
+ *
+ * Needs `stock.read`. Movements are never changed or removed; a cancelled document adds the opposite ones. Warehouse staff see their own warehouses only. Without `product.cost` no movement has a value.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listStockMovementsInfiniteOptions = (options?: Options<ListStockMovementsData>) => {
+    const opts = infiniteQueryOptions<ListStockMovementsResponse, ListStockMovementsError, InfiniteData<ListStockMovementsResponse>, QueryKey<Options<ListStockMovementsData>>, number | Pick<QueryKey<Options<ListStockMovementsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListStockMovementsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listStockMovements({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listStockMovementsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
 };

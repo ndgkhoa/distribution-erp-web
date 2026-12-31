@@ -1,6 +1,8 @@
+import { problems, validation } from '@/shared/i18n/locales/vi/errors'
 import { partners } from '@/shared/i18n/locales/vi/partners'
 import { products } from '@/shared/i18n/locales/vi/products'
 import { settings } from '@/shared/i18n/locales/vi/settings'
+import { stock } from '@/shared/i18n/locales/vi/stock'
 
 export const vi = {
   app: { name: 'ERP phân phối' },
@@ -144,6 +146,7 @@ export const vi = {
   partners,
   products,
   settings,
+  stock,
   money: '{amount} đ',
   choose: 'Chọn…',
   signOut: 'Đăng xuất',
@@ -154,42 +157,8 @@ export const vi = {
     warehouse: 'Nhân viên kho',
     sales: 'Bán hàng',
   },
-  problems: {
-    offline: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
-    unexpected: 'Có lỗi xảy ra. Mã yêu cầu: {requestId}',
-    invalid_credentials: 'Email hoặc mật khẩu không đúng',
-    password_incorrect: 'Mật khẩu hiện tại không đúng',
-    forbidden: 'Bạn không có quyền làm việc này',
-    self_change_forbidden: 'Bạn không thể tự khóa hoặc tự đổi vai trò của mình',
-    password_unchanged: 'Mật khẩu mới phải khác mật khẩu hiện tại',
-    record_in_use: 'Đang được dùng nên không xóa được. Bạn có thể ngừng dùng thay vì xóa.',
-    image_too_large: 'Hình lớn hơn 2 MB. Hãy chọn hình nhỏ hơn.',
-    image_format_unsupported: 'Chỉ nhận hình JPG, PNG hoặc WebP.',
-    rate_started: 'Mức thuế đã có hiệu lực nên không xóa được',
-    rate_ended: 'Mức thuế đã hết hạn nên không sửa được',
-    not_found: 'Không còn tìm thấy mục này. Hãy tải lại trang.',
-    account_locked: 'Tài khoản đã bị khóa. Hãy liên hệ quản trị viên.',
-  },
-  validation: {
-    required: 'Không được để trống',
-    invalid: 'Giá trị không hợp lệ',
-    passwordMismatch: 'Hai mật khẩu mới không giống nhau',
-    warehouseRequired: 'Chọn ít nhất một kho',
-    already_used: 'Đã được sử dụng',
-    too_big: 'Lớn hơn mức cho phép',
-    period_overlaps: 'Trùng với một mức thuế khác. Hãy đặt ngày kết thúc cho mức đó trước.',
-    in_the_past: 'Phải từ hôm nay trở đi',
-    before_start: 'Phải từ ngày bắt đầu trở đi',
-    not_available: 'Không còn dùng được. Hãy chọn mục khác.',
-    unit_repeated: 'Mỗi đơn vị chỉ được dùng một lần, kể cả đơn vị cơ bản',
-    conversion_incomplete: 'Mỗi dòng cần một đơn vị và số lượng từ 2 trở lên',
-    number_too_small: 'Phải từ {minimum} trở lên',
-    tax_code_invalid: 'Không đúng mã số thuế của loại đối tác này',
-    address_incomplete: 'Mỗi dòng cần tên và địa chỉ',
-    role_required: 'Chọn ít nhất một vai trò',
-    invalid_format: 'Không đúng định dạng',
-    too_small: 'Cần ít nhất {minimum} ký tự',
-  },
+  problems,
+  validation,
   notFound: { title: 'Không tìm thấy trang', backHome: 'Về trang tổng quan' },
 }
 

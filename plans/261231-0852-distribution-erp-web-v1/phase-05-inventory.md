@@ -1,6 +1,6 @@
 # Phase 5: Inventory
 
-**Status:** Not started (0/7)
+**Status:** In progress (7/12)
 
 **Goal:** a ledger that is always right. Purchasing and sales only post to it.
 **Screens:** 7–9, 25–29
@@ -18,14 +18,21 @@
 3. Count, then transfer: aggregate, service, handlers, screens.
 4. Property tests over random sequences of documents.
 
+## Todo
+- [x] Ledger: post, reverse, moving average, refuse going below zero, opening stock in the sample data
+- [x] Stock balances and ledger: API, both screens, stock on the product page
+- [ ] Stock counts: API, list, form, detail with approval
+- [ ] Stock transfers: API, list, form, detail with dispatch and receipt
+
 ## Done when
-- [ ] A product with stock movements can be stopped, not deleted; its used conversion factors cannot change
-- [ ] A warehouse that still holds stock or has open documents cannot be taken out of use
-- [ ] On hand equals the sum of movements after any sequence, cancellations included
-- [ ] 10 at 100 then 10 at 120 averages 110, and an issue leaves it unchanged
+- [x] A product with stock movements can be stopped, not deleted, and keeps its base unit; used conversion factors follow with the first order lines (phase 6)
+- [x] A warehouse that still holds stock cannot be taken out of use
+- [ ] A warehouse that has open documents cannot be taken out of use
+- [x] On hand equals the sum of movements after any sequence, cancellations included
+- [x] 10 at 100 then 10 at 120 averages 110, and an issue leaves it unchanged
 - [ ] A movement during a count is not lost by posting it
 - [ ] A transfer never changes the company total; the destination warehouse cannot dispatch
-- [ ] Cancelling at a later average restores quantity and value
+- [x] Cancelling at a later average restores quantity and value
 
 ## Risks
 - Rounding: value = quantity × average can drift. Store value and quantity, derive the average, and write the rule down.

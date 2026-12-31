@@ -1,0 +1,41 @@
+import type { Messages } from '@/shared/i18n/locales/vi'
+
+export const problems: Messages['problems'] = {
+  offline: 'The server cannot be reached. Check your connection and try again.',
+  unexpected: 'Something went wrong. Request ID: {requestId}',
+  invalid_credentials: 'The email or password is wrong',
+  password_incorrect: 'The current password is wrong',
+  forbidden: 'You may not do this',
+  self_change_forbidden: 'You cannot lock yourself or change your own role',
+  password_unchanged: 'The new password must differ from the current one',
+  record_in_use: 'It is in use and cannot be deleted. You can stop using it instead.',
+  image_too_large: 'The image is over 2 MB. Choose a smaller one.',
+  image_format_unsupported: 'Only JPG, PNG and WebP images are accepted.',
+  rate_started: 'The rate has started and cannot be deleted',
+  rate_ended: 'The rate has ended and cannot change',
+  not_found: 'This no longer exists. Reload the page.',
+  account_locked: 'This account is locked. Contact an administrator.',
+  warehouse_holds_stock: 'The warehouse still holds stock. Move it elsewhere first.',
+}
+
+export const validation: Messages['validation'] = {
+  required: 'This is required',
+  invalid: 'This value is not valid',
+  passwordMismatch: 'The new passwords are not the same',
+  warehouseRequired: 'Choose at least one warehouse',
+  already_used: 'Already in use',
+  too_big: 'More than allowed',
+  period_overlaps: 'Overlaps another rate. Give that one an end first.',
+  in_the_past: 'Must be today or later',
+  before_start: 'Must not be before the first day',
+  not_available: 'No longer available. Choose another.',
+  unit_repeated: 'Each unit can be used once, the base unit included',
+  conversion_incomplete: 'Each row needs a unit and an amount of 2 or more',
+  number_too_small: 'Must be {minimum} or more',
+  tax_code_invalid: 'Not a valid tax code for this kind of partner',
+  address_incomplete: 'Each row needs a name and an address',
+  role_required: 'Choose at least one role',
+  invalid_format: 'The format is not valid',
+  too_small: 'Use at least {minimum} characters',
+  unit_in_use: 'The product is in the stock ledger, so its base unit cannot change',
+}

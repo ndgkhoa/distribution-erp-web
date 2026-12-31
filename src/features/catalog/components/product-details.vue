@@ -8,6 +8,7 @@ import ProductActions from '@/features/catalog/components/product-actions.vue'
 import ProductImage from '@/features/catalog/components/product-image.vue'
 import ProductPrices from '@/features/catalog/components/product-prices.vue'
 import { useProduct } from '@/features/catalog/composables/use-product'
+import type { Product } from '@/shared/api/generated/types.gen'
 import PageHeader from '@/shared/components/page-header.vue'
 import QueryState from '@/shared/components/query-state.vue'
 import StatusBadge from '@/shared/components/status-badge.vue'
@@ -15,6 +16,7 @@ import { useCurrentUser } from '@/shared/composables/use-current-user'
 import { Button } from '@/shared/ui/button'
 
 const props = defineProps<{ productId: string }>()
+defineSlots<{ default?: (props: { product: Product }) => unknown }>()
 
 const { t, n } = useI18n()
 const router = useRouter()
@@ -72,6 +74,7 @@ const facts = computed(() => {
         </section>
         <ProductPrices :product="product" />
       </div>
+      <slot :product="product" />
     </template>
   </QueryState>
 </template>
