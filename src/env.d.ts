@@ -1,5 +1,7 @@
 import 'vue-router'
 
+import type { Permission } from '@/shared/api/generated/types.gen'
+
 declare global {
   interface ImportMetaEnv {
     readonly VITE_API_MODE?: 'mock' | 'http'
@@ -9,6 +11,7 @@ declare global {
 declare module 'vue-router' {
   interface RouteMeta {
     readonly isPublic?: boolean
-    readonly title?: 'dashboard.title' | 'signIn.title' | 'notFound.title'
+    readonly permission?: Permission
+    readonly title?: 'dashboard.title' | 'account.title' | 'signIn.title' | 'notFound.title'
   }
 }

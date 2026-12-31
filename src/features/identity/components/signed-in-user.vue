@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, LogOut } from '@lucide/vue'
+import { ChevronDown, LogOut, UserRound } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -19,6 +19,7 @@ import {
 
 const props = defineProps<{ user: Me }>()
 const emit = defineEmits<{ signedOut: [] }>()
+defineSlots<{ extraItems?: () => unknown }>()
 
 const { t } = useI18n()
 const { toMessage } = useProblemMessage()
@@ -62,6 +63,14 @@ function leave(): void {
         <span>{{ user.full_name }}</span>
         <span class="text-xs font-normal text-muted-foreground">{{ user.email }}</span>
       </DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem as-child>
+        <RouterLink to="/account">
+          <UserRound aria-hidden="true" />
+          {{ t('account.title') }}
+        </RouterLink>
+      </DropdownMenuItem>
+      <slot name="extraItems" />
       <DropdownMenuSeparator />
       <DropdownMenuItem @select="leave">
         <LogOut aria-hidden="true" />

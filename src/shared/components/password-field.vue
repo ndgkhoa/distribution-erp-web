@@ -9,6 +9,7 @@ defineProps<{
   label: string
   autocomplete: 'current-password' | 'new-password'
   error?: string | undefined
+  hint?: string
 }>()
 const value = defineModel<string>({ required: true })
 defineEmits<{ blur: [] }>()
@@ -24,6 +25,7 @@ const isVisible = ref(false)
     :type="isVisible ? 'text' : 'password'"
     :autocomplete="autocomplete"
     :error="error"
+    :hint="hint"
     @blur="$emit('blur')"
   >
     <button

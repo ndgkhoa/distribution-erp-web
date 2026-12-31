@@ -13,9 +13,13 @@
 - [x] Menu and sign-in introduction follow the light and dark theme
 - [x] Own logo, favicon, and a tab title that follows the page and the language
 - [x] Menu built from permissions; screens not built yet are marked and cannot be opened
-- [ ] My account, change password, reset sample data
-- [ ] 403 page and `meta.permission`
-- [ ] Other form fields, page states, confirm dialog, toasts, status badge
+- [x] My account, change password, reset sample data
+- [x] 403 page and `meta.permission`
+- [x] Breadcrumb built from the menu; a page adds its document number when documents exist
+- [x] Confirm dialog, toasts
+- [ ] Confirm dialog with a reason, with the first document that needs one
+- [ ] Other form fields: number, money, date, select, search-as-you-type
+- [ ] Page states: loading, empty, no results, error; status badge
 - [ ] `DataTable`
 
 ## Scope
@@ -36,9 +40,9 @@
 
 ## Done when
 - [x] Every role sees only its menu
-- [ ] A typed URL without permission shows 403
+- [ ] A typed URL without permission shows 403 in the browser; the gate is unit tested, the first page that needs a permission is users
 - [x] Ten parallel 401s cause one refresh
-- [ ] An expired session returns to the same page after sign-in, tested in the browser
+- [x] An expired session returns to the same page after sign-in, tested in the browser
 - [ ] Reload and Back keep filters, sorting and page
 - [ ] Everything works by keyboard; axe finds nothing in light and dark
 

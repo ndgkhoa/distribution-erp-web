@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 
 import AppHeader from '@/app/app-header.vue'
 import AppSidebar from '@/app/app-sidebar.vue'
+import PermissionGate from '@/app/permission-gate.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
 import { Button } from '@/shared/ui/button'
 import { SidebarProvider } from '@/shared/ui/sidebar'
 
 const { t } = useI18n()
+const route = useRoute()
 const { user, reload } = useCurrentUser()
 </script>
 
@@ -23,7 +26,7 @@ const { user, reload } = useCurrentUser()
     <div class="flex min-w-0 flex-1 flex-col">
       <AppHeader :user="user" />
       <main id="content" tabindex="-1" class="grid content-start gap-6 p-4 outline-none md:p-6">
-        <slot />
+        <PermissionGate :permission="route.meta.permission"><slot /></PermissionGate>
       </main>
     </div>
   </SidebarProvider>

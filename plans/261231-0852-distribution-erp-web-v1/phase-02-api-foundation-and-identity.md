@@ -34,7 +34,7 @@
 - [x] Two numbers requested together differ
 - [x] Bruno passes on Node and through Docker
 - [ ] A 403 over HTTP: no endpoint needs a permission yet, so it comes with the first one, users
-- [ ] Reset to sample data from the app: comes with the app shell
+- [x] Reset to sample data from the app, in the account menu
 
 ## Risks
 - Awaiting anything but Dexie inside a transaction ends it early: hash and parse before opening it.

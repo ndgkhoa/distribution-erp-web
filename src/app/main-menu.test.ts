@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { menuFor } from '@/app/main-menu'
+import { locate, menuFor } from '@/app/main-menu'
 import type { Role } from '@/shared/api/generated/types.gen'
 import { ROLE_PERMISSIONS } from '#mock-api/identity/role-permissions.ts'
 
@@ -36,5 +36,20 @@ describe('menuFor', () => {
       '/products',
       '/partners',
     ])
+  })
+})
+
+describe('locate', () => {
+  it.each([
+    { path: '/', key: 'dashboard' },
+    { path: '/stock', key: 'stock' },
+    { path: '/stock/transfers/t1', key: 'transfers' },
+    { path: '/purchase-orders/po1/edit', key: 'purchaseOrders' },
+  ])('finds $key for $path', ({ path, key }) => {
+    expect(locate(path)?.item.key).toBe(key)
+  })
+
+  it('finds nothing for a page outside the menu', () => {
+    expect(locate('/account')).toBeUndefined()
   })
 })

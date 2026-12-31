@@ -10,13 +10,14 @@ const props = defineProps<{
   type?: 'text' | 'email' | 'password'
   autocomplete?: string
   error?: string | undefined
+  hint?: string
 }>()
 const value = defineModel<string>({ required: true })
 defineEmits<{ blur: [] }>()
 const slots = defineSlots<{ default?: () => unknown }>()
 
 const id = useId()
-const errorId = computed(() => (props.error ? `${id}-error` : undefined))
+const noteId = computed(() => (props.error || props.hint ? `${id}-note` : undefined))
 </script>
 
 <template>
@@ -31,14 +32,15 @@ const errorId = computed(() => (props.error ? `${id}-error` : undefined))
         :type="type ?? 'text'"
         :autocomplete="autocomplete"
         :aria-invalid="Boolean(error)"
-        :aria-describedby="errorId"
+        :aria-describedby="noteId"
         @blur="$emit('blur')"
       />
       <slot />
     </div>
-    <p v-if="error" :id="errorId" class="flex items-center gap-1.5 text-sm text-destructive">
+    <p v-if="error" :id="noteId" class="flex items-center gap-1.5 text-sm text-destructive">
       <CircleAlert aria-hidden="true" class="size-4 shrink-0" />
       {{ error }}
     </p>
+    <p v-else-if="hint" :id="noteId" class="text-sm text-muted-foreground">{{ hint }}</p>
   </div>
 </template>

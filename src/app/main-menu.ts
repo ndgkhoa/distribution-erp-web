@@ -87,3 +87,17 @@ export function menuFor(can: (permission: Permission) => boolean): MenuGroup[] {
     items: items.filter(({ anyOf }) => anyOf.length === 0 || anyOf.some(can)),
   })).filter(({ items }) => items.length > 0)
 }
+
+export interface MenuLocation {
+  readonly group: MenuGroup
+  readonly item: MenuItem
+}
+
+export function locate(path: string): MenuLocation | undefined {
+  const matches = MAIN_MENU.flatMap((group) =>
+    group.items
+      .filter((item) => path === item.path || (item.path !== '/' && path.startsWith(`${item.path}/`)))
+      .map((item) => ({ group, item })),
+  )
+  return matches.sort((a, b) => b.item.path.length - a.item.path.length)[0]
+}

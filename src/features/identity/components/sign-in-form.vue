@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { CircleAlert, LoaderCircle } from '@lucide/vue'
+import { LoaderCircle } from '@lucide/vue'
 import { useForm } from '@tanstack/vue-form'
 import { useI18n } from 'vue-i18n'
 
 import { useSignIn } from '@/features/identity/composables/use-sign-in'
 import { zCreateSessionRequest } from '@/shared/api/generated/zod.gen'
+import FormAlert from '@/shared/components/form-alert.vue'
 import PasswordField from '@/shared/components/password-field.vue'
 import TextField from '@/shared/components/text-field.vue'
 import { useFieldError } from '@/shared/composables/use-field-error'
@@ -33,14 +34,7 @@ const { Field } = form
 
 <template>
   <form class="grid gap-5" novalidate @submit.prevent="form.handleSubmit()">
-    <p
-      v-if="error"
-      role="alert"
-      class="flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
-    >
-      <CircleAlert aria-hidden="true" class="size-4 shrink-0" />
-      {{ toMessage(error) }}
-    </p>
+    <FormAlert v-if="error" :message="toMessage(error)" />
     <Field name="email">
       <template #default="{ field, state }">
         <TextField

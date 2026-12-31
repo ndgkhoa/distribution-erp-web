@@ -34,6 +34,12 @@ export class Database {
     this.history = this.dexie.table('history')
   }
 
+  async clear(): Promise<void> {
+    await this.transact(async () => {
+      await Promise.all(this.dexie.tables.map((table) => table.clear()))
+    })
+  }
+
   async transact<Result>(work: () => Promise<Result>): Promise<Result> {
     return this.dexie.transaction('rw', this.dexie.tables, work)
   }
