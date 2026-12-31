@@ -34,7 +34,8 @@ State is never shown by colour alone: add an icon or a word.
 - A label above every field; the error below it, with an icon. An error of the whole form goes above the fields.
 - A button that is working shows a spinner and is disabled.
 - The breadcrumb in the header reads group, menu entry, record. The group is plain text, because it has no page. On phones only the current page shows.
-- Success is a toast at the bottom right, where it covers no control. An error stays on the page until it is solved.
+- Success is a toast at the bottom right, where it covers no control. An error in a form stays on the page until it is solved; an action from a row menu has no form, so its error is a toast.
+- A toast keeps the neutral surface; only its icon is coloured, green or red, and the text says what happened.
 - Ask for confirmation only before something that cannot be undone, and name the action on the button, never "OK".
 - Lists all use `DataTable`: search and filters on the left, columns on the right, actions of a row in a menu at its end, range and pages below. On phones the table scrolls inside its own box.
 - A list shows grey bars while it first loads, keeps the old rows dimmed while it changes, offers to clear the filters when nothing matches, and offers a retry when it fails.
