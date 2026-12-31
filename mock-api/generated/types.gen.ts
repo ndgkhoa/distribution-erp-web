@@ -61,6 +61,10 @@ export type Me = {
     email: string;
     full_name: string;
     role: Role;
+    /**
+     * The password is temporary. Until it is replaced, every other endpoint answers password_change_required (403).
+     */
+    must_change_password: boolean;
     permissions: Array<Permission>;
     /**
      * The warehouses the user works in; every warehouse unless the role is limited to some.
@@ -88,6 +92,25 @@ export type UserPage = {
      * How many users match, on all pages.
      */
     total: number;
+};
+
+export type CreateUserRequest = {
+    email: string;
+    full_name: string;
+    role: Role;
+    /**
+     * Kept only for a role that is limited to warehouses.
+     */
+    warehouse_ids?: Array<string>;
+};
+
+export type TemporaryPassword = {
+    temporary_password: string;
+};
+
+export type CreatedUser = {
+    user: User;
+    temporary_password: string;
 };
 
 export type UpdateUserRequest = {
@@ -300,6 +323,58 @@ export type ListUsersResponses = {
 };
 
 export type ListUsersResponse = ListUsersResponses[keyof ListUsersResponses];
+
+export type CreateUserData = {
+    body: CreateUserRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/users';
+};
+
+export type CreateUserErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CreateUserError = CreateUserErrors[keyof CreateUserErrors];
+
+export type CreateUserResponses = {
+    /**
+     * The new user.
+     */
+    201: CreatedUser;
+};
+
+export type CreateUserResponse = CreateUserResponses[keyof CreateUserResponses];
+
+export type ResetUserPasswordData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/users/{id}/reset-password';
+};
+
+export type ResetUserPasswordErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ResetUserPasswordError = ResetUserPasswordErrors[keyof ResetUserPasswordErrors];
+
+export type ResetUserPasswordResponses = {
+    /**
+     * The new temporary password.
+     */
+    200: TemporaryPassword;
+};
+
+export type ResetUserPasswordResponse = ResetUserPasswordResponses[keyof ResetUserPasswordResponses];
 
 export type UpdateUserData = {
     body: UpdateUserRequest;

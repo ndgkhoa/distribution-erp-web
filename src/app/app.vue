@@ -20,7 +20,7 @@ useTitle(title)
 </script>
 
 <template>
-  <RouterView v-if="route.meta.isPublic" />
+  <RouterView v-if="route.meta.isPublic || route.meta.isBare" />
   <AppLayout v-else>
     <RouterView />
   </AppLayout>

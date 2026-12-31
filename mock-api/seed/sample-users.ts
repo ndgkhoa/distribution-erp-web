@@ -1,6 +1,6 @@
 import type { UserRecord } from '#mock-api/identity/identity-records.ts'
 
-type SampleUser = Omit<UserRecord, 'passwordHash' | 'isLocked'>
+type SampleUser = Omit<UserRecord, 'passwordHash' | 'isPasswordTemporary' | 'isLocked'>
 
 export const SAMPLE_PASSWORD = 'demo-password-2027'
 

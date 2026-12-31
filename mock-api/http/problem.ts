@@ -12,6 +12,7 @@ const STATUS_BY_CODE: Readonly<Record<string, number>> = {
   invalid_credentials: 401,
   account_locked: 403,
   forbidden: 403,
+  password_change_required: 403,
   not_found: 404,
   invalid_state: 409,
   version_conflict: 409,

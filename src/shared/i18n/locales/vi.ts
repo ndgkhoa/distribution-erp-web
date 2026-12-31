@@ -105,6 +105,16 @@ export const vi = {
     failed: 'Không tải được danh sách',
   },
   users: {
+    create: 'Thêm người dùng',
+    createHint: 'Hệ thống tạo một mật khẩu tạm để bạn đưa cho người này.',
+    resetPassword: 'Cấp lại mật khẩu',
+    resetPasswordTitle: 'Cấp lại mật khẩu cho {name}?',
+    resetPasswordEffect: 'Mật khẩu hiện tại không dùng được nữa và người này bị đăng xuất khỏi mọi thiết bị.',
+    temporaryPassword: {
+      title: 'Mật khẩu tạm của {name}',
+      description: 'Chỉ hiện một lần. Hãy đưa cho người này; họ phải đổi mật khẩu khi đăng nhập lần đầu.',
+      done: 'Đã ghi lại',
+    },
     search: 'Tìm theo tên hoặc email',
     anyRole: 'Mọi vai trò',
     anyStatus: 'Mọi trạng thái',
@@ -119,6 +129,12 @@ export const vi = {
     lock: 'Khóa tài khoản',
     unlock: 'Mở khóa',
     saved: 'Đã lưu quyền của {name}',
+  },
+  copy: 'Sao chép',
+  copied: 'Đã sao chép',
+  temporaryPassword: {
+    title: 'Đặt mật khẩu của bạn',
+    description: 'Bạn đang dùng mật khẩu tạm. Hãy đổi mật khẩu để bắt đầu làm việc.',
   },
   signOut: 'Đăng xuất',
   roles: {
@@ -135,6 +151,7 @@ export const vi = {
     password_incorrect: 'Mật khẩu hiện tại không đúng',
     forbidden: 'Bạn không có quyền làm việc này',
     self_change_forbidden: 'Bạn không thể tự khóa hoặc tự đổi vai trò của mình',
+    password_unchanged: 'Mật khẩu mới phải khác mật khẩu hiện tại',
     account_locked: 'Tài khoản đã bị khóa. Hãy liên hệ quản trị viên.',
   },
   validation: {
@@ -142,6 +159,7 @@ export const vi = {
     invalid: 'Giá trị không hợp lệ',
     passwordMismatch: 'Hai mật khẩu mới không giống nhau',
     warehouseRequired: 'Chọn ít nhất một kho',
+    already_used: 'Đã được sử dụng',
     invalid_format: 'Không đúng định dạng',
     too_small: 'Cần ít nhất {minimum} ký tự',
   },

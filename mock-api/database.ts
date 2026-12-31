@@ -7,6 +7,8 @@ import type { IdempotencyRecord } from '#mock-api/documents/idempotency.ts'
 import type { SessionRecord, UserRecord } from '#mock-api/identity/identity-records.ts'
 import type { WarehouseRecord } from '#mock-api/settings/warehouse-record.ts'
 
+const SCHEMA_VERSION = 2
+
 export class Database {
   readonly users: Table<UserRecord, string>
   readonly sessions: Table<SessionRecord, string>
@@ -18,14 +20,19 @@ export class Database {
 
   constructor(name: string) {
     this.dexie = new Dexie(name)
-    this.dexie.version(1).stores({
-      users: 'id, &email',
-      sessions: 'id, &accessTokenHash, &refreshTokenHash, userId',
-      warehouses: 'id, &code',
-      sequences: 'id',
-      idempotency: 'id',
-      history: '++id, documentId',
-    })
+    this.dexie
+      .version(SCHEMA_VERSION)
+      .stores({
+        users: 'id, &email',
+        sessions: 'id, &accessTokenHash, &refreshTokenHash, userId',
+        warehouses: 'id, &code',
+        sequences: 'id',
+        idempotency: 'id',
+        history: '++id, documentId',
+      })
+      .upgrade((transaction) =>
+        Promise.all(this.dexie.tables.map(({ name: table }) => transaction.table(table).clear())),
+      )
     this.users = this.dexie.table('users')
     this.sessions = this.dexie.table('sessions')
     this.warehouses = this.dexie.table('warehouses')

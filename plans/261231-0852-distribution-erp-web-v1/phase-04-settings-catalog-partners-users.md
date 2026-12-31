@@ -1,6 +1,6 @@
 # Phase 4: Settings, catalogue, partners, users
 
-**Status:** In progress (2/10)
+**Status:** In progress (3/10)
 
 **Goal:** the records that documents refer to.
 **Screens:** 4–6 products, 18–19 partners, 20 users, 30 settings
@@ -16,12 +16,12 @@
 For each area: contract → service → handlers → Bruno → screens. Plain records, no aggregate. Order: settings, users, products, partners.
 
 ## Decide first
-- Check VAT law from 01/01/2027 before seeding rates.
+- VAT from 01/01/2027: decided, see the business rules.
 - Tax code format: 10 or 13 digits, and individuals' identity numbers. Confirm the current rule.
 
 ## Todo
 - [x] Users: list, role, warehouses, lock
-- [ ] Users: create an account; decide first how the person gets the first password
+- [x] Users: create an account and reset a password, with a temporary password that must be replaced
 - [ ] Settings
 - [ ] Products
 - [ ] Partners

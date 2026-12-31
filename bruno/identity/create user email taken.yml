@@ -1,0 +1,31 @@
+info:
+  name: create user email taken
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/users'
+  auth:
+    type: bearer
+    token: '{{adminAccessToken}}'
+  body:
+    type: json
+    data: |-
+      {
+        "email": "sales@erp.example",
+        "full_name": "Hồ An",
+        "role": "sales"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("names the email field", function() {
+          expect(res.status).to.equal(400);
+          expect(res.body.errors[0].field).to.equal("email");
+        });
+
+settings:
+  encodeUrl: true

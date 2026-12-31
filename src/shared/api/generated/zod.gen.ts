@@ -39,6 +39,10 @@ export const zChangePasswordRequest = z.object({
 
 export const zUserStatus = z.enum(['active', 'locked']);
 
+export const zTemporaryPassword = z.object({
+    temporary_password: z.string()
+});
+
 export const zWarehouseSummary = z.object({
     id: z.string(),
     code: z.string(),
@@ -65,6 +69,18 @@ export const zUser = z.object({
 export const zUserPage = z.object({
     items: z.array(zUser),
     total: z.int()
+});
+
+export const zCreateUserRequest = z.object({
+    email: z.email().max(254),
+    full_name: z.string().min(1).max(100).regex(/\S/),
+    role: zRole,
+    warehouse_ids: z.array(z.string()).optional()
+});
+
+export const zCreatedUser = z.object({
+    user: zUser,
+    temporary_password: z.string()
 });
 
 export const zUpdateUserRequest = z.object({
@@ -101,6 +117,7 @@ export const zMe = z.object({
     email: z.string(),
     full_name: z.string(),
     role: zRole,
+    must_change_password: z.boolean(),
     permissions: z.array(zPermission),
     warehouses: z.array(zWarehouseSummary)
 });
@@ -163,6 +180,22 @@ export const zListUsersQuery = z.object({
  * One page of users.
  */
 export const zListUsersResponse = zUserPage;
+
+export const zCreateUserBody = zCreateUserRequest;
+
+/**
+ * The new user.
+ */
+export const zCreateUserResponse = zCreatedUser;
+
+export const zResetUserPasswordPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The new temporary password.
+ */
+export const zResetUserPasswordResponse = zTemporaryPassword;
 
 export const zUpdateUserBody = zUpdateUserRequest;
 

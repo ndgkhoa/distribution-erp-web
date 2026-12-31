@@ -21,6 +21,7 @@ export class ProfileService {
       email: user.email,
       full_name: user.fullName,
       role: user.role,
+      must_change_password: actor.mustChangePassword,
       permissions: [...actor.permissions],
       warehouses: warehouses
         .filter(({ id, kind }) => kind === 'storage' && actor.worksIn(id))
@@ -33,10 +34,11 @@ export class ProfileService {
     if (!(await isPasswordCorrect(currentPassword, user.passwordHash))) {
       throw new DomainError('password_incorrect')
     }
+    if (newPassword === currentPassword) throw new DomainError('password_unchanged')
     const passwordHash = await hashPassword(newPassword)
 
     await this.database.transact(async () => {
-      await this.database.users.update(user.id, { passwordHash })
+      await this.database.users.update(user.id, { passwordHash, isPasswordTemporary: false })
       await this.database.sessions
         .where({ userId: user.id })
         .filter(({ id }) => id !== actor.sessionId)

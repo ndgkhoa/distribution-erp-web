@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/vue-query';
 
 import { client } from '../client.gen';
-import { changePassword, createSession, deleteCurrentSession, getHealth, getMe, listUsers, type Options, refreshSession, updateUser } from '../sdk.gen';
-import type { ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, ListUsersData, ListUsersError, ListUsersResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen';
+import { changePassword, createSession, createUser, deleteCurrentSession, getHealth, getMe, listUsers, type Options, refreshSession, resetUserPassword, updateUser } from '../sdk.gen';
+import type { ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateSessionData, CreateSessionError, CreateSessionResponse, CreateUserData, CreateUserError, CreateUserResponse, DeleteCurrentSessionData, DeleteCurrentSessionError, DeleteCurrentSessionResponse, GetHealthData, GetHealthError, GetHealthResponse, GetMeData, GetMeError, GetMeResponse, ListUsersData, ListUsersError, ListUsersResponse, RefreshSessionData, RefreshSessionError, RefreshSessionResponse, ResetUserPasswordData, ResetUserPasswordError, ResetUserPasswordResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -139,7 +139,7 @@ export const getMeOptions = (options?: Options<GetMeData>) => queryOptions<GetMe
  *
  * Ends every other session of the user.
  *
- * Error codes: validation_failed (400), password_incorrect (422).
+ * Error codes: validation_failed (400), password_incorrect (422), password_unchanged (422).
  */
 export const changePasswordMutation = (options?: Partial<Options<ChangePasswordData>>): UseMutationOptions<ChangePasswordResponse, ChangePasswordError, Options<ChangePasswordData>> => {
     const mutationOptions: UseMutationOptions<ChangePasswordResponse, ChangePasswordError, Options<ChangePasswordData>> = {
@@ -238,6 +238,48 @@ export const listUsersInfiniteOptions = (options?: Options<ListUsersData>) => {
         queryKey: listUsersInfiniteQueryKey(options)
     });
     return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Create a user with a temporary password
+ *
+ * Needs `user.manage`. The temporary password is in this answer only; the user has to replace it after signing in.
+ *
+ * Error codes: validation_failed (400; `email` with `already_used`), forbidden (403), warehouse_required (422), unknown_warehouse (422).
+ */
+export const createUserMutation = (options?: Partial<Options<CreateUserData>>): UseMutationOptions<CreateUserResponse, CreateUserError, Options<CreateUserData>> => {
+    const mutationOptions: UseMutationOptions<CreateUserResponse, CreateUserError, Options<CreateUserData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createUser({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Give a user a new temporary password
+ *
+ * Needs `user.manage`. Ends the user's sessions. The password is in this answer only.
+ *
+ * Error codes: forbidden (403), not_found (404), self_change_forbidden (422).
+ */
+export const resetUserPasswordMutation = (options?: Partial<Options<ResetUserPasswordData>>): UseMutationOptions<ResetUserPasswordResponse, ResetUserPasswordError, Options<ResetUserPasswordData>> => {
+    const mutationOptions: UseMutationOptions<ResetUserPasswordResponse, ResetUserPasswordError, Options<ResetUserPasswordData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await resetUserPassword({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
 };
 
 /**

@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw/http'
 
 import type { Session } from '#mock-api/generated/types.gen.ts'
 import { zCreateSessionRequest } from '#mock-api/generated/zod.gen.ts'
-import { authenticatedEndpoint, publicEndpoint } from '#mock-api/http/endpoint.ts'
+import { accountEndpoint, publicEndpoint } from '#mock-api/http/endpoint.ts'
 import { readBody } from '#mock-api/http/read-body.ts'
 import type { SessionService, SessionTokens } from '#mock-api/identity/session-service.ts'
 import { ACCESS_TOKEN_SECONDS, REFRESH_TOKEN_SECONDS } from '#mock-api/identity/session-service.ts'
@@ -29,7 +29,7 @@ export function createSessionHandlers(sessions: SessionService): HttpHandler[] {
 
     http.delete(
       '/v1/sessions/current',
-      authenticatedEndpoint(sessions, async (_input, actor) => {
+      accountEndpoint(sessions, async (_input, actor) => {
         await sessions.signOut(actor)
         return new HttpResponse(null, { status: 204, headers: { 'Set-Cookie': toCookie('', 0) } })
       }),

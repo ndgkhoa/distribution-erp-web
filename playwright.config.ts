@@ -7,7 +7,13 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: 'http://localhost:4173', locale: 'vi-VN', trace: 'on-first-retry', actionTimeout: 5_000 },
+  use: {
+    contextOptions: { reducedMotion: 'reduce' },
+    baseURL: 'http://localhost:4173',
+    locale: 'vi-VN',
+    trace: 'on-first-retry',
+    actionTimeout: 5_000,
+  },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'bun run build:bundle && bun run preview --port 4173 --strictPort',

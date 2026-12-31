@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Ellipsis, Lock, LockOpen, Pencil } from '@lucide/vue'
+import { Ellipsis, KeyRound, Lock, LockOpen, Pencil } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 
 import type { User } from '@/shared/api/generated/types.gen'
@@ -12,7 +12,7 @@ import {
 } from '@/shared/ui/dropdown-menu'
 
 defineProps<{ user: User }>()
-defineEmits<{ edit: []; changeStatus: [status: User['status']] }>()
+defineEmits<{ edit: []; resetPassword: []; changeStatus: [status: User['status']] }>()
 
 const { t } = useI18n()
 </script>
@@ -33,6 +33,10 @@ const { t } = useI18n()
       <DropdownMenuItem @select="$emit('edit')">
         <Pencil aria-hidden="true" />
         {{ t('users.edit') }}
+      </DropdownMenuItem>
+      <DropdownMenuItem @select="$emit('resetPassword')">
+        <KeyRound aria-hidden="true" />
+        {{ t('users.resetPassword') }}
       </DropdownMenuItem>
       <DropdownMenuItem v-if="user.status === 'active'" @select="$emit('changeStatus', 'locked')">
         <Lock aria-hidden="true" />

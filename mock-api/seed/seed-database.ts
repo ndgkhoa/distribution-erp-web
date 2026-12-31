@@ -9,6 +9,8 @@ export async function seedDatabase(database: Database): Promise<void> {
 
   await database.transact(async () => {
     await database.warehouses.bulkPut(SAMPLE_WAREHOUSES)
-    await database.users.bulkPut(SAMPLE_USERS.map((user) => ({ ...user, passwordHash, isLocked: false })))
+    await database.users.bulkPut(
+      SAMPLE_USERS.map((user) => ({ ...user, passwordHash, isPasswordTemporary: false, isLocked: false })),
+    )
   })
 }

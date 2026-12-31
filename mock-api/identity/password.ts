@@ -4,6 +4,15 @@ const ITERATIONS = 100_000
 const HASH_BITS = 256
 const SALT_BYTES = 16
 
+const TEMPORARY_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789'
+const TEMPORARY_LENGTH = 12
+
+export function createTemporaryPassword(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(TEMPORARY_LENGTH))
+  const characters = Array.from(bytes, (byte) => TEMPORARY_ALPHABET.charAt(byte % TEMPORARY_ALPHABET.length))
+  return characters.join('').replaceAll(/(.{4})(?=.)/g, '$1-')
+}
+
 export async function hashPassword(password: string): Promise<string> {
   const salt = toHex(crypto.getRandomValues(new Uint8Array(SALT_BYTES)))
   return `${salt}:${await derive(password, salt)}`

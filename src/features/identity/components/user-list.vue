@@ -4,8 +4,9 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 
 import { createUserColumns } from '@/features/identity/columns/user-columns'
+import EditUserDialog from '@/features/identity/components/edit-user-dialog.vue'
+import ResetPasswordDialog from '@/features/identity/components/reset-password-dialog.vue'
 import UserActions from '@/features/identity/components/user-actions.vue'
-import UserForm from '@/features/identity/components/user-form.vue'
 import { useUpdateUser } from '@/features/identity/composables/use-update-user'
 import { useUserList } from '@/features/identity/composables/use-user-list'
 import type { User } from '@/shared/api/generated/types.gen'
@@ -17,7 +18,6 @@ import SelectFilter from '@/shared/components/select-filter.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
 import { useListQuery } from '@/shared/composables/use-list-query'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 
 const { t } = useI18n()
 const { toMessage } = useProblemMessage()
@@ -26,6 +26,7 @@ const { query, hasFilters, change, search, clearFilters } = useListQuery(zListUs
 const { userPage, isFetching, error, reload } = useUserList(query)
 const { mutate: updateUser, error: statusError } = useUpdateUser()
 const editedUser = ref<User>()
+const resetUser = ref<User>()
 const columns = computed(() => createUserColumns(t))
 const roles = computed(() => zRole.options.map((role) => ({ value: role, label: t(`roles.${role}`) })))
 const statuses = computed(() =>
@@ -41,15 +42,6 @@ function changeStatus(user: User, status: User['status']): void {
       },
     },
   )
-}
-
-function closeForm(): void {
-  editedUser.value = undefined
-}
-
-function finishEditing(user: User): void {
-  closeForm()
-  toast.success(t('users.saved', { name: user.full_name }))
 }
 </script>
 
@@ -92,21 +84,15 @@ function finishEditing(user: User): void {
     </template>
     <template #actions="{ row }">
       <span v-if="row.id === currentUser?.id" class="text-muted-foreground">{{ t('users.you') }}</span>
-      <UserActions v-else :user="row" @edit="editedUser = row" @change-status="changeStatus(row, $event)" />
+      <UserActions
+        v-else
+        :user="row"
+        @edit="editedUser = row"
+        @reset-password="resetUser = row"
+        @change-status="changeStatus(row, $event)"
+      />
     </template>
   </DataTable>
-  <Dialog :open="Boolean(editedUser)" @update:open="closeForm">
-    <DialogContent v-if="editedUser" class="sm:max-w-md">
-      <DialogHeader>
-        <DialogTitle>{{ t('users.edit') }}</DialogTitle>
-        <DialogDescription>{{ editedUser.full_name }} · {{ editedUser.email }}</DialogDescription>
-      </DialogHeader>
-      <UserForm
-        :user="editedUser"
-        :warehouses="currentUser?.warehouses ?? []"
-        @saved="finishEditing"
-        @cancel="closeForm"
-      />
-    </DialogContent>
-  </Dialog>
+  <EditUserDialog v-if="editedUser" :user="editedUser" @close="editedUser = undefined" />
+  <ResetPasswordDialog v-if="resetUser" :user="resetUser" @close="resetUser = undefined" />
 </template>

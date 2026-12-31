@@ -3,10 +3,19 @@ import type { z } from 'zod'
 import { DomainError } from '#kernel/domain-error.ts'
 import { toSearchText } from '#kernel/search-text.ts'
 import type { Database } from '#mock-api/database.ts'
-import type { UpdateUserRequest, User, UserPage, WarehouseSummary } from '#mock-api/generated/types.gen.ts'
+import type {
+  CreatedUser,
+  CreateUserRequest,
+  UpdateUserRequest,
+  User,
+  UserPage,
+  WarehouseSummary,
+} from '#mock-api/generated/types.gen.ts'
 import type { zListUsersQuery } from '#mock-api/generated/zod.gen.ts'
+import { ValidationError } from '#mock-api/http/problem.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import type { UserRecord } from '#mock-api/identity/identity-records.ts'
+import { createTemporaryPassword, hashPassword } from '#mock-api/identity/password.ts'
 import { WAREHOUSE_SCOPED_ROLES } from '#mock-api/identity/role-permissions.ts'
 
 type UserQuery = z.output<typeof zListUsersQuery>
@@ -28,6 +37,45 @@ export class UserService {
     const start = (query.page - 1) * query.page_size
 
     return { items: matches.slice(start, start + query.page_size), total: matches.length }
+  }
+
+  async create(actor: Actor, request: CreateUserRequest): Promise<CreatedUser> {
+    actor.requirePermission('user.manage')
+    const temporaryPassword = createTemporaryPassword()
+    const user: UserRecord = {
+      id: crypto.randomUUID(),
+      email: request.email.toLowerCase(),
+      fullName: request.full_name.trim(),
+      role: request.role,
+      warehouseIds: toWarehouseIds(request.role, request.warehouse_ids ?? []),
+      passwordHash: await hashPassword(temporaryPassword),
+      isPasswordTemporary: true,
+      isLocked: false,
+    }
+
+    return this.database.transact(async () => {
+      const warehouses = await this.loadStorageWarehouses()
+      requireValidWarehouses(user, warehouses)
+      if (await this.database.users.get({ email: user.email })) {
+        throw new ValidationError([{ field: 'email', code: 'already_used' }])
+      }
+      await this.database.users.add(user)
+      return { user: toUser(user, warehouses), temporary_password: temporaryPassword }
+    })
+  }
+
+  async resetPassword(actor: Actor, id: string): Promise<string> {
+    actor.requirePermission('user.manage')
+    if (id === actor.userId) throw new DomainError('self_change_forbidden')
+    const temporaryPassword = createTemporaryPassword()
+    const passwordHash = await hashPassword(temporaryPassword)
+
+    await this.database.transact(async () => {
+      const count = await this.database.users.update(id, { passwordHash, isPasswordTemporary: true })
+      if (count === 0) throw new DomainError('not_found')
+      await this.database.sessions.where({ userId: id }).delete()
+    })
+    return temporaryPassword
   }
 
   async update(actor: Actor, id: string, changes: UpdateUserRequest): Promise<User> {
@@ -59,13 +107,16 @@ export class UserService {
 
 function applyChanges(user: UserRecord, changes: UpdateUserRequest): UserRecord {
   const role = changes.role ?? user.role
-  const warehouseIds = changes.warehouse_ids ?? user.warehouseIds
   return {
     ...user,
     role,
-    warehouseIds: isLimitedToWarehouses(role) ? [...new Set(warehouseIds)] : [],
+    warehouseIds: toWarehouseIds(role, changes.warehouse_ids ?? user.warehouseIds),
     isLocked: changes.status ? changes.status === 'locked' : user.isLocked,
   }
+}
+
+function toWarehouseIds(role: UserRecord['role'], ids: readonly string[]): string[] {
+  return isLimitedToWarehouses(role) ? [...new Set(ids)] : []
 }
 
 function requireValidWarehouses(user: UserRecord, warehouses: readonly WarehouseSummary[]): void {

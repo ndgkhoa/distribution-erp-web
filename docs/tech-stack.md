@@ -55,7 +55,7 @@ Installed together, generated, type-checked and built in a scratch project on 20
 
 **Session.** `src/shared/api/authorized-fetch.ts` is the only place that calls `fetch`. On a 401 it renews the token once for all waiting requests and repeats them; a browser lock keeps two tabs from spending the same refresh token. The API keeps one access token per session, so tabs used in turn renew more often.
 
-**Dexie.** Await only Dexie calls inside a transaction; awaiting anything else ends it early.
+**Dexie.** Raise `SCHEMA_VERSION` in `mock-api/database.ts` with every change to stored rows or sample data: a browser that holds older data then starts again from the sample data. Await only Dexie calls inside a transaction; awaiting anything else ends it early.
 
 **Tailwind 4.** Configured in CSS with `@theme` through `@tailwindcss/vite`. No `tailwind.config.js`. Animations: `tw-animate-css`.
 

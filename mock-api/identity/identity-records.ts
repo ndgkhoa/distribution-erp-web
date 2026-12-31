@@ -7,6 +7,7 @@ export interface UserRecord {
   readonly role: Role
   readonly warehouseIds: readonly string[]
   readonly passwordHash: string
+  readonly isPasswordTemporary: boolean
   readonly isLocked: boolean
 }
 

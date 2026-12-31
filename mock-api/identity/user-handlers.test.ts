@@ -1,7 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import type { User } from '#mock-api/generated/types.gen.ts'
-import { zMe, zProblem, zSession, zUser, zUserPage } from '#mock-api/generated/zod.gen.ts'
+import {
+  zCreatedUser,
+  zMe,
+  zProblem,
+  zSession,
+  zTemporaryPassword,
+  zUser,
+  zUserPage,
+} from '#mock-api/generated/zod.gen.ts'
 import { TestApi } from '#mock-api/testing/test-api.ts'
 
 let api: TestApi
@@ -116,5 +124,87 @@ describe('PATCH /v1/users/{id}', () => {
     const response = await update('user-admin', { status: 'locked' }, await signIn('sales@erp.example'))
 
     expect(response.status).toBe(403)
+  })
+})
+
+describe('POST /v1/users', () => {
+  const newUser = {
+    email: 'New.Person@erp.example',
+    full_name: ' Hồ An ',
+    role: 'warehouse',
+    warehouse_ids: ['wh-hn'],
+  }
+
+  async function create(changes: Record<string, unknown> = {}): Promise<Response> {
+    return api.send('POST', '/v1/users', { token: adminToken, body: { ...newUser, ...changes } })
+  }
+
+  it('creates a user who can do nothing before replacing the temporary password', async () => {
+    const response = await create()
+
+    expect(response.status).toBe(201)
+    const { user, temporary_password } = zCreatedUser.parse(await response.json())
+    expect(user).toMatchObject({ email: 'new.person@erp.example', full_name: 'Hồ An', status: 'active' })
+    const session = zSession.parse(await (await api.signIn(user.email, temporary_password)).json())
+    const token = session.access_token
+    const refused = await api.send('GET', '/v1/users', { token })
+    expect(await codeOf(refused)).toBe('password_change_required')
+    expect(zMe.parse(await (await api.send('GET', '/v1/me', { token })).json()).must_change_password).toBe(
+      true,
+    )
+
+    const body = { current_password: temporary_password, new_password: 'a-much-better-password' }
+    expect((await api.send('PUT', '/v1/me/password', { token, body })).status).toBe(204)
+    expect(zMe.parse(await (await api.send('GET', '/v1/me', { token })).json()).must_change_password).toBe(
+      false,
+    )
+    expect(await codeOf(await api.send('GET', '/v1/users', { token }))).toBe('forbidden')
+  })
+
+  it('refuses to keep the temporary password', async () => {
+    const { user, temporary_password } = zCreatedUser.parse(await (await create()).json())
+    const session = zSession.parse(await (await api.signIn(user.email, temporary_password)).json())
+    const body = { current_password: temporary_password, new_password: temporary_password }
+
+    const response = await api.send('PUT', '/v1/me/password', { token: session.access_token, body })
+
+    expect(await codeOf(response)).toBe('password_unchanged')
+  })
+
+  it('names the email field when the address is taken', async () => {
+    const response = await create({ email: 'SALES@erp.example' })
+
+    expect(response.status).toBe(400)
+    expect(zProblem.parse(await response.json()).errors).toEqual([{ field: 'email', code: 'already_used' }])
+  })
+
+  it.each([
+    { changes: { warehouse_ids: [] }, code: 'warehouse_required' },
+    { changes: { warehouse_ids: ['wh-transit'] }, code: 'unknown_warehouse' },
+    { changes: { full_name: '   ' }, code: 'validation_failed' },
+  ])('answers $code for $changes', async ({ changes, code }) => {
+    expect(await codeOf(await create(changes))).toBe(code)
+  })
+})
+
+describe('POST /v1/users/{id}/reset-password', () => {
+  it('replaces the password and ends the sessions', async () => {
+    const token = await signIn('sales@erp.example')
+
+    const response = await api.send('POST', '/v1/users/user-sales/reset-password', { token: adminToken })
+
+    const { temporary_password } = zTemporaryPassword.parse(await response.json())
+    expect((await api.send('GET', '/v1/me', { token })).status).toBe(401)
+    expect((await api.signIn('sales@erp.example')).status).toBe(401)
+    expect((await api.signIn('sales@erp.example', temporary_password)).status).toBe(201)
+  })
+
+  it.each([
+    { id: 'user-admin', code: 'self_change_forbidden' },
+    { id: 'nobody', code: 'not_found' },
+  ])('answers $code for $id', async ({ id, code }) => {
+    const response = await api.send('POST', `/v1/users/${id}/reset-password`, { token: adminToken })
+
+    expect(await codeOf(response)).toBe(code)
   })
 })

@@ -119,7 +119,7 @@ Stock is kept in the base unit, as whole numbers. A product may have a purchase 
 - Line amount = quantity × unit price × (1 − discount), then rounded.
 - **Decision:** VAT is computed on the sum of line amounts per rate, then rounded, not per line.
 - A VAT rate has `valid_from` and `valid_to`. An order copies the rate valid on its date; a posted document never changes when rates change.
-- The reduced 8% rate (Decree 174/2025/NĐ-CP) applies to [31/12/2026](https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/quy-dinh-moi-nhat-ve-giam-thue-gtgt-2026-17755.html). No extension was confirmed when this was written on that same day: check the current law before seeding 2027 rates.
+- The reduced 8% rate (Resolution 204/2025/QH15, Decree 174/2025/NĐ-CP) ended on 31/12/2026. From 01/01/2027 the rates are 0%, 5% and 10% ([Ministry of Finance](https://dangcongsan.vn/botaichinh/tin-tuc-hoat-dong/tu-ngay-01-01-2027-thue-gia-tri-gia-tang-doi-voi-hang-hoa-dich-vu-dang-duoc-giam-2-tro-lai-muc-10-.html), checked on 31/12/2026).
 - v1 issues no invoices, so VAT on an order is an estimate.
 
 ## Printed vouchers
@@ -155,7 +155,9 @@ Receipt and delivery prints follow forms 01-VT and 02-VT of Circular 99/2025/TT-
 ## Users
 - An administrator changes the role, the warehouses and the lock of others, never their own role or lock. So at least one administrator always remains.
 - Warehouse staff need at least one storage warehouse. For other roles the list is empty, because they are not limited.
-- Locking ends every session at once. A changed role applies from the next request.
+- A new account and a password reset by an administrator get a temporary password, shown once to the administrator. Its owner can do nothing but replace it, and cannot keep it.
+- Administrators change their own password on their account page, never by a reset.
+- Locking or resetting ends every session at once. A changed role applies from the next request.
 
 ## Out of v1
 Invoices, receivables, credit limits, payments, returns, price lists, batches and expiry dates, HR, payroll, accounting.

@@ -4,7 +4,15 @@ import type { Role } from '#mock-api/generated/types.gen.ts'
 import { Actor } from '#mock-api/identity/actor.ts'
 
 function actorWith(role: Role): Actor {
-  const user = { id: 'u1', email: 'a@erp.example', fullName: 'A', role, passwordHash: '', isLocked: false }
+  const user = {
+    id: 'u1',
+    email: 'a@erp.example',
+    fullName: 'A',
+    role,
+    passwordHash: '',
+    isPasswordTemporary: false,
+    isLocked: false,
+  }
   return new Actor({ ...user, warehouseIds: ['wh-hcm'] }, 's1')
 }
 

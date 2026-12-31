@@ -1,5 +1,6 @@
 import type { http } from 'msw/http'
 
+import { DomainError } from '#kernel/domain-error.ts'
 import { toProblemResponse } from '#mock-api/http/problem.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import type { SessionService } from '#mock-api/identity/session-service.ts'
@@ -25,6 +26,13 @@ export function publicEndpoint(handle: PublicHandler): Resolver {
 }
 
 export function authenticatedEndpoint(sessions: SessionService, handle: AuthenticatedHandler): Resolver {
+  return accountEndpoint(sessions, async (input, actor) => {
+    if (actor.mustChangePassword) throw new DomainError('password_change_required')
+    return handle(input, actor)
+  })
+}
+
+export function accountEndpoint(sessions: SessionService, handle: AuthenticatedHandler): Resolver {
   return publicEndpoint(async (input) => {
     const actor = await sessions.authenticate(readBearerToken(input.request))
     return handle(input, actor)

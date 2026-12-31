@@ -18,6 +18,10 @@ export class Actor {
     return ROLE_PERMISSIONS[this.user.role]
   }
 
+  get mustChangePassword(): boolean {
+    return this.user.isPasswordTemporary
+  }
+
   can(permission: Permission): boolean {
     return this.permissions.includes(permission)
   }

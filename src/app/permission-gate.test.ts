@@ -12,6 +12,7 @@ const BUYER: Me = {
   email: 'buyer@erp.example',
   full_name: 'Phạm Gia Hân',
   role: 'buyer',
+  must_change_password: false,
   permissions: ['purchase.read'],
   warehouses: [],
 }

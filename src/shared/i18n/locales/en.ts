@@ -103,6 +103,16 @@ export const en: Messages = {
     failed: 'The list could not be loaded',
   },
   users: {
+    create: 'Add user',
+    createHint: 'The system makes a temporary password for you to hand over.',
+    resetPassword: 'Reset password',
+    resetPasswordTitle: 'Reset the password of {name}?',
+    resetPasswordEffect: 'The current password stops working and this person is signed out everywhere.',
+    temporaryPassword: {
+      title: 'Temporary password of {name}',
+      description: 'Shown only once. Hand it over; it has to be replaced at the first sign-in.',
+      done: 'I have noted it',
+    },
     search: 'Search by name or email',
     anyRole: 'Any role',
     anyStatus: 'Any status',
@@ -117,6 +127,12 @@ export const en: Messages = {
     lock: 'Lock account',
     unlock: 'Unlock',
     saved: 'Saved the access of {name}',
+  },
+  copy: 'Copy',
+  copied: 'Copied',
+  temporaryPassword: {
+    title: 'Set your password',
+    description: 'You are using a temporary password. Replace it to start working.',
   },
   signOut: 'Sign out',
   roles: {
@@ -133,6 +149,7 @@ export const en: Messages = {
     password_incorrect: 'The current password is wrong',
     forbidden: 'You may not do this',
     self_change_forbidden: 'You cannot lock yourself or change your own role',
+    password_unchanged: 'The new password must differ from the current one',
     account_locked: 'This account is locked. Contact an administrator.',
   },
   validation: {
@@ -140,6 +157,7 @@ export const en: Messages = {
     invalid: 'This value is not valid',
     passwordMismatch: 'The new passwords are not the same',
     warehouseRequired: 'Choose at least one warehouse',
+    already_used: 'Already in use',
     invalid_format: 'The format is not valid',
     too_small: 'Use at least {minimum} characters',
   },

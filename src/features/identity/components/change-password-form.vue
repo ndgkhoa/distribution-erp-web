@@ -12,6 +12,8 @@ import { useFieldError } from '@/shared/composables/use-field-error'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
 import { Button } from '@/shared/ui/button'
 
+const emit = defineEmits<{ changed: [] }>()
+
 const { t } = useI18n()
 const { toMessage } = useProblemMessage()
 const { toFieldError } = useFieldError()
@@ -26,6 +28,7 @@ const form = useForm({
         onSuccess: () => {
           formApi.reset()
           toast.success(t('account.passwordChanged'))
+          emit('changed')
         },
       },
     )

@@ -3,7 +3,6 @@ import { useI18n } from 'vue-i18n'
 
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -11,7 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/ui/alert-dialog'
-import { buttonVariants } from '@/shared/ui/button'
+import { Button } from '@/shared/ui/button'
 
 defineProps<{
   title: string
@@ -20,9 +19,14 @@ defineProps<{
   isDestructive?: boolean
 }>()
 const isOpen = defineModel<boolean>('open', { required: true })
-defineEmits<{ confirm: [] }>()
+const emit = defineEmits<{ confirm: [] }>()
 
 const { t } = useI18n()
+
+function confirm(): void {
+  emit('confirm')
+  isOpen.value = false
+}
 </script>
 
 <template>
@@ -34,12 +38,9 @@ const { t } = useI18n()
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel>{{ t('cancel') }}</AlertDialogCancel>
-        <AlertDialogAction
-          :class="buttonVariants({ variant: isDestructive ? 'destructive' : 'default' })"
-          @click="$emit('confirm')"
-        >
+        <Button :variant="isDestructive ? 'destructive' : 'default'" type="button" @click="confirm">
           {{ confirmLabel }}
-        </AlertDialogAction>
+        </Button>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>
