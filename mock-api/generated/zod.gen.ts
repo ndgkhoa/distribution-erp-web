@@ -365,6 +365,8 @@ export const zDocumentAction = z.enum([
     'reject',
     'dispatch',
     'receive',
+    'take_back',
+    'post',
     'close',
     'auto_approve',
     'cancel'
@@ -644,6 +646,91 @@ export const zPurchaseOrder = z.object({
 
 export const zPurchaseOrderPage = z.object({
     items: z.array(zPurchaseOrderSummary),
+    total: z.int()
+});
+
+export const zGoodsReceiptStatus = z.enum([
+    'draft',
+    'posted',
+    'cancelled'
+]);
+
+export const zGoodsReceiptAction = z.enum([
+    'edit',
+    'post',
+    'cancel'
+]);
+
+export const zGoodsReceiptAllowedAction = z.object({
+    action: zGoodsReceiptAction,
+    allowed: z.boolean(),
+    reason: z.string().optional()
+});
+
+export const zGoodsReceiptRequestLine = z.object({
+    product_id: z.string().min(1),
+    accepted: z.int().gte(0).lte(10000000),
+    rejected: z.int().gte(0).lte(10000000)
+});
+
+export const zGoodsReceiptRequest = z.object({
+    order_id: z.string().min(1),
+    delivery_note: z.string().max(50).nullable(),
+    note: z.string().max(500).nullable(),
+    lines: z.array(zGoodsReceiptRequestLine).min(1).max(200)
+});
+
+export const zUpdateGoodsReceiptRequest = z.object({
+    version: z.int(),
+    delivery_note: z.string().max(50).nullable(),
+    note: z.string().max(500).nullable(),
+    lines: z.array(zGoodsReceiptRequestLine).min(1).max(200)
+});
+
+export const zGoodsReceiptLine = z.object({
+    product: zStockProduct,
+    ordered: z.int(),
+    open: z.int(),
+    accepted: z.int(),
+    rejected: z.int(),
+    value: z.int().optional()
+});
+
+export const zGoodsReceiptSummary = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zGoodsReceiptStatus,
+    order: zNamedReference,
+    supplier: zNamedReference,
+    warehouse: zNamedReference,
+    delivery_note: z.string().nullable(),
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    posted_at: z.iso.datetime().nullable(),
+    line_count: z.int()
+});
+
+export const zGoodsReceipt = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zGoodsReceiptStatus,
+    order: zNamedReference,
+    supplier: zNamedReference,
+    warehouse: zNamedReference,
+    delivery_note: z.string().nullable(),
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    posted_at: z.iso.datetime().nullable(),
+    line_count: z.int(),
+    version: z.int(),
+    note: z.string().nullable(),
+    lines: z.array(zGoodsReceiptLine),
+    history: z.array(zDocumentHistoryEntry),
+    allowed_actions: z.array(zGoodsReceiptAllowedAction)
+});
+
+export const zGoodsReceiptPage = z.object({
+    items: z.array(zGoodsReceiptSummary),
     total: z.int()
 });
 
@@ -1377,3 +1464,74 @@ export const zClosePurchaseOrderPath = z.object({
  * The changed order.
  */
 export const zClosePurchaseOrderResponse = zPurchaseOrder;
+
+export const zListGoodsReceiptsQuery = z.object({
+    q: z.string().max(100).optional(),
+    order_id: z.string().optional(),
+    warehouse_id: z.string().optional(),
+    status: zGoodsReceiptStatus.optional(),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of goods receipts.
+ */
+export const zListGoodsReceiptsResponse = zGoodsReceiptPage;
+
+export const zCreateGoodsReceiptBody = zGoodsReceiptRequest;
+
+export const zCreateGoodsReceiptHeaders = z.object({
+    'Idempotency-Key': z.string().min(1).max(100)
+});
+
+/**
+ * The new receipt.
+ */
+export const zCreateGoodsReceiptResponse = zGoodsReceipt;
+
+export const zGetGoodsReceiptPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The receipt.
+ */
+export const zGetGoodsReceiptResponse = zGoodsReceipt;
+
+export const zUpdateGoodsReceiptBody = zUpdateGoodsReceiptRequest;
+
+export const zUpdateGoodsReceiptPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed receipt.
+ */
+export const zUpdateGoodsReceiptResponse = zGoodsReceipt;
+
+export const zPostGoodsReceiptBody = zDocumentStepRequest;
+
+export const zPostGoodsReceiptHeaders = z.object({
+    'Idempotency-Key': z.string().min(1).max(100)
+});
+
+export const zPostGoodsReceiptPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The posted receipt.
+ */
+export const zPostGoodsReceiptResponse = zGoodsReceipt;
+
+export const zCancelGoodsReceiptBody = zDocumentStepWithReasonRequest;
+
+export const zCancelGoodsReceiptPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The cancelled receipt.
+ */
+export const zCancelGoodsReceiptResponse = zGoodsReceipt;

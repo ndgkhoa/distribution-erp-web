@@ -474,7 +474,7 @@ export type DocumentHistoryChange = {
     to: string | null;
 };
 
-export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'close' | 'auto_approve' | 'cancel';
+export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'take_back' | 'post' | 'close' | 'auto_approve' | 'cancel';
 
 export type DocumentHistoryEntry = {
     id: string;
@@ -826,6 +826,110 @@ export type PurchaseOrder = {
 
 export type PurchaseOrderPage = {
     items: Array<PurchaseOrderSummary>;
+    total: number;
+};
+
+export type GoodsReceiptStatus = 'draft' | 'posted' | 'cancelled';
+
+export type GoodsReceiptAction = 'edit' | 'post' | 'cancel';
+
+export type GoodsReceiptAllowedAction = {
+    action: GoodsReceiptAction;
+    allowed: boolean;
+    reason?: string;
+};
+
+export type GoodsReceiptRequestLine = {
+    product_id: string;
+    /**
+     * In base units.
+     */
+    accepted: number;
+    /**
+     * In base units.
+     */
+    rejected: number;
+};
+
+export type GoodsReceiptRequest = {
+    order_id: string;
+    /**
+     * The number of the delivery note of the supplier.
+     */
+    delivery_note: string | null;
+    note: string | null;
+    lines: Array<GoodsReceiptRequestLine>;
+};
+
+export type UpdateGoodsReceiptRequest = {
+    version: number;
+    /**
+     * The number of the delivery note of the supplier.
+     */
+    delivery_note: string | null;
+    note: string | null;
+    lines: Array<GoodsReceiptRequestLine>;
+};
+
+export type GoodsReceiptLine = {
+    product: StockProduct;
+    ordered: number;
+    /**
+     * Still to receive on the order now.
+     */
+    open: number;
+    accepted: number;
+    rejected: number;
+    /**
+     * Cost of the accepted goods, in dong. Only once posted, with `product.cost`.
+     */
+    value?: number;
+};
+
+export type GoodsReceiptSummary = {
+    id: string;
+    number: string;
+    status: GoodsReceiptStatus;
+    /**
+     * Its name is the number of the order.
+     */
+    order: NamedReference;
+    supplier: NamedReference;
+    warehouse: NamedReference;
+    delivery_note: string | null;
+    created_by: NamedReference;
+    created_at: string;
+    posted_at: string | null;
+    line_count: number;
+};
+
+export type GoodsReceipt = {
+    id: string;
+    number: string;
+    status: GoodsReceiptStatus;
+    /**
+     * Its name is the number of the order.
+     */
+    order: NamedReference;
+    supplier: NamedReference;
+    warehouse: NamedReference;
+    delivery_note: string | null;
+    created_by: NamedReference;
+    created_at: string;
+    posted_at: string | null;
+    line_count: number;
+    version: number;
+    note: string | null;
+    lines: Array<GoodsReceiptLine>;
+    history: Array<DocumentHistoryEntry>;
+    /**
+     * What this user may do now. The screen shows these and decides nothing itself.
+     */
+    allowed_actions: Array<GoodsReceiptAllowedAction>;
+};
+
+export type GoodsReceiptPage = {
+    items: Array<GoodsReceiptSummary>;
     total: number;
 };
 
@@ -2733,3 +2837,183 @@ export type ClosePurchaseOrderResponses = {
 };
 
 export type ClosePurchaseOrderResponse = ClosePurchaseOrderResponses[keyof ClosePurchaseOrderResponses];
+
+export type ListGoodsReceiptsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the number, of the number of the order, of the supplier or of its delivery note.
+         */
+        q?: string;
+        order_id?: string;
+        warehouse_id?: string;
+        status?: GoodsReceiptStatus;
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/goods-receipts';
+};
+
+export type ListGoodsReceiptsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListGoodsReceiptsError = ListGoodsReceiptsErrors[keyof ListGoodsReceiptsErrors];
+
+export type ListGoodsReceiptsResponses = {
+    /**
+     * One page of goods receipts.
+     */
+    200: GoodsReceiptPage;
+};
+
+export type ListGoodsReceiptsResponse = ListGoodsReceiptsResponses[keyof ListGoodsReceiptsResponses];
+
+export type CreateGoodsReceiptData = {
+    body: GoodsReceiptRequest;
+    headers: {
+        /**
+         * A new random value for every document; a repeat with the same value returns the first result.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/goods-receipts';
+};
+
+export type CreateGoodsReceiptErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CreateGoodsReceiptError = CreateGoodsReceiptErrors[keyof CreateGoodsReceiptErrors];
+
+export type CreateGoodsReceiptResponses = {
+    /**
+     * The new receipt.
+     */
+    201: GoodsReceipt;
+};
+
+export type CreateGoodsReceiptResponse = CreateGoodsReceiptResponses[keyof CreateGoodsReceiptResponses];
+
+export type GetGoodsReceiptData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/goods-receipts/{id}';
+};
+
+export type GetGoodsReceiptErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetGoodsReceiptError = GetGoodsReceiptErrors[keyof GetGoodsReceiptErrors];
+
+export type GetGoodsReceiptResponses = {
+    /**
+     * The receipt.
+     */
+    200: GoodsReceipt;
+};
+
+export type GetGoodsReceiptResponse = GetGoodsReceiptResponses[keyof GetGoodsReceiptResponses];
+
+export type UpdateGoodsReceiptData = {
+    body: UpdateGoodsReceiptRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/goods-receipts/{id}';
+};
+
+export type UpdateGoodsReceiptErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type UpdateGoodsReceiptError = UpdateGoodsReceiptErrors[keyof UpdateGoodsReceiptErrors];
+
+export type UpdateGoodsReceiptResponses = {
+    /**
+     * The changed receipt.
+     */
+    200: GoodsReceipt;
+};
+
+export type UpdateGoodsReceiptResponse = UpdateGoodsReceiptResponses[keyof UpdateGoodsReceiptResponses];
+
+export type PostGoodsReceiptData = {
+    body: DocumentStepRequest;
+    headers: {
+        /**
+         * A new random value for every document; a repeat with the same value returns the first result.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/goods-receipts/{id}/post';
+};
+
+export type PostGoodsReceiptErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type PostGoodsReceiptError = PostGoodsReceiptErrors[keyof PostGoodsReceiptErrors];
+
+export type PostGoodsReceiptResponses = {
+    /**
+     * The posted receipt.
+     */
+    200: GoodsReceipt;
+};
+
+export type PostGoodsReceiptResponse = PostGoodsReceiptResponses[keyof PostGoodsReceiptResponses];
+
+export type CancelGoodsReceiptData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/goods-receipts/{id}/cancel';
+};
+
+export type CancelGoodsReceiptErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CancelGoodsReceiptError = CancelGoodsReceiptErrors[keyof CancelGoodsReceiptErrors];
+
+export type CancelGoodsReceiptResponses = {
+    /**
+     * The cancelled receipt.
+     */
+    200: GoodsReceipt;
+};
+
+export type CancelGoodsReceiptResponse = CancelGoodsReceiptResponses[keyof CancelGoodsReceiptResponses];

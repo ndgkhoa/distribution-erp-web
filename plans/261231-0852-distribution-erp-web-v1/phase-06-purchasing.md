@@ -1,6 +1,6 @@
 # Phase 6: Purchasing
 
-**Status:** In progress (7/11)
+**Status:** In progress (11/13)
 
 **Screens:** 10–13, 21–22
 **Rules:** [purchase order](../../docs/business-rules.md#purchase-order), [goods receipt](../../docs/business-rules.md#goods-receipt)
@@ -24,11 +24,13 @@
 
 ## Done when
 - [x] A conversion factor used on an order cannot change
-- [ ] Rejected goods are visible in the quarantine location
+- [x] Rejected goods are visible in the quarantine location
 - [x] A partner on an order can be made inactive, not deleted
 - [x] Every row of the transition table is tested, allowed and refused
 - [x] The creator cannot approve, admins included; the button says why
 - [x] The form total equals the API total for the same lines
-- [ ] Posting twice with one key adds stock once
-- [ ] Rejected goods are not available for sale
-- [ ] Playwright: buyer orders, manager approves, warehouse receives in two parts
+- [x] Posting twice with one key adds stock once
+- [x] Rejected goods are not available for sale
+- [x] Playwright: buyer orders, manager approves, warehouse receives in two parts
+- [ ] A purchase order prints on A4
+- [ ] A goods receipt prints on form 01-VT, compared with the official annex

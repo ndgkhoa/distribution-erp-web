@@ -1,0 +1,29 @@
+info:
+  name: create session warehouse
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/sessions'
+  body:
+    type: json
+    data: |-
+      {
+        "email": "warehouse.hcm@erp.example",
+        "password": "{{samplePassword}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("purchasingWarehouseToken", res.body.access_token);
+    - type: tests
+      code: |-
+        test("signs in a salesperson", function() {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true

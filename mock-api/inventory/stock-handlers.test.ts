@@ -27,8 +27,11 @@ async function readMovements(user: string, query: string): Promise<StockMovement
 describe('GET /v1/stock', () => {
   it('has a line for every product on sale in every warehouse', async () => {
     const stopped = await readStock('manager', 'q=DU-008')
+    const { items } = await readStock('manager', 'page_size=100')
 
-    expect((await readStock('manager', 'page_size=100')).total).toBe(70 + stopped.total)
+    expect(items.filter(({ warehouse }) => !warehouse.id.endsWith('quarantine'))).toHaveLength(
+      70 + stopped.total,
+    )
     expect(stopped.items.every(({ on_hand, is_low }) => on_hand > 0 && !is_low)).toBe(true)
   })
 

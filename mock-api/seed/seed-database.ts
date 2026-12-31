@@ -3,6 +3,7 @@ import { hashPassword } from '#mock-api/identity/password.ts'
 import { writeSampleOrders } from '#mock-api/seed/sample-orders.ts'
 import { SAMPLE_PARTNERS } from '#mock-api/seed/sample-partners.ts'
 import { SAMPLE_PRODUCT_IMAGES, SAMPLE_PRODUCTS } from '#mock-api/seed/sample-products.ts'
+import { writeSampleReceipts } from '#mock-api/seed/sample-receipts.ts'
 import {
   SAMPLE_CATEGORIES,
   SAMPLE_COMPANY_SETTINGS,
@@ -35,5 +36,6 @@ export async function seedDatabase(database: Database): Promise<void> {
     await postSampleStock(database)
     await postSampleTransfers(database)
     await writeSampleOrders(database)
+    await writeSampleReceipts(database)
   })
 }

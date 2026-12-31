@@ -1,5 +1,5 @@
 import { DomainError } from '#kernel/domain-error.ts'
-import { totalOrder } from '#kernel/pricing.ts'
+import { priceLine, totalOrder } from '#kernel/pricing.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 
 interface PlannedLine {
@@ -58,6 +58,22 @@ export function changeReceived(
     if (receivedQty + quantity < 0) throw new DomainError('invalid_quantity', { productId })
     return { ...line, receivedQty: receivedQty + quantity }
   })
+}
+
+export function valueReceived(
+  lines: readonly PurchaseOrderLine[],
+  received: readonly { readonly productId: string; readonly quantity: number }[],
+): Map<string, number> {
+  return new Map(
+    received.flatMap(({ productId, quantity }) => {
+      const line = lines.find((candidate) => candidate.productId === productId)
+      if (!line) return []
+      const amount = priceLine(line)
+      const before = amount.share(line.receivedQty, orderedQty(line)).amount
+      const after = amount.share(line.receivedQty + quantity, orderedQty(line)).amount
+      return [[productId, after - before] as const]
+    }),
+  )
 }
 
 export function listPlanChanges(before: PurchaseOrderPlan, after: PurchaseOrderPlan): HistoryChange[] {

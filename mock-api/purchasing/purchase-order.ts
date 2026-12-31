@@ -10,6 +10,7 @@ import {
   listPlanChanges,
   orderedQty,
   toOpenLines,
+  valueReceived,
 } from '#mock-api/purchasing/purchase-order-lines.ts'
 
 export type PurchaseOrderStatus =
@@ -109,10 +110,12 @@ export class PurchaseOrder {
     this.moveTo('closed')
   }
 
-  receive(received: readonly ReceivedQuantity[]): void {
+  receive(received: readonly ReceivedQuantity[]): Map<string, number> {
     this.assertStatus('approved')
+    const values = valueReceived(this.props.lines, received)
     this.change({ lines: changeReceived(this.props.lines, received) })
     if (this.receiptStatus === 'full') this.moveTo('completed')
+    return values
   }
 
   takeBack(received: readonly ReceivedQuantity[]): void {

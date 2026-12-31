@@ -42,7 +42,7 @@ export class StockService {
     )
 
     return warehouses
-      .filter(({ kind, isActive }) => kind === 'storage' && isActive)
+      .filter(({ kind, isActive }) => kind !== 'transit' && isActive)
       .flatMap((warehouse) =>
         products.flatMap((record) => {
           const product = stockProducts.get(record.id)
@@ -74,9 +74,11 @@ function toLines(
   { product, record, warehouse, canSeeCost, incoming }: StockPlace,
 ): StockLine[] {
   const { onHand, value } = balance.toProps()
-  if (!record.isSelling && onHand === 0) return []
+  const isSellable = warehouse.kind === 'storage'
+  if (onHand === 0 && !(isSellable && record.isSelling)) return []
   const reserved = 0
-  const projected = onHand + incoming - reserved
+  const available = isSellable ? onHand - reserved : 0
+  const projected = available + incoming
 
   return [
     {
@@ -85,10 +87,10 @@ function toLines(
       warehouse: { id: warehouse.id, name: warehouse.name },
       on_hand: onHand,
       reserved,
-      available: onHand - reserved,
+      available,
       incoming,
       projected,
-      is_low: record.isSelling && projected <= record.reorderPoint,
+      is_low: isSellable && record.isSelling && projected <= record.reorderPoint,
       ...(canSeeCost && { average_cost: balance.averageCost, value }),
     },
   ]

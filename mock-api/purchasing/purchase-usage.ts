@@ -34,6 +34,8 @@ export async function isWarehouseOrdered(database: Database, id: string): Promis
 }
 
 export async function hasOpenOrders(database: Database, id: string): Promise<boolean> {
+  const receipts = await database.goodsReceipts.toArray()
+  if (receipts.some(({ warehouseId, status }) => warehouseId === id && status === 'draft')) return true
   const orders = await database.purchaseOrders.toArray()
   return orders.some(({ warehouseId, status }) => warehouseId === id && OPEN_STATUSES.includes(status))
 }

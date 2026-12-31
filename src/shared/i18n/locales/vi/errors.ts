@@ -30,6 +30,9 @@ export const problems = {
   supplier_inactive: 'Nhà cung cấp đã ngừng giao dịch. Hãy chọn nhà cung cấp khác.',
   already_received: 'Đơn đã nhận hàng nên không hủy được. Hãy đóng đơn nếu không chờ phần còn lại.',
   invalid_amount: 'Số tiền vượt quá mức hệ thống tính được.',
+  over_receipt: 'Số nhận vượt quá phần đơn còn chờ. Hãy tải lại trang để xem số mới.',
+  receipt_has_no_goods: 'Phiếu chưa có hàng nào.',
+  line_not_found: 'Có sản phẩm không nằm trong đơn mua.',
   warehouse_holds_stock: 'Kho còn hàng nên chưa ngừng dùng được. Hãy chuyển hết hàng đi trước.',
 }
 
@@ -56,5 +59,7 @@ export const validation = {
   lines_required: 'Thêm ít nhất một sản phẩm',
   vat_rate_missing: 'Chưa có mức thuế cho ngày của đơn',
   conversion_in_use: 'Đơn vị này đã có trong đơn hàng nên không sửa được số lượng quy đổi',
+  over_open: 'Vượt số còn chờ',
+  goods_required: 'Nhập số lượng cho ít nhất một sản phẩm',
   unit_in_use: 'Sản phẩm đã có trong sổ kho nên không đổi được đơn vị cơ bản',
 }

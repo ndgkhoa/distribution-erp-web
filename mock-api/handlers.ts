@@ -24,6 +24,9 @@ import { createStockTransferHandlers } from '#mock-api/inventory/stock-transfer-
 import { StockTransferService } from '#mock-api/inventory/stock-transfer-service.ts'
 import { createPartnerHandlers } from '#mock-api/partners/partner-handlers.ts'
 import { PartnerService } from '#mock-api/partners/partner-service.ts'
+import { GoodsReceiptCreator } from '#mock-api/purchasing/goods-receipt-creator.ts'
+import { createGoodsReceiptHandlers } from '#mock-api/purchasing/goods-receipt-handlers.ts'
+import { GoodsReceiptService } from '#mock-api/purchasing/goods-receipt-service.ts'
 import { PurchaseOrderCreator } from '#mock-api/purchasing/purchase-order-creator.ts'
 import { createPurchaseOrderHandlers } from '#mock-api/purchasing/purchase-order-handlers.ts'
 import { PurchaseOrderService } from '#mock-api/purchasing/purchase-order-service.ts'
@@ -73,6 +76,10 @@ export function createHandlers(database: Database, clock: Clock): HttpHandler[] 
     ...createPurchaseOrderHandlers(sessions, {
       creator: new PurchaseOrderCreator(database, clock),
       orders: new PurchaseOrderService(database, clock),
+    }),
+    ...createGoodsReceiptHandlers(sessions, {
+      creator: new GoodsReceiptCreator(database, clock),
+      receipts: new GoodsReceiptService(database, clock),
     }),
     ...createUnknownEndpointHandlers(),
   ]

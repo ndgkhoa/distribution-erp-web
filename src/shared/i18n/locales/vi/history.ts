@@ -4,6 +4,7 @@ export const history = {
   changeCount: '{count} dòng thay đổi',
   empty: 'trống',
   fields: {
+    receipt: 'Phiếu nhập',
     supplier: 'Nhà cung cấp',
     warehouse: 'Kho nhận',
     expected_on: 'Ngày hẹn giao',
@@ -11,6 +12,8 @@ export const history = {
     total: 'Tổng cộng',
   },
   actions: {
+    post: 'Ghi sổ',
+    take_back: 'Hủy nhận hàng',
     create: 'Lập phiếu',
     edit: 'Sửa phiếu',
     dispatch: 'Xuất đi',

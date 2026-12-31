@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ApprovePurchaseOrderData, ApprovePurchaseOrderErrors, ApprovePurchaseOrderResponses, ApproveStockCountData, ApproveStockCountErrors, ApproveStockCountResponses, CancelPurchaseOrderData, CancelPurchaseOrderErrors, CancelPurchaseOrderResponses, CancelStockCountData, CancelStockCountErrors, CancelStockCountResponses, CancelStockTransferData, CancelStockTransferErrors, CancelStockTransferResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ClosePurchaseOrderData, ClosePurchaseOrderErrors, ClosePurchaseOrderResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreatePartnerData, CreatePartnerErrors, CreatePartnerResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreatePurchaseOrderData, CreatePurchaseOrderErrors, CreatePurchaseOrderResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateStockTransferData, CreateStockTransferErrors, CreateStockTransferResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeletePartnerData, DeletePartnerErrors, DeletePartnerResponses, DeleteProductData, DeleteProductErrors, DeleteProductResponses, DeleteUnitData, DeleteUnitErrors, DeleteUnitResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, DeleteWarehouseData, DeleteWarehouseErrors, DeleteWarehouseResponses, DispatchStockTransferData, DispatchStockTransferErrors, DispatchStockTransferResponses, EnterStockCountData, EnterStockCountErrors, EnterStockCountResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetPartnerData, GetPartnerErrors, GetPartnerResponses, GetProductData, GetProductErrors, GetProductImageData, GetProductImageErrors, GetProductImageResponses, GetProductResponses, GetPurchaseOrderData, GetPurchaseOrderErrors, GetPurchaseOrderResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, GetStockCountData, GetStockCountErrors, GetStockCountResponses, GetStockTransferData, GetStockTransferErrors, GetStockTransferResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListPartnersData, ListPartnersErrors, ListPartnersResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListPurchaseOrdersData, ListPurchaseOrdersErrors, ListPurchaseOrdersResponses, ListStockCountsData, ListStockCountsErrors, ListStockCountsResponses, ListStockData, ListStockErrors, ListStockMovementsData, ListStockMovementsErrors, ListStockMovementsResponses, ListStockResponses, ListStockTransfersData, ListStockTransfersErrors, ListStockTransfersResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, OpenStockCountData, OpenStockCountErrors, OpenStockCountResponses, ReceiveStockTransferData, ReceiveStockTransferErrors, ReceiveStockTransferResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RejectPurchaseOrderData, RejectPurchaseOrderErrors, RejectPurchaseOrderResponses, RejectStockCountData, RejectStockCountErrors, RejectStockCountResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, SubmitPurchaseOrderData, SubmitPurchaseOrderErrors, SubmitPurchaseOrderResponses, SubmitStockCountData, SubmitStockCountErrors, SubmitStockCountResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdatePartnerData, UpdatePartnerErrors, UpdatePartnerResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdatePurchaseOrderData, UpdatePurchaseOrderErrors, UpdatePurchaseOrderResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateStockTransferData, UpdateStockTransferErrors, UpdateStockTransferResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses, UploadProductImageData, UploadProductImageErrors, UploadProductImageResponses } from './types.gen';
+import type { AddVatRateData, AddVatRateErrors, AddVatRateResponses, ApprovePurchaseOrderData, ApprovePurchaseOrderErrors, ApprovePurchaseOrderResponses, ApproveStockCountData, ApproveStockCountErrors, ApproveStockCountResponses, CancelGoodsReceiptData, CancelGoodsReceiptErrors, CancelGoodsReceiptResponses, CancelPurchaseOrderData, CancelPurchaseOrderErrors, CancelPurchaseOrderResponses, CancelStockCountData, CancelStockCountErrors, CancelStockCountResponses, CancelStockTransferData, CancelStockTransferErrors, CancelStockTransferResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ClosePurchaseOrderData, ClosePurchaseOrderErrors, ClosePurchaseOrderResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreateGoodsReceiptData, CreateGoodsReceiptErrors, CreateGoodsReceiptResponses, CreatePartnerData, CreatePartnerErrors, CreatePartnerResponses, CreateProductData, CreateProductErrors, CreateProductResponses, CreatePurchaseOrderData, CreatePurchaseOrderErrors, CreatePurchaseOrderResponses, CreateSessionData, CreateSessionErrors, CreateSessionResponses, CreateStockTransferData, CreateStockTransferErrors, CreateStockTransferResponses, CreateUnitData, CreateUnitErrors, CreateUnitResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateWarehouseData, CreateWarehouseErrors, CreateWarehouseResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteCurrentSessionData, DeleteCurrentSessionErrors, DeleteCurrentSessionResponses, DeletePartnerData, DeletePartnerErrors, DeletePartnerResponses, DeleteProductData, DeleteProductErrors, DeleteProductResponses, DeleteUnitData, DeleteUnitErrors, DeleteUnitResponses, DeleteVatRateData, DeleteVatRateErrors, DeleteVatRateResponses, DeleteWarehouseData, DeleteWarehouseErrors, DeleteWarehouseResponses, DispatchStockTransferData, DispatchStockTransferErrors, DispatchStockTransferResponses, EnterStockCountData, EnterStockCountErrors, EnterStockCountResponses, GetGoodsReceiptData, GetGoodsReceiptErrors, GetGoodsReceiptResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetPartnerData, GetPartnerErrors, GetPartnerResponses, GetProductData, GetProductErrors, GetProductImageData, GetProductImageErrors, GetProductImageResponses, GetProductResponses, GetPurchaseOrderData, GetPurchaseOrderErrors, GetPurchaseOrderResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, GetStockCountData, GetStockCountErrors, GetStockCountResponses, GetStockTransferData, GetStockTransferErrors, GetStockTransferResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListGoodsReceiptsData, ListGoodsReceiptsErrors, ListGoodsReceiptsResponses, ListPartnersData, ListPartnersErrors, ListPartnersResponses, ListProductsData, ListProductsErrors, ListProductsResponses, ListPurchaseOrdersData, ListPurchaseOrdersErrors, ListPurchaseOrdersResponses, ListStockCountsData, ListStockCountsErrors, ListStockCountsResponses, ListStockData, ListStockErrors, ListStockMovementsData, ListStockMovementsErrors, ListStockMovementsResponses, ListStockResponses, ListStockTransfersData, ListStockTransfersErrors, ListStockTransfersResponses, ListUnitsData, ListUnitsErrors, ListUnitsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVatCategoriesData, ListVatCategoriesErrors, ListVatCategoriesResponses, ListWarehousesData, ListWarehousesErrors, ListWarehousesResponses, OpenStockCountData, OpenStockCountErrors, OpenStockCountResponses, PostGoodsReceiptData, PostGoodsReceiptErrors, PostGoodsReceiptResponses, ReceiveStockTransferData, ReceiveStockTransferErrors, ReceiveStockTransferResponses, RefreshSessionData, RefreshSessionErrors, RefreshSessionResponses, RejectPurchaseOrderData, RejectPurchaseOrderErrors, RejectPurchaseOrderResponses, RejectStockCountData, RejectStockCountErrors, RejectStockCountResponses, ResetUserPasswordData, ResetUserPasswordErrors, ResetUserPasswordResponses, SubmitPurchaseOrderData, SubmitPurchaseOrderErrors, SubmitPurchaseOrderResponses, SubmitStockCountData, SubmitStockCountErrors, SubmitStockCountResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdateGoodsReceiptData, UpdateGoodsReceiptErrors, UpdateGoodsReceiptResponses, UpdatePartnerData, UpdatePartnerErrors, UpdatePartnerResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UpdatePurchaseOrderData, UpdatePurchaseOrderErrors, UpdatePurchaseOrderResponses, UpdateSettingsData, UpdateSettingsErrors, UpdateSettingsResponses, UpdateStockTransferData, UpdateStockTransferErrors, UpdateStockTransferResponses, UpdateUnitData, UpdateUnitErrors, UpdateUnitResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVatRateData, UpdateVatRateErrors, UpdateVatRateResponses, UpdateWarehouseData, UpdateWarehouseErrors, UpdateWarehouseResponses, UploadProductImageData, UploadProductImageErrors, UploadProductImageResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -977,6 +977,100 @@ export const cancelPurchaseOrder = <ThrowOnError extends boolean = false>(option
 export const closePurchaseOrder = <ThrowOnError extends boolean = false>(options: Options<ClosePurchaseOrderData, ThrowOnError>): RequestResult<ClosePurchaseOrderResponses, ClosePurchaseOrderErrors, ThrowOnError> => (options.client ?? client).post<ClosePurchaseOrderResponses, ClosePurchaseOrderErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/purchase-orders/{id}/close',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List goods receipts, the latest first
+ *
+ * Needs `purchase.read`. Warehouse staff see receipts of their own warehouses.
+ *
+ * Error codes: validation_failed (400), forbidden (403).
+ */
+export const listGoodsReceipts = <ThrowOnError extends boolean = false>(options?: Options<ListGoodsReceiptsData, ThrowOnError>): RequestResult<ListGoodsReceiptsResponses, ListGoodsReceiptsErrors, ThrowOnError> => (options?.client ?? client).get<ListGoodsReceiptsResponses, ListGoodsReceiptsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goods-receipts',
+    ...options
+});
+
+/**
+ * Write a goods receipt for an approved order
+ *
+ * Needs `stock.receive` in the warehouse of the order. A draft changes no stock.
+ *
+ * Error codes: validation_failed (400), idempotency_key_missing (400), forbidden (403), not_found (404), invalid_state (409), receipt_has_no_goods (422), product_repeated (422), line_not_found (422), over_receipt (422), idempotency_key_reused (422).
+ */
+export const createGoodsReceipt = <ThrowOnError extends boolean = false>(options: Options<CreateGoodsReceiptData, ThrowOnError>): RequestResult<CreateGoodsReceiptResponses, CreateGoodsReceiptErrors, ThrowOnError> => (options.client ?? client).post<CreateGoodsReceiptResponses, CreateGoodsReceiptErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goods-receipts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get a goods receipt with its lines and history
+ *
+ * Needs `purchase.read` in its warehouse; otherwise not_found.
+ *
+ * Error codes: forbidden (403), not_found (404).
+ */
+export const getGoodsReceipt = <ThrowOnError extends boolean = false>(options: Options<GetGoodsReceiptData, ThrowOnError>): RequestResult<GetGoodsReceiptResponses, GetGoodsReceiptErrors, ThrowOnError> => (options.client ?? client).get<GetGoodsReceiptResponses, GetGoodsReceiptErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goods-receipts/{id}',
+    ...options
+});
+
+/**
+ * Replace the content of a draft
+ *
+ * Needs `stock.receive`. The lines sent replace all lines.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), receipt_has_no_goods (422), product_repeated (422), line_not_found (422), over_receipt (422).
+ */
+export const updateGoodsReceipt = <ThrowOnError extends boolean = false>(options: Options<UpdateGoodsReceiptData, ThrowOnError>): RequestResult<UpdateGoodsReceiptResponses, UpdateGoodsReceiptErrors, ThrowOnError> => (options.client ?? client).patch<UpdateGoodsReceiptResponses, UpdateGoodsReceiptErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goods-receipts/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Post the receipt
+ *
+ * Needs `stock.receive`. Accepted goods enter the warehouse, rejected goods its quarantine location, and the order counts what was accepted.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), over_receipt (422), idempotency_key_missing (400), idempotency_key_reused (422).
+ */
+export const postGoodsReceipt = <ThrowOnError extends boolean = false>(options: Options<PostGoodsReceiptData, ThrowOnError>): RequestResult<PostGoodsReceiptResponses, PostGoodsReceiptErrors, ThrowOnError> => (options.client ?? client).post<PostGoodsReceiptResponses, PostGoodsReceiptErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goods-receipts/{id}/post',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Cancel the receipt
+ *
+ * A draft needs `stock.receive`; a posted receipt needs `purchase.approve`, and its goods must still be there.
+ *
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), insufficient_stock (422).
+ */
+export const cancelGoodsReceipt = <ThrowOnError extends boolean = false>(options: Options<CancelGoodsReceiptData, ThrowOnError>): RequestResult<CancelGoodsReceiptResponses, CancelGoodsReceiptErrors, ThrowOnError> => (options.client ?? client).post<CancelGoodsReceiptResponses, CancelGoodsReceiptErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/goods-receipts/{id}/cancel',
     ...options,
     headers: {
         'Content-Type': 'application/json',

@@ -6,6 +6,7 @@ export const history: Messages['history'] = {
   changeCount: '{count} lines changed',
   empty: 'empty',
   fields: {
+    receipt: 'Receipt',
     supplier: 'Supplier',
     warehouse: 'Warehouse',
     expected_on: 'Expected on',
@@ -13,6 +14,8 @@ export const history: Messages['history'] = {
     total: 'Total',
   },
   actions: {
+    post: 'Posted',
+    take_back: 'Receipt cancelled',
     create: 'Created',
     edit: 'Changed',
     dispatch: 'Sent',

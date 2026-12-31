@@ -1,0 +1,37 @@
+info:
+  name: receive more than ordered
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/goods-receipts'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "order_id": "po-2026-00001",
+        "delivery_note": "BN-0105",
+        "note": null,
+        "lines": [
+          { "product_id": "product-tp-003", "accepted": 9999, "rejected": 0 }
+        ]
+      }
+  auth:
+    type: bearer
+    token: '{{purchasingWarehouseToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("refuses more than is open", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.code).to.equal("over_receipt");
+        });
+
+settings:
+  encodeUrl: true

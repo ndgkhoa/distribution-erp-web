@@ -152,6 +152,34 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/receipts/': RouteRecordInfo<
+      '/receipts/',
+      '/receipts',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/receipts/[id]/': RouteRecordInfo<
+      '/receipts/[id]/',
+      '/receipts/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/receipts/[id]/edit': RouteRecordInfo<
+      '/receipts/[id]/edit',
+      '/receipts/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/receipts/new': RouteRecordInfo<
+      '/receipts/new',
+      '/receipts/new',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/settings': RouteRecordInfo<
       '/settings',
       '/settings',
@@ -373,6 +401,38 @@ declare module 'vue-router/auto-routes' {
     'src/pages/purchase-orders/new.vue': {
       routes:
         | '/purchase-orders/new'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/receipts/index.vue': {
+      routes:
+        | '/receipts/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/receipts/[id]/index.vue': {
+      routes:
+        | '/receipts/[id]/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/receipts/[id]/edit.vue': {
+      routes:
+        | '/receipts/[id]/edit'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/receipts/new.vue': {
+      routes:
+        | '/receipts/new'
       views:
         | never
       pathParamNames:

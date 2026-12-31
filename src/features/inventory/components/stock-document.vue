@@ -14,6 +14,7 @@ const path = computed(() => {
   const canSeeCounts = can('stock.count') || can('stock.count.approve')
   if (document_type === 'stock_count' && canSeeCounts) return `/stock/counts/${document_id}`
   if (document_type === 'stock_transfer' && can('stock.transfer')) return `/stock/transfers/${document_id}`
+  if (document_type === 'goods_receipt' && can('purchase.read')) return `/receipts/${document_id}`
   return undefined
 })
 </script>

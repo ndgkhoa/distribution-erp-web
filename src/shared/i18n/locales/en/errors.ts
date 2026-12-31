@@ -31,6 +31,9 @@ export const problems: Messages['problems'] = {
   supplier_inactive: 'The supplier is no longer active. Choose another one.',
   already_received: 'Goods were received, so it cannot be cancelled. Close it to stop waiting for the rest.',
   invalid_amount: 'The amount is larger than the system can handle.',
+  over_receipt: 'More than the order still expects. Reload the page to see the new figures.',
+  receipt_has_no_goods: 'The receipt has no goods yet.',
+  line_not_found: 'A product is not on the purchase order.',
   warehouse_holds_stock: 'The warehouse still holds stock. Move it elsewhere first.',
 }
 
@@ -57,5 +60,7 @@ export const validation: Messages['validation'] = {
   lines_required: 'Add at least one product',
   vat_rate_missing: 'No VAT rate for the day of the order',
   conversion_in_use: 'An order uses this unit, so its quantity cannot change',
+  over_open: 'More than is open',
+  goods_required: 'Enter a quantity for at least one product',
   unit_in_use: 'The product is in the stock ledger, so its base unit cannot change',
 }

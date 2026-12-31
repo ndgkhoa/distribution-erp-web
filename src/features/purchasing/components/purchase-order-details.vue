@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import OrderReceipts from '@/features/purchasing/components/order-receipts.vue'
 import PurchaseOrderActions from '@/features/purchasing/components/purchase-order-actions.vue'
 import PurchaseOrderLines from '@/features/purchasing/components/purchase-order-lines.vue'
 import PurchaseOrderStatus from '@/features/purchasing/components/purchase-order-status.vue'
@@ -45,6 +46,7 @@ const facts = computed(() => {
         </dl>
       </section>
       <PurchaseOrderLines :order="order" />
+      <OrderReceipts :order-id="order.id" />
       <DocumentHistory :entries="order.history" />
     </template>
   </QueryState>

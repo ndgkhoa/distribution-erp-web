@@ -21,7 +21,7 @@ const shown = computed(() => {
 <template>
   <Input
     :model-value="shown"
-    class="text-right tabular-nums"
+    class="block text-right tabular-nums"
     autocomplete="off"
     :inputmode="inputMode"
     :aria-label="label"

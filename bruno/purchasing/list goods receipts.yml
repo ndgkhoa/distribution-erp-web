@@ -1,0 +1,27 @@
+info:
+  name: list goods receipts
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/goods-receipts?order_id=po-2026-00001'
+  params:
+    - name: order_id
+      value: 'po-2026-00001'
+      type: query
+  auth:
+    type: bearer
+    token: '{{purchasingWarehouseToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("lists the receipts of the order", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.items.every((receipt) => receipt.order.id === "po-2026-00001")).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true

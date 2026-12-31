@@ -1,0 +1,38 @@
+info:
+  name: create goods receipt
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/goods-receipts'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "order_id": "po-2026-00001",
+        "delivery_note": "BN-0105",
+        "note": null,
+        "lines": [
+          { "product_id": "product-tp-003", "accepted": 10, "rejected": 1 }
+        ]
+      }
+  auth:
+    type: bearer
+    token: '{{purchasingWarehouseToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("writes a draft", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.status).to.equal("draft");
+          bru.setVar("goodsReceiptId", res.body.id);
+        });
+
+settings:
+  encodeUrl: true

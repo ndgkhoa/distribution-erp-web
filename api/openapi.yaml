@@ -1780,6 +1780,184 @@ paths:
                 $ref: '#/components/schemas/PurchaseOrder'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/goods-receipts:
+    get:
+      operationId: listGoodsReceipts
+      tags: [purchasing]
+      summary: List goods receipts, the latest first
+      description: |-
+        Needs `purchase.read`. Warehouse staff see receipts of their own warehouses.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the number, of the number of the order, of the supplier or of its delivery note.
+          schema:
+            type: string
+            maxLength: 100
+        - name: order_id
+          in: query
+          schema:
+            type: string
+        - name: warehouse_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/GoodsReceiptStatus'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of goods receipts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReceiptPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createGoodsReceipt
+      tags: [purchasing]
+      summary: Write a goods receipt for an approved order
+      description: |-
+        Needs `stock.receive` in the warehouse of the order. A draft changes no stock.
+
+        Error codes: validation_failed (400), idempotency_key_missing (400), forbidden (403), not_found (404), invalid_state (409), receipt_has_no_goods (422), product_repeated (422), line_not_found (422), over_receipt (422), idempotency_key_reused (422).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoodsReceiptRequest'
+      responses:
+        '201':
+          description: The new receipt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReceipt'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/goods-receipts/{id}:
+    get:
+      operationId: getGoodsReceipt
+      tags: [purchasing]
+      summary: Get a goods receipt with its lines and history
+      description: |-
+        Needs `purchase.read` in its warehouse; otherwise not_found.
+
+        Error codes: forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The receipt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReceipt'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateGoodsReceipt
+      tags: [purchasing]
+      summary: Replace the content of a draft
+      description: |-
+        Needs `stock.receive`. The lines sent replace all lines.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), receipt_has_no_goods (422), product_repeated (422), line_not_found (422), over_receipt (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGoodsReceiptRequest'
+      responses:
+        '200':
+          description: The changed receipt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReceipt'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/goods-receipts/{id}/post:
+    post:
+      operationId: postGoodsReceipt
+      tags: [purchasing]
+      summary: Post the receipt
+      description: |-
+        Needs `stock.receive`. Accepted goods enter the warehouse, rejected goods its quarantine location, and the order counts what was accepted.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), over_receipt (422), idempotency_key_missing (400), idempotency_key_reused (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepRequest'
+      responses:
+        '200':
+          description: The posted receipt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReceipt'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/goods-receipts/{id}/cancel:
+    post:
+      operationId: cancelGoodsReceipt
+      tags: [purchasing]
+      summary: Cancel the receipt
+      description: |-
+        A draft needs `stock.receive`; a posted receipt needs `purchase.approve`, and its goods must still be there.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), insufficient_stock (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The cancelled receipt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReceipt'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     Page:
@@ -2605,7 +2783,22 @@ components:
     DocumentAction:
       type: string
       enum:
-        [create, open, enter, edit, submit, approve, reject, dispatch, receive, close, auto_approve, cancel]
+        [
+          create,
+          open,
+          enter,
+          edit,
+          submit,
+          approve,
+          reject,
+          dispatch,
+          receive,
+          take_back,
+          post,
+          close,
+          auto_approve,
+          cancel,
+        ]
     DocumentHistoryEntry:
       type: object
       required: [id, at, actor, action, reason, changes]
@@ -3235,6 +3428,212 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PurchaseOrderSummary'
+        total:
+          type: integer
+    GoodsReceiptStatus:
+      type: string
+      enum: [draft, posted, cancelled]
+    GoodsReceiptAction:
+      type: string
+      enum: [edit, post, cancel]
+    GoodsReceiptAllowedAction:
+      type: object
+      required: [action, allowed]
+      properties:
+        action:
+          $ref: '#/components/schemas/GoodsReceiptAction'
+        allowed:
+          type: boolean
+        reason:
+          type: string
+    GoodsReceiptRequestLine:
+      type: object
+      required: [product_id, accepted, rejected]
+      properties:
+        product_id:
+          type: string
+          minLength: 1
+        accepted:
+          type: integer
+          description: In base units.
+          minimum: 0
+          maximum: 10000000
+        rejected:
+          type: integer
+          description: In base units.
+          minimum: 0
+          maximum: 10000000
+    GoodsReceiptRequest:
+      type: object
+      required: [order_id, delivery_note, note, lines]
+      properties:
+        order_id:
+          type: string
+          minLength: 1
+        delivery_note:
+          type: [string, 'null']
+          description: The number of the delivery note of the supplier.
+          maxLength: 50
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/GoodsReceiptRequestLine'
+    UpdateGoodsReceiptRequest:
+      type: object
+      required: [version, delivery_note, note, lines]
+      properties:
+        version:
+          type: integer
+        delivery_note:
+          type: [string, 'null']
+          description: The number of the delivery note of the supplier.
+          maxLength: 50
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/GoodsReceiptRequestLine'
+    GoodsReceiptLine:
+      type: object
+      required: [product, ordered, open, accepted, rejected]
+      properties:
+        product:
+          $ref: '#/components/schemas/StockProduct'
+        ordered:
+          type: integer
+        open:
+          type: integer
+          description: Still to receive on the order now.
+        accepted:
+          type: integer
+        rejected:
+          type: integer
+        value:
+          type: integer
+          description: Cost of the accepted goods, in dong. Only once posted, with `product.cost`.
+    GoodsReceiptSummary:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          order,
+          supplier,
+          warehouse,
+          delivery_note,
+          created_by,
+          created_at,
+          posted_at,
+          line_count,
+        ]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/GoodsReceiptStatus'
+        order:
+          description: Its name is the number of the order.
+          $ref: '#/components/schemas/NamedReference'
+        supplier:
+          $ref: '#/components/schemas/NamedReference'
+        warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        delivery_note:
+          type: [string, 'null']
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        posted_at:
+          type: [string, 'null']
+          format: date-time
+        line_count:
+          type: integer
+    GoodsReceipt:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          order,
+          supplier,
+          warehouse,
+          delivery_note,
+          created_by,
+          created_at,
+          posted_at,
+          line_count,
+          version,
+          note,
+          lines,
+          history,
+          allowed_actions,
+        ]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/GoodsReceiptStatus'
+        order:
+          description: Its name is the number of the order.
+          $ref: '#/components/schemas/NamedReference'
+        supplier:
+          $ref: '#/components/schemas/NamedReference'
+        warehouse:
+          $ref: '#/components/schemas/NamedReference'
+        delivery_note:
+          type: [string, 'null']
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        posted_at:
+          type: [string, 'null']
+          format: date-time
+        line_count:
+          type: integer
+        version:
+          type: integer
+        note:
+          type: [string, 'null']
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/GoodsReceiptLine'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentHistoryEntry'
+        allowed_actions:
+          type: array
+          description: What this user may do now. The screen shows these and decides nothing itself.
+          items:
+            $ref: '#/components/schemas/GoodsReceiptAllowedAction'
+    GoodsReceiptPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GoodsReceiptSummary'
         total:
           type: integer
     CreatePartnerRequest:

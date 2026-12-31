@@ -51,9 +51,12 @@ Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `pa
 `draft → posted → cancelled` ([purchase receipt](https://docs.frappe.io/erpnext/purchase-receipt))
 
 - Made from an approved purchase order. One order can have many receipts.
-- Each line records accepted and rejected quantity. Accepted goods enter the chosen warehouse; rejected goods enter its quarantine location and cannot be sold.
+- Each line records accepted and rejected quantity. Accepted goods enter the warehouse of the order; rejected goods enter its quarantine location and cannot be sold.
 - Accepted plus rejected cannot exceed the quantity still open. **Decision:** no over-receipt tolerance.
-- Only accepted goods count as received on the order.
+- Only accepted goods count as received on the order. Rejected goods stay expected, so the supplier can bring them again.
+- **Decision:** quantities are in base units. Accepted goods cost the order price after discount, before VAT; uneven receipts of one line add up to exactly its amount.
+- **Decision:** rejected goods have no value, because the company does not owe for them. They stay in the quarantine location: returning them to the supplier is not in v1.
+- **Decision:** warehouse staff write and post a receipt and may cancel their draft; a posted receipt is cancelled by someone who may approve purchases.
 - Records the supplier's delivery note number.
 - Cancelling is refused if stock would fall below zero or below what is reserved.
 
