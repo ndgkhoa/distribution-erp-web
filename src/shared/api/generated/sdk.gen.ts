@@ -40,9 +40,9 @@ export const createSession = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
- * Exchange the refresh token for new tokens
+ * Get a new access token with the refresh token
  *
- * Each refresh token works once.
+ * The refresh token stays the same until the session ends, so every tab can use it; each use extends it.
  *
  * Error codes: unauthenticated (401).
  */
