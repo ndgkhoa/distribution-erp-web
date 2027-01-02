@@ -31,7 +31,7 @@ Bruno sends real HTTP and cannot reach a Service Worker, so the same handlers al
 
 ## Deployment
 - The demo is static files built with `VITE_API_MODE=mock`; its data lives in the visitor's browser. Without the variable the app calls a real API, so a forgotten setting can never ship the mock.
-- The `deploy` job in CI puts every pull request merged into `main` on https://distribution-erp.ndgkhoa.workers.dev once all other jobs pass: `bun run build:demo`, then `bun run deploy`. Its tokens are GitHub secrets. `cloudflare.config.ts` sends unknown paths to the app; `public/_headers` sets caching and security headers.
+- The `deploy` job in CI puts every pull request merged into `main` on https://distribution-erp.ndgkhoa.workers.dev once all other jobs pass: `bun run build:demo`, then `bun run deploy`. Its tokens are GitHub secrets. `cloudflare.config.ts` sends unknown paths to the app; `public/_headers` sets caching and security headers. The preview server sends the same security headers, so every browser test runs under the security policy. Scripts come only from the site itself, without `eval`, so Zod runs `jitless`. Inline styles are allowed because Reka UI and VueUse insert them.
 - Sentry reports errors only when `VITE_SENTRY_DSN` is set, so only on the demo. `src/app/error-monitoring.ts` leaves out whatever could hold business or personal data: component props, clicks, console output, headers, bodies, query strings, IP addresses. CI uploads the source maps to Sentry and deletes them before deploying.
 - `index.html` and `mockServiceWorker.js` are never cached; hashed assets are cached for a year.
 

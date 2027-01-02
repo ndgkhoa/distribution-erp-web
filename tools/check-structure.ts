@@ -42,7 +42,7 @@ const ALLOWED_PATHS = [
   `bruno/environments/${NAME}\\.yml`,
   `bruno/${AREA}/(?:folder|[a-z]+(?: [a-z0-9]+)+)\\.yml`,
   `e2e/${NAME}\\.spec\\.ts`,
-  'tools/(?:areas|check-structure|plan-status)\\.ts',
+  'tools/(?:areas|check-structure|plan-status|read-security-headers)\\.ts',
   'tools/eslint/(?:local-rules(?:\\.test)?|(?:typescript|vue|architecture)-config)\\.js',
 ].map((pattern) => new RegExp(`^${pattern}$`))
 

@@ -6,6 +6,8 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vitest/config'
 import vueRouter from 'vue-router/vite'
 
+import { readSecurityHeaders } from './tools/read-security-headers.ts'
+
 export default defineConfig({
   plugins: [
     vueRouter({ routesFolder: 'src/pages', dts: 'src/route-map.d.ts', caseSensitive: true }),
@@ -24,6 +26,7 @@ export default defineConfig({
   server: {
     proxy: { '/v1': 'http://localhost:9090' },
   },
+  preview: { headers: readSecurityHeaders() },
   test: {
     coverage: {
       include: ['src/**', 'kernel/**', 'mock-api/**'],
