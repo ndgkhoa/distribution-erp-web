@@ -20,6 +20,7 @@ One kind of file, one shape, from the first to the last. Before writing a file, 
 | Choosing from a long list | `SearchPicker`: the feature loads the options for what is typed | `src/features/inventory/components/stock-transfer-line-fields.vue` |
 | Number typed in a table | `NumberCell`, which groups digits when left | `src/features/purchasing/components/purchase-order-line-row.vue` |
 | Printed paper | `PrintButton` around a sheet; `PrintLine`, `PrintSignatures` | `src/features/purchasing/components/goods-receipt-voucher.vue` |
+| Form that edits a document | the document goes through `useFirstLoaded`, so the form opens with the newest version, saves that version and never overwrites a later one | `src/features/purchasing/components/edit-purchase-order.vue` |
 | Long form that must not be lost | `LeaveGuard` | `src/features/purchasing/components/purchase-order-form.vue` |
 | Step of a document that needs a reason | `ReasonDialog` | `src/features/inventory/components/stock-transfer-actions.vue` |
 | Page of a document | Header with the steps from `allowed_actions`, facts, lines, `DocumentHistory` | `src/features/inventory/components/stock-transfer-details.vue` |

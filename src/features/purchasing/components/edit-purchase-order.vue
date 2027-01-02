@@ -8,12 +8,14 @@ import { usePurchaseOrder } from '@/features/purchasing/composables/use-purchase
 import { usePurchaseOrderUpdate } from '@/features/purchasing/composables/use-purchase-order-changes'
 import type { PurchaseOrderRequest } from '@/shared/api/generated/types.gen'
 import QueryState from '@/shared/components/query-state.vue'
+import { useFirstLoaded } from '@/shared/composables/use-first-loaded'
 
 const props = defineProps<{ orderId: string }>()
 
 const { t } = useI18n()
 const router = useRouter()
-const { data: order, isPending: isLoading, error: orderError, refetch } = usePurchaseOrder(props.orderId)
+const { data, isFetching, error: orderError, refetch } = usePurchaseOrder(props.orderId)
+const order = useFirstLoaded({ data, isFetching })
 const { mutateAsync: updateOrder, isPending, isSuccess, error } = usePurchaseOrderUpdate(props.orderId)
 
 async function save(version: number, request: PurchaseOrderRequest): Promise<void> {
@@ -29,7 +31,7 @@ async function showOrder(): Promise<void> {
 </script>
 
 <template>
-  <QueryState :is-loading="isLoading" :error="orderError" @retry="refetch">
+  <QueryState :is-loading="!order && !orderError" :error="orderError" @retry="refetch">
     <PurchaseOrderForm
       v-if="order"
       :order="order"
