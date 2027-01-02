@@ -8,6 +8,7 @@ import { StockTransferService } from '#mock-api/inventory/stock-transfer-service
 import { PartnerService } from '#mock-api/partners/partner-service.ts'
 import { GoodsReceiptService } from '#mock-api/purchasing/goods-receipt-service.ts'
 import { PurchaseOrderService } from '#mock-api/purchasing/purchase-order-service.ts'
+import { PaymentService } from '#mock-api/receivables/payment-service.ts'
 import { DeliveryService } from '#mock-api/sales/delivery-service.ts'
 import { SalesOrderService } from '#mock-api/sales/sales-order-service.ts'
 
@@ -73,6 +74,7 @@ function createOrderSources(database: Database, clock: Clock): SearchSource[] {
   const receipts = new GoodsReceiptService(database, clock)
   const sales = new SalesOrderService(database, clock)
   const deliveries = new DeliveryService(database, clock)
+  const payments = new PaymentService(database, clock)
   return [
     {
       kind: 'purchase_order',
@@ -103,6 +105,14 @@ function createOrderSources(database: Database, clock: Clock): SearchSource[] {
       anyOf: ['sale.read'],
       find: async (actor, q) => {
         const { items } = await deliveries.list(actor, { ...FIRST_PAGE, q })
+        return items.map(({ id, number, customer }) => ({ id, title: number, detail: customer.name }))
+      },
+    },
+    {
+      kind: 'payment',
+      anyOf: ['payment.read'],
+      find: async (actor, q) => {
+        const { items } = await payments.list(actor, { ...FIRST_PAGE, q })
         return items.map(({ id, number, customer }) => ({ id, title: number, detail: customer.name }))
       },
     },

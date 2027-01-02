@@ -1,6 +1,6 @@
 # Screens and features
 
-The owner agreed to all thirty on 2026-12-31.
+The owner agreed to the first thirty on 2026-12-31 and to the payments on 2027-01-02.
 
 | # | Screen | Route |
 |---|---|---|
@@ -34,6 +34,9 @@ The owner agreed to all thirty on 2026-12-31.
 | 28 | Stock transfer form | `/stock/transfers/new` |
 | 29 | Stock transfer detail | `/stock/transfers/[id]` |
 | 30 | Settings | `/settings` |
+| 31 | Payments | `/payments` |
+| 32 | Payment form | `/payments/new`, `/payments/[id]/allocations` |
+| 33 | Payment detail and print | `/payments/[id]` |
 
 Why 21 to 30 exist: receipts and deliveries are legal vouchers that staff look up, print and cancel, so a form alone is not enough; a count needs approval; two warehouses need transfers; warehouses, categories, units, VAT rates and limits have to be maintained somewhere.
 
@@ -48,6 +51,8 @@ Why 21 to 30 exist: receipts and deliveries are legal vouchers that staff look u
 - **Order detail:** status, progress, lines with ordered, done and open quantities, linked documents, history, actions from `allowed_actions`, print.
 - **Receipt and delivery forms:** prefilled with the open quantity of the order.
 - **Partners:** customers and suppliers, tax code, addresses, payment terms, order history. A partner with orders is deactivated, never deleted.
+- **Payment form:** the open debts of the customer, the amount spread over them by due date; each line can be changed.
+- **Partner detail of a customer:** also what is owed, when it is due and the prepayment left.
 - **Users:** role, warehouses, lock. Nobody can lock or demote themselves.
 - **Search:** `Ctrl+K` or `⌘K` from any screen, over products, partners and documents; at most five of each kind, only what this user may open; `Enter` opens the first.
 - **Everywhere:** vi and en, light and dark.

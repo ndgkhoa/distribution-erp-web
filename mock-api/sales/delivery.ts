@@ -36,7 +36,13 @@ export interface DeliveryProps extends DeliveryOrigin, Omit<DeliveryContent, 'li
   readonly status: DeliveryStatus
   readonly postedAt: string | null
   readonly cancelledAt: string | null
+  readonly debt: Debt | null
   readonly lines: readonly DeliveryLine[]
+}
+
+interface Debt {
+  readonly amount: number
+  readonly dueOn: string
 }
 
 interface DeliveryTurnover {
@@ -44,10 +50,15 @@ interface DeliveryTurnover {
   readonly sign: number
 }
 
-interface PostedFigures {
+interface PostedLine {
   readonly requestedQty: number
   readonly value: number
   readonly revenue: number
+}
+
+interface PostedFigures {
+  readonly lines: ReadonlyMap<string, PostedLine>
+  readonly debt: Debt
 }
 
 const TRANSITIONS: Transitions<DeliveryStatus> = {
@@ -72,6 +83,7 @@ export class Delivery {
       status: 'draft',
       postedAt: null,
       cancelledAt: null,
+      debt: null,
     })
   }
 
@@ -94,10 +106,10 @@ export class Delivery {
     ]
   }
 
-  post(figures: ReadonlyMap<string, PostedFigures>, postedAt: string): void {
+  post({ lines: posted, debt }: PostedFigures, postedAt: string): void {
     this.moveTo('posted')
-    const lines = this.props.lines.map((line) => ({ ...line, ...figures.get(line.productId) }))
-    this.change({ lines, postedAt })
+    const lines = this.props.lines.map((line) => ({ ...line, ...posted.get(line.productId) }))
+    this.change({ lines, debt, postedAt })
   }
 
   cancel(cancelledAt: string): void {

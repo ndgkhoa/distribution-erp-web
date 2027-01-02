@@ -5,6 +5,7 @@ import { problems, validation } from '@/shared/i18n/locales/vi/errors'
 import { history } from '@/shared/i18n/locales/vi/history'
 import { orders } from '@/shared/i18n/locales/vi/orders'
 import { partners } from '@/shared/i18n/locales/vi/partners'
+import { payments } from '@/shared/i18n/locales/vi/payments'
 import { prints } from '@/shared/i18n/locales/vi/prints'
 import { products } from '@/shared/i18n/locales/vi/products'
 import { receipts } from '@/shared/i18n/locales/vi/receipts'
@@ -27,6 +28,7 @@ export const vi = {
       purchasing: 'Mua hàng',
       inventory: 'Kho',
       sales: 'Bán hàng',
+      receivables: 'Công nợ',
       catalog: 'Danh mục',
       administration: 'Quản trị',
     },
@@ -40,6 +42,7 @@ export const vi = {
       counts: 'Kiểm kê',
       salesOrders: 'Đơn bán hàng',
       deliveries: 'Phiếu xuất kho',
+      payments: 'Phiếu thu',
       products: 'Sản phẩm',
       partners: 'Đối tác',
       users: 'Người dùng',
@@ -158,6 +161,7 @@ export const vi = {
   receipts,
   sales,
   deliveries,
+  payments,
   prints,
   print: 'In',
   transfers,
@@ -169,6 +173,7 @@ export const vi = {
   roles: {
     admin: 'Quản trị',
     manager: 'Quản lý',
+    accountant: 'Kế toán',
     buyer: 'Mua hàng',
     warehouse: 'Nhân viên kho',
     sales: 'Bán hàng',

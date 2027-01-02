@@ -13,6 +13,7 @@ import type { StockTransferProps } from '#mock-api/inventory/stock-transfer.ts'
 import type { PartnerRecord } from '#mock-api/partners/partner-record.ts'
 import type { GoodsReceiptProps } from '#mock-api/purchasing/goods-receipt.ts'
 import type { PurchaseOrderProps } from '#mock-api/purchasing/purchase-order.ts'
+import type { PaymentProps } from '#mock-api/receivables/payment.ts'
 import type { DeliveryProps } from '#mock-api/sales/delivery.ts'
 import type { SalesOrderProps } from '#mock-api/sales/sales-order.ts'
 import type { CompanySettingsRecord } from '#mock-api/settings/company-settings-record.ts'
@@ -20,7 +21,7 @@ import type { ReferenceRecord } from '#mock-api/settings/reference-record.ts'
 import type { VatCategoryRecord, VatRateRecord } from '#mock-api/settings/vat-record.ts'
 import type { WarehouseRecord } from '#mock-api/settings/warehouse-record.ts'
 
-const SCHEMA_VERSION = 18
+const SCHEMA_VERSION = 19
 
 export class Database {
   readonly users: Table<UserRecord, string>
@@ -42,6 +43,7 @@ export class Database {
   readonly goodsReceipts: Table<GoodsReceiptProps, string>
   readonly deliveries: Table<DeliveryProps, string>
   readonly salesOrders: Table<SalesOrderProps, string>
+  readonly payments: Table<PaymentProps, string>
   readonly sequences: Table<DocumentSequence, string>
   readonly idempotency: Table<IdempotencyRecord, string>
   readonly history: EntityTable<HistoryRecord, 'id'>
@@ -70,7 +72,8 @@ export class Database {
         purchaseOrders: 'id, &number',
         goodsReceipts: 'id, &number, orderId',
         salesOrders: 'id, &number',
-        deliveries: 'id, &number, orderId',
+        deliveries: 'id, &number, orderId, customerId',
+        payments: 'id, &number, customerId',
         sequences: 'id',
         idempotency: 'id',
         history: '++id, documentId',
@@ -97,6 +100,7 @@ export class Database {
     this.goodsReceipts = this.dexie.table('goodsReceipts')
     this.deliveries = this.dexie.table('deliveries')
     this.salesOrders = this.dexie.table('salesOrders')
+    this.payments = this.dexie.table('payments')
     this.sequences = this.dexie.table('sequences')
     this.idempotency = this.dexie.table('idempotency')
     this.history = this.dexie.table('history')

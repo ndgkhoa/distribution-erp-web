@@ -124,6 +124,34 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/payments/': RouteRecordInfo<
+      '/payments/',
+      '/payments',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/payments/[id]/': RouteRecordInfo<
+      '/payments/[id]/',
+      '/payments/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/payments/[id]/allocations': RouteRecordInfo<
+      '/payments/[id]/allocations',
+      '/payments/:id/allocations',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/payments/new': RouteRecordInfo<
+      '/payments/new',
+      '/payments/new',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/products/': RouteRecordInfo<
       '/products/',
       '/products',
@@ -425,6 +453,38 @@ declare module 'vue-router/auto-routes' {
     'src/pages/partners/new.vue': {
       routes:
         | '/partners/new'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/payments/index.vue': {
+      routes:
+        | '/payments/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/payments/[id]/index.vue': {
+      routes:
+        | '/payments/[id]/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/payments/[id]/allocations.vue': {
+      routes:
+        | '/payments/[id]/allocations'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/payments/new.vue': {
+      routes:
+        | '/payments/new'
       views:
         | never
       pathParamNames:

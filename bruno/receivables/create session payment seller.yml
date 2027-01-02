@@ -1,0 +1,29 @@
+info:
+  name: create session payment seller
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/sessions'
+  body:
+    type: json
+    data: |-
+      {
+        "email": "sales@erp.example",
+        "password": "{{samplePassword}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("paymentSellerToken", res.body.access_token);
+    - type: tests
+      code: |-
+        test("signs in a salesperson", function() {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true

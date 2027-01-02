@@ -14,6 +14,7 @@ export const search: Messages['search'] = {
     goods_receipt: 'Goods receipts',
     sales_order: 'Sales orders',
     delivery: 'Deliveries',
+    payment: 'Payment',
     stock_transfer: 'Stock transfers',
     stock_count: 'Stock counts',
   },

@@ -1,0 +1,34 @@
+info:
+  name: cancel payment
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/payments/:id/cancel'
+  params:
+    - name: id
+      value: '{{paymentId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": {{paymentVersion}},
+        "reason": "Entered twice"
+      }
+  auth:
+    type: bearer
+    token: '{{paymentManagerToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("gives the debt back", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("cancelled");
+        });
+
+settings:
+  encodeUrl: true

@@ -1,0 +1,33 @@
+info:
+  name: cancel payment without permission
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/payments/:id/cancel'
+  params:
+    - name: id
+      value: '{{paymentId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": {{paymentVersion}},
+        "reason": "Entered twice"
+      }
+  auth:
+    type: bearer
+    token: '{{accountantToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("leaves cancelling to a manager", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

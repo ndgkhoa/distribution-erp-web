@@ -1,0 +1,33 @@
+info:
+  name: cancel payment twice
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/payments/:id/cancel'
+  params:
+    - name: id
+      value: '{{paymentId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": {{paymentVersion}},
+        "reason": "Entered twice"
+      }
+  auth:
+    type: bearer
+    token: '{{paymentManagerToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("refuses the old version", function() {
+          expect(res.status).to.equal(409);
+        });
+
+settings:
+  encodeUrl: true

@@ -5,6 +5,8 @@ import {
   getDeliveryQueryKey,
   getSalesOrderQueryKey,
   listDeliveriesQueryKey,
+  listOpenDebtsQueryKey,
+  listPaymentsQueryKey,
   listSalesOrdersQueryKey,
   listStockMovementsQueryKey,
   listStockQueryKey,
@@ -39,6 +41,8 @@ function useRefresh(): (delivery: Delivery) => Promise<void> {
         listSalesOrdersQueryKey(),
         listStockQueryKey(),
         listStockMovementsQueryKey(),
+        listPaymentsQueryKey(),
+        listOpenDebtsQueryKey({ path: { id: delivery.customer.id } }),
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
     )
   }

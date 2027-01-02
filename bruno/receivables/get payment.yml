@@ -1,0 +1,27 @@
+info:
+  name: get payment
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/payments/:id'
+  params:
+    - name: id
+      value: '{{paymentId}}'
+      type: path
+  auth:
+    type: bearer
+    token: '{{accountantToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("tells its history", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.history.map(({ action }) => action)).to.deep.equal(["create", "reallocate"]);
+        });
+
+settings:
+  encodeUrl: true

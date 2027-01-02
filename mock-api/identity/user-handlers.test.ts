@@ -56,9 +56,9 @@ describe('GET /v1/users', () => {
   it('gives one page and the total', async () => {
     const pages = await Promise.all([1, 2, 3].map((page) => list(`sort=email&page_size=3&page=${page}`)))
 
-    expect(pages.map(({ items }) => items.length)).toEqual([3, 3, 1])
-    expect(new Set(pages.flatMap(({ items }) => items.map(({ id }) => id))).size).toBe(7)
-    expect(pages.map(({ total }) => total)).toEqual([7, 7, 7])
+    expect(pages.map(({ items }) => items.length)).toEqual([3, 3, 2])
+    expect(new Set(pages.flatMap(({ items }) => items.map(({ id }) => id))).size).toBe(8)
+    expect(pages.map(({ total }) => total)).toEqual([8, 8, 8])
   })
 
   it.each(['page=0', 'page=x', 'page_size=101', 'sort=password', 'role=owner'])(

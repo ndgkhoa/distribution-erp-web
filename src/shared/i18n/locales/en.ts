@@ -5,6 +5,7 @@ import { problems, validation } from '@/shared/i18n/locales/en/errors'
 import { history } from '@/shared/i18n/locales/en/history'
 import { orders } from '@/shared/i18n/locales/en/orders'
 import { partners } from '@/shared/i18n/locales/en/partners'
+import { payments } from '@/shared/i18n/locales/en/payments'
 import { products } from '@/shared/i18n/locales/en/products'
 import { receipts } from '@/shared/i18n/locales/en/receipts'
 import { sales } from '@/shared/i18n/locales/en/sales'
@@ -28,6 +29,7 @@ export const en: Messages = {
       purchasing: 'Purchasing',
       inventory: 'Inventory',
       sales: 'Sales',
+      receivables: 'Receivables',
       catalog: 'Catalogue',
       administration: 'Administration',
     },
@@ -41,6 +43,7 @@ export const en: Messages = {
       counts: 'Stock counts',
       salesOrders: 'Sales orders',
       deliveries: 'Deliveries',
+      payments: 'Payments',
       products: 'Products',
       partners: 'Partners',
       users: 'Users',
@@ -159,6 +162,7 @@ export const en: Messages = {
   receipts,
   sales,
   deliveries,
+  payments,
   prints,
   print: 'Print',
   transfers,
@@ -170,6 +174,7 @@ export const en: Messages = {
   roles: {
     admin: 'Administrator',
     manager: 'Manager',
+    accountant: 'Accountant',
     buyer: 'Buyer',
     warehouse: 'Warehouse staff',
     sales: 'Sales',

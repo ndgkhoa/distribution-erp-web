@@ -39,6 +39,9 @@ export const problems = {
   invalid_amount: 'Số tiền vượt quá mức hệ thống tính được.',
   over_delivery: 'Số giao vượt quá phần đơn còn phải giao. Hãy tải lại trang để xem số mới.',
   delivery_has_no_goods: 'Phiếu chưa có hàng nào.',
+  over_allocation: 'Số tiền trả vượt quá khoản còn nợ. Hãy tải lại trang để xem số mới.',
+  allocated_above_payment: 'Tổng tiền trả cho các phiếu lớn hơn số tiền đã thu.',
+  delivery_repeated: 'Mỗi phiếu xuất chỉ có một dòng.',
   over_receipt: 'Số nhận vượt quá phần đơn còn chờ. Hãy tải lại trang để xem số mới.',
   receipt_has_no_goods: 'Phiếu chưa có hàng nào.',
   line_not_found: 'Có sản phẩm không nằm trong đơn.',
@@ -71,6 +74,8 @@ export const validation = {
   conversion_in_use: 'Đơn vị này đã có trong đơn hàng nên không sửa được số lượng quy đổi',
   discount_above_limit: 'Chiết khấu vượt mức được phép. Hãy nhờ quản lý sửa đơn.',
   over_open: 'Vượt số còn chờ',
+  over_debt: 'Vượt số còn nợ',
+  above_payment: 'Tổng tiền trả cho các phiếu lớn hơn số tiền thu',
   goods_required: 'Nhập số lượng cho ít nhất một sản phẩm',
   unit_in_use: 'Sản phẩm đã có trong sổ kho nên không đổi được đơn vị cơ bản',
 }

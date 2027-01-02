@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  Banknote,
   Building2,
   ClipboardList,
   LayoutDashboard,
@@ -59,6 +60,10 @@ const MAIN_MENU: readonly MenuGroup[] = [
       { key: 'salesOrders', path: '/sales-orders', icon: ReceiptText, anyOf: ['sale.read'] },
       { key: 'deliveries', path: '/deliveries', icon: Truck, anyOf: ['sale.read'] },
     ],
+  },
+  {
+    key: 'receivables',
+    items: [{ key: 'payments', path: '/payments', icon: Banknote, anyOf: ['payment.read'] }],
   },
   {
     key: 'catalog',

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   ArrowLeftRight,
+  Banknote,
   Building2,
   ClipboardList,
   Package,
@@ -27,6 +28,7 @@ const KINDS: Readonly<Record<SearchKind, { readonly icon: Component; readonly pa
   goods_receipt: { icon: PackageCheck, path: '/receipts' },
   sales_order: { icon: ReceiptText, path: '/sales-orders' },
   delivery: { icon: Truck, path: '/deliveries' },
+  payment: { icon: Banknote, path: '/payments' },
   stock_transfer: { icon: ArrowLeftRight, path: '/stock/transfers' },
   stock_count: { icon: ClipboardList, path: '/stock/counts' },
 }

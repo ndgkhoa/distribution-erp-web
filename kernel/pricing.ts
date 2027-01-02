@@ -32,10 +32,19 @@ export function priceLine({ quantity, unitPrice, discountPercent }: PricedLine):
   return Money.vnd(unitPrice).times(paidShare.times(quantity))
 }
 
+interface TaxedAmount {
+  readonly net: Money
+  readonly vatPercent: number
+}
+
 export function totalOrder(lines: readonly TaxedLine[]): OrderTotals {
-  const percents = [...new Set(lines.map(({ vatPercent }) => vatPercent))].toSorted((a, b) => a - b)
+  return totalWithVat(lines.map((line) => ({ net: priceLine(line), vatPercent: line.vatPercent })))
+}
+
+export function totalWithVat(amounts: readonly TaxedAmount[]): OrderTotals {
+  const percents = [...new Set(amounts.map(({ vatPercent }) => vatPercent))].toSorted((a, b) => a - b)
   const vatByRate = percents.map((percent) => {
-    const base = sum(lines.filter(({ vatPercent }) => vatPercent === percent).map(priceLine))
+    const base = sum(amounts.filter(({ vatPercent }) => vatPercent === percent).map(({ net }) => net))
     return { percent, base, vat: base.times(new Big(percent).div(PERCENT)) }
   })
   const net = sum(vatByRate.map(({ base }) => base))

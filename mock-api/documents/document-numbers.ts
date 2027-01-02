@@ -1,6 +1,6 @@
 import type { Database } from '#mock-api/database.ts'
 
-export type DocumentPrefix = 'PO' | 'GR' | 'SO' | 'DO' | 'TF' | 'SC'
+export type DocumentPrefix = 'PO' | 'GR' | 'SO' | 'DO' | 'PM' | 'TF' | 'SC'
 
 export interface DocumentSequence {
   readonly id: string

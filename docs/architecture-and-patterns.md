@@ -6,7 +6,7 @@
 api/openapi.yaml          contract, the source of truth
 kernel/                   pure TypeScript used by both sides: Money, pricing, state machine, DomainError
 mock-api/                 the API implementation behind MSW
-  <area>/                 purchasing, sales, inventory, catalog, partners, identity
+  <area>/                 purchasing, sales, receivables, inventory, catalog, partners, identity
     *.ts                  domain classes and policies
     *-service.ts          application service: one method per use case, one transaction
     *-repository.ts       Dexie access
@@ -43,7 +43,7 @@ Dependencies point one way, and `eslint-plugin-boundaries` enforces it:
 | Vue components, composables, stores | Functions | Vue [no longer recommends the Class API](https://vuejs.org/guide/extras/composition-api-faq.html#relationship-with-class-api) |
 | Formatting, mapping, column definitions | Functions and data | There is no state to protect; Google's guide forbids [classes used as containers of static methods](https://google.github.io/styleguide/tsguide.html) |
 
-**Aggregates are for documents only:** purchase order, receipt, sales order, delivery, transfer, count. They have states and rules to protect. Products, partners, users and settings are plain records: a service validates and saves them, with no class of their own.
+**Aggregates are for documents only:** purchase order, receipt, sales order, delivery, payment, transfer, count. They have states and rules to protect. Products, partners, users and settings are plain records: a service validates and saves them, with no class of their own.
 
 A normal frontend repository has no domain classes; the backend owns them. `mock-api/` has them because there is no backend yet, and stock and approval must really work. It is the draft of `distribution-erp-api`.
 

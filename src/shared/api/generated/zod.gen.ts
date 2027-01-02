@@ -115,6 +115,7 @@ export const zWarehouseSummary = z.object({
 export const zRole = z.enum([
     'admin',
     'manager',
+    'accountant',
     'buyer',
     'warehouse',
     'sales'
@@ -360,7 +361,8 @@ export const zDocumentHistoryChange = z.object({
         'unit_price',
         'discount_percent',
         'vat_percent',
-        'reason'
+        'reason',
+        'amount'
     ]).optional(),
     from: z.string().nullable(),
     to: z.string().nullable()
@@ -383,6 +385,9 @@ export const zDocumentAction = z.enum([
     'confirm',
     'deliver',
     'undo_delivery',
+    'reallocate',
+    'use_credit',
+    'release_credit',
     'close',
     'auto_approve',
     'cancel'
@@ -740,6 +745,111 @@ export const zDeliverySummary = z.object({
     cost: z.int().optional()
 });
 
+export const zDeliveryPage = z.object({
+    items: z.array(zDeliverySummary),
+    total: z.int(),
+    revenue: z.int(),
+    cost: z.int().optional()
+});
+
+export const zPaymentMethod = z.enum(['cash', 'transfer']);
+
+export const zPaymentStatus = z.enum(['posted', 'cancelled']);
+
+export const zPaymentAction = z.enum(['reallocate', 'cancel']);
+
+export const zPaymentAllowedAction = z.object({
+    action: zPaymentAction,
+    allowed: z.boolean(),
+    reason: z.string().optional()
+});
+
+export const zPaymentAllocationRequest = z.object({
+    delivery_id: z.string().min(1),
+    amount: z.int().gte(0).lte(1000000000000)
+});
+
+export const zPaymentRequest = z.object({
+    customer_id: z.string().min(1),
+    method: zPaymentMethod,
+    amount: z.int().gte(1).lte(1000000000000),
+    payer: z.string().max(100).nullable(),
+    bank_reference: z.string().max(50).nullable(),
+    note: z.string().max(500).nullable(),
+    allocations: z.array(zPaymentAllocationRequest).max(200).optional()
+});
+
+export const zReallocatePaymentRequest = z.object({
+    version: z.int().gte(1),
+    allocations: z.array(zPaymentAllocationRequest).max(200)
+});
+
+export const zOpenDebt = z.object({
+    delivery: zNamedReference,
+    due_on: z.iso.date(),
+    amount: z.int(),
+    paid: z.int(),
+    open: z.int()
+});
+
+export const zOpenDebts = z.object({
+    items: z.array(zOpenDebt),
+    prepaid: z.int()
+});
+
+export const zPaymentAllocation = z.object({
+    delivery: zNamedReference,
+    due_on: z.iso.date().nullable(),
+    open: z.int(),
+    amount: z.int()
+});
+
+export const zPaymentSummary = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zPaymentStatus,
+    customer: zNamedReference,
+    method: zPaymentMethod,
+    amount: z.int(),
+    prepaid: z.int(),
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    cancelled_at: z.iso.datetime().nullable()
+});
+
+export const zPayment = z.object({
+    id: z.string(),
+    number: z.string(),
+    status: zPaymentStatus,
+    customer: zNamedReference,
+    method: zPaymentMethod,
+    amount: z.int(),
+    prepaid: z.int(),
+    created_by: zNamedReference,
+    created_at: z.iso.datetime(),
+    cancelled_at: z.iso.datetime().nullable(),
+    customer_address: z.string(),
+    payer: z.string().nullable(),
+    bank_reference: z.string().nullable(),
+    note: z.string().nullable(),
+    version: z.int(),
+    allocations: z.array(zPaymentAllocation),
+    history: z.array(zDocumentHistoryEntry),
+    allowed_actions: z.array(zPaymentAllowedAction)
+});
+
+export const zPaymentPage = z.object({
+    items: z.array(zPaymentSummary),
+    total: z.int(),
+    amount: z.int()
+});
+
+export const zDeliveryDebt = z.object({
+    amount: z.int(),
+    paid: z.int(),
+    due_on: z.iso.date()
+});
+
 export const zDelivery = z.object({
     id: z.string(),
     number: z.string(),
@@ -757,18 +867,12 @@ export const zDelivery = z.object({
     revenue: z.int().optional(),
     cost: z.int().optional(),
     delivery_address: z.string(),
+    debt: zDeliveryDebt.optional(),
     version: z.int(),
     note: z.string().nullable(),
     lines: z.array(zDeliveryLine),
     history: z.array(zDocumentHistoryEntry),
     allowed_actions: z.array(zDeliveryAllowedAction)
-});
-
-export const zDeliveryPage = z.object({
-    items: z.array(zDeliverySummary),
-    total: z.int(),
-    revenue: z.int(),
-    cost: z.int().optional()
 });
 
 export const zPeriodFigures = z.object({
@@ -815,6 +919,7 @@ export const zSearchKind = z.enum([
     'goods_receipt',
     'sales_order',
     'delivery',
+    'payment',
     'stock_transfer',
     'stock_count'
 ]);
@@ -1073,6 +1178,10 @@ export const zPermission = z.enum([
     'sale.read',
     'sale.create',
     'sale.override',
+    'receivable.read',
+    'payment.read',
+    'payment.record',
+    'payment.cancel',
     'stock.read',
     'stock.receive',
     'stock.ship',
@@ -2126,6 +2235,87 @@ export const zCancelDeliveryPath = z.object({
  * The cancelled delivery.
  */
 export const zCancelDeliveryResponse = zDelivery;
+
+export const zListOpenDebtsPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The debts that are not fully paid.
+ */
+export const zListOpenDebtsResponse = zOpenDebts;
+
+export const zListPaymentsQuery = z.object({
+    q: z.string().max(100).optional(),
+    customer_id: z.string().optional(),
+    method: zPaymentMethod.optional(),
+    status: zPaymentStatus.optional(),
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of payments.
+ */
+export const zListPaymentsResponse = zPaymentPage;
+
+export const zCreatePaymentBody = zPaymentRequest;
+
+export const zCreatePaymentHeaders = z.object({
+    'Idempotency-Key': z.string().min(1).max(100)
+});
+
+/**
+ * The new payment.
+ */
+export const zCreatePaymentResponse = zPayment;
+
+export const zExportPaymentsQuery = z.object({
+    q: z.string().max(100).optional(),
+    customer_id: z.string().optional(),
+    method: zPaymentMethod.optional(),
+    status: zPaymentStatus.optional(),
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional()
+});
+
+/**
+ * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+ */
+export const zExportPaymentsResponse = z.string();
+
+export const zGetPaymentPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The payment.
+ */
+export const zGetPaymentResponse = zPayment;
+
+export const zReallocatePaymentBody = zReallocatePaymentRequest;
+
+export const zReallocatePaymentPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed payment.
+ */
+export const zReallocatePaymentResponse = zPayment;
+
+export const zCancelPaymentBody = zDocumentStepWithReasonRequest;
+
+export const zCancelPaymentPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The cancelled payment.
+ */
+export const zCancelPaymentResponse = zPayment;
 
 export const zGetDashboardQuery = z.object({
     from: z.iso.date(),

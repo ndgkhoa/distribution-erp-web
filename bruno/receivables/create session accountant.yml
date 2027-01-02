@@ -1,0 +1,29 @@
+info:
+  name: create session accountant
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/sessions'
+  body:
+    type: json
+    data: |-
+      {
+        "email": "accountant@erp.example",
+        "password": "{{samplePassword}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("accountantToken", res.body.access_token);
+    - type: tests
+      code: |-
+        test("signs in an accountant", function() {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true

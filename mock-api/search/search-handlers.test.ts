@@ -11,10 +11,11 @@ const DETAILS = {
   goods_receipt: '/v1/goods-receipts',
   sales_order: '/v1/sales-orders',
   delivery: '/v1/deliveries',
+  payment: '/v1/payments',
   stock_transfer: '/v1/stock-transfers',
   stock_count: '/v1/stock-counts',
 } as const
-const USERS = ['admin', 'manager', 'buyer', 'sales', 'warehouse.hcm', 'warehouse.hn']
+const USERS = ['admin', 'manager', 'accountant', 'buyer', 'sales', 'warehouse.hcm', 'warehouse.hn']
 
 let api: TestApi
 

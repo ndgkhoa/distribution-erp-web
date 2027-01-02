@@ -37,7 +37,8 @@ export async function isConversionLost(
   )
 }
 
-export async function isPartnerOrdered(database: Database, id: string): Promise<boolean> {
+export async function isPartnerUsed(database: Database, id: string): Promise<boolean> {
+  if ((await database.payments.where({ customerId: id }).count()) > 0) return true
   return (await listOrders(database)).some(({ partnerId }) => partnerId === id)
 }
 
