@@ -60,16 +60,16 @@ describe('sign in', () => {
 })
 
 describe('refresh', () => {
-  it('replaces both tokens and accepts a refresh token only once', async () => {
+  it('replaces the access token and keeps the refresh token for other tabs', async () => {
     const first = await api.signIn(EMAIL)
 
     const second = await api.send('POST', '/v1/sessions/refresh', { cookie: cookieOf(first) })
-    const replayed = await api.send('POST', '/v1/sessions/refresh', { cookie: cookieOf(first) })
+    const third = await api.send('POST', '/v1/sessions/refresh', { cookie: cookieOf(first) })
 
-    expect(second.status).toBe(200)
-    expect(replayed.status).toBe(401)
-    expect((await api.send('GET', '/v1/me', { token: await tokenOf(first) })).status).toBe(401)
-    expect((await api.send('GET', '/v1/me', { token: await tokenOf(second) })).status).toBe(200)
+    expect([second.status, third.status]).toEqual([200, 200])
+    expect(cookieOf(third)).toBe(cookieOf(first))
+    expect((await api.send('GET', '/v1/me', { token: await tokenOf(second) })).status).toBe(401)
+    expect((await api.send('GET', '/v1/me', { token: await tokenOf(third) })).status).toBe(200)
   })
 
   it('outlives the access token but not its own lifetime', async () => {

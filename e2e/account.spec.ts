@@ -80,3 +80,17 @@ test('an expired session returns to the same page after signing in', async ({ pa
   await signIn(page, OLD_PASSWORD)
   await expect(page).toHaveURL('/account')
 })
+
+test('two tabs stay signed in side by side', async ({ page, context }) => {
+  await page.goto('/partners')
+  await expect(page.getByRole('table')).toBeVisible()
+  const second = await context.newPage()
+  await second.goto('/partners')
+  await expect(second.getByRole('table')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Sản phẩm' }).click()
+  await expect(page.getByRole('table')).toBeVisible()
+  await second.getByRole('link', { name: 'Sản phẩm' }).click()
+  await expect(second.getByRole('table')).toBeVisible()
+  await expect(page).toHaveURL('/products')
+})

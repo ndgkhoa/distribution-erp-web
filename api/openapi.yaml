@@ -81,9 +81,9 @@ paths:
       tags: [identity]
       security:
         - refreshToken: []
-      summary: Exchange the refresh token for new tokens
+      summary: Get a new access token with the refresh token
       description: |-
-        Each refresh token works once.
+        The refresh token stays the same until the session ends, so every tab can use it; each use extends it.
 
         Error codes: unauthenticated (401).
       responses:

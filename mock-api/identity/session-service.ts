@@ -43,7 +43,7 @@ export class SessionService {
   async refresh(refreshToken: string | undefined): Promise<SessionTokens> {
     if (!refreshToken) throw new DomainError('unauthenticated')
     const refreshTokenHash = await sha256(refreshToken)
-    const { tokens, stored } = await this.issueTokens()
+    const { tokens, stored } = await this.issueTokens(refreshToken)
 
     await this.database.transact(async () => {
       const session = await this.database.sessions.get({ refreshTokenHash })
@@ -71,8 +71,8 @@ export class SessionService {
     return new Actor(user, session.id)
   }
 
-  private async issueTokens(): Promise<IssuedTokens> {
-    const tokens = { accessToken: crypto.randomUUID(), refreshToken: crypto.randomUUID() }
+  private async issueTokens(refreshToken: string = crypto.randomUUID()): Promise<IssuedTokens> {
+    const tokens = { accessToken: crypto.randomUUID(), refreshToken }
     const stored = {
       accessTokenHash: await sha256(tokens.accessToken),
       accessExpiresAt: this.now() + ACCESS_TOKEN_SECONDS * 1000,
