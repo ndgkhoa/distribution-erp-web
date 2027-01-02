@@ -14,6 +14,8 @@ import type { GoodsReceipt } from '#mock-api/purchasing/goods-receipt.ts'
 import { listReceiptActions } from '#mock-api/purchasing/goods-receipt-policy.ts'
 import type { PurchaseOrderProps } from '#mock-api/purchasing/purchase-order.ts'
 
+const FIELD_NAMES = [['deliveryNote', 'delivery_note']] as const
+
 interface ReceiptLookups {
   readonly products: ReadonlyMap<string, StockProduct>
   readonly names: ReadonlyMap<string, string>
@@ -86,8 +88,8 @@ export class GoodsReceiptView {
         ]
       }),
       history: toHistoryEntries(history, {
-        users: names,
-        fields: new Map([...products].map(([id, { sku }]) => [id, sku])),
+        names,
+        fields: new Map([...FIELD_NAMES, ...[...products].map(([id, { sku }]) => [id, sku] as const)]),
       }),
       allowed_actions: listReceiptActions(this.actor, receipt),
     }

@@ -19,6 +19,7 @@ import type {
 import type { zListStockCountsQuery } from '#mock-api/generated/zod.gen.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import type { StockCount } from '#mock-api/inventory/stock-count.ts'
+import { loadRecordedStock } from '#mock-api/inventory/stock-count-lines.ts'
 import { requireAnyCountPermission, requireCountAction } from '#mock-api/inventory/stock-count-policy.ts'
 import { StockCountRepository } from '#mock-api/inventory/stock-count-repository.ts'
 import { StockCountView } from '#mock-api/inventory/stock-count-view.ts'
@@ -29,7 +30,7 @@ type CountQuery = z.output<typeof zListStockCountsQuery>
 
 interface CountStep {
   readonly action: StockCountAction
-  readonly perform: (count: StockCount) => HistoryChange[] | undefined
+  readonly perform: (count: StockCount) => HistoryChange[] | undefined | Promise<HistoryChange[]>
   readonly settle?: (count: StockCount) => Promise<void>
 }
 
@@ -77,7 +78,13 @@ export class StockCountService {
     return this.take(
       actor,
       { id, version: request.version },
-      { action: 'enter', perform: (count) => count.enter(entries, actor.userId) },
+      {
+        action: 'enter',
+        perform: async (count) => {
+          const stock = await loadRecordedStock(this.database, count.toProps().warehouseId)
+          return count.enter(entries, { counterId: actor.userId, stock })
+        },
+      },
     )
   }
 
@@ -146,7 +153,7 @@ export class StockCountService {
     const count = await this.load(actor, id)
     requireCountAction(actor, count, action)
     assertCurrentVersion(count.toProps().version, version)
-    const changes = perform(count)
+    const changes = await perform(count)
     if (count.toProps().version === version) return
 
     if (settle) await settle(count)
@@ -164,6 +171,7 @@ export class StockCountService {
     requireAnyCountPermission(actor)
     const count = await this.counts.find(id)
     if (!count || !actor.worksIn(count.toProps().warehouseId)) throw new DomainError('not_found')
+    count.track(await loadRecordedStock(this.database, count.toProps().warehouseId))
     return count
   }
 }

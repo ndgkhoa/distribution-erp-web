@@ -30,7 +30,7 @@ export class SalesOrderCreator {
   private async save(actor: Actor, body: SalesOrderRequest): Promise<string> {
     const now = this.clock()
     const orderedOn = toLocalDate(now)
-    const plan = await planSalesOrder(this.database, body, { actor, orderedOn })
+    const plan = await planSalesOrder(this.database, body, { actor, day: orderedOn })
     const origin = {
       id: crypto.randomUUID(),
       number: await new DocumentNumbers(this.database).next('SO', Number(orderedOn.slice(0, YEAR_LENGTH))),

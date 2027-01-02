@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import type { StockTransfer } from '#mock-api/generated/types.gen.ts'
-import { zProblem, zSession, zStockTransfer, zStockTransferPage } from '#mock-api/generated/zod.gen.ts'
+import {
+  zProblem,
+  zSession,
+  zStockTransfer,
+  zStockTransferPage,
+  zWarehouse,
+} from '#mock-api/generated/zod.gen.ts'
 import { TestApi } from '#mock-api/testing/test-api.ts'
 
 const PRODUCT_ID = 'product-du-001'
@@ -137,6 +143,19 @@ describe('/v1/stock-transfers', () => {
       { field: 'DU-003', from: null, to: '5' },
     ])
     expect(await codeFrom(sendAs('warehouse.hcm', path, { ...PLAN, version: 1 }))).toBe('version_conflict')
+  })
+
+  it('tells when the destination and the note change', async () => {
+    const draft = await plan()
+    const created = await sendAs('admin', 'POST /v1/warehouses', { code: 'DN', name: 'Kho Đà Nẵng' })
+    const { id } = zWarehouse.parse(await created.json())
+    const body = { ...PLAN, to_warehouse_id: id, note: 'Giao sớm', version: 1 }
+    const edited = await transferFrom(sendAs('warehouse.hcm', `PATCH /v1/stock-transfers/${draft.id}`, body))
+
+    expect(edited.history.at(-1)?.changes).toEqual([
+      { field: 'to_warehouse', from: draft.to_warehouse.name, to: 'Kho Đà Nẵng' },
+      { field: 'note', from: null, to: 'Giao sớm' },
+    ])
   })
 
   it.each([

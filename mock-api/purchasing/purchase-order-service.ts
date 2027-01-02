@@ -2,12 +2,14 @@ import type { z } from 'zod'
 
 import type { Clock } from '#kernel/clock.ts'
 import { DomainError } from '#kernel/domain-error.ts'
+import { toLocalDate } from '#kernel/local-date.ts'
 import { toSearchText } from '#kernel/search-text.ts'
 import type { Database } from '#mock-api/database.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 import { DocumentHistory } from '#mock-api/documents/document-history.ts'
 import type { DocumentCommand } from '#mock-api/documents/document-version.ts'
 import { assertCurrentVersion } from '#mock-api/documents/document-version.ts'
+import { loadVatPercents } from '#mock-api/documents/order-line-planner.ts'
 import type {
   PurchaseOrder as PurchaseOrderResponse,
   PurchaseOrderAction,
@@ -34,9 +36,11 @@ export class PurchaseOrderService {
   private readonly database: Database
   private readonly orders: PurchaseOrderRepository
   private readonly history: DocumentHistory
+  private readonly clock: Clock
 
   constructor(database: Database, clock: Clock) {
     this.database = database
+    this.clock = clock
     this.orders = new PurchaseOrderRepository(database)
     this.history = new DocumentHistory(database, clock)
   }
@@ -67,7 +71,8 @@ export class PurchaseOrderService {
   ): Promise<PurchaseOrderResponse> {
     return this.take(actor, command, {
       action: 'edit',
-      perform: async (order) => order.edit(await planOrder(this.database, body, order.toProps().orderedOn)),
+      perform: async (order) =>
+        order.edit(await planOrder(this.database, body, toLocalDate(this.clock())), actor.userId),
     })
   }
 
@@ -75,10 +80,13 @@ export class PurchaseOrderService {
     return this.take(actor, command, {
       action: 'submit',
       perform: async (order) => {
-        const supplier = await this.database.partners.get(order.toProps().supplierId)
+        const { supplierId, lines } = order.toProps()
+        const supplier = await this.database.partners.get(supplierId)
         if (!supplier?.isActive) throw new DomainError('supplier_inactive')
-        order.submit((await new CompanySettingsService(this.database).get()).approval_threshold)
-        return []
+        const changes = order.renewVat(await loadVatPercents(this.database, lines, toLocalDate(this.clock())))
+        const { approval_threshold: threshold } = await new CompanySettingsService(this.database).get()
+        order.submit(actor.userId, threshold)
+        return changes
       },
     })
   }

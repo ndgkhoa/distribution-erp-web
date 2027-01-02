@@ -969,7 +969,7 @@ export const updatePurchaseOrder = <ThrowOnError extends boolean = false>(option
  *
  * Needs `purchase.create`. An order below the approval threshold is approved at once.
  *
- * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), supplier_inactive (422).
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), supplier_inactive (422), product_stopped (422), vat_rate_missing (422).
  */
 export const submitPurchaseOrder = <ThrowOnError extends boolean = false>(options: Options<SubmitPurchaseOrderData, ThrowOnError>): RequestResult<SubmitPurchaseOrderResponses, SubmitPurchaseOrderErrors, ThrowOnError> => (options.client ?? client).post<SubmitPurchaseOrderResponses, SubmitPurchaseOrderErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -1234,7 +1234,7 @@ export const updateSalesOrder = <ThrowOnError extends boolean = false>(options: 
  *
  * Needs `sale.create`. Refused when a line asks for more than is available in the warehouse; `details.product_ids` names the short lines.
  *
- * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), customer_inactive (422), insufficient_stock (422).
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), customer_inactive (422), product_stopped (422), vat_rate_missing (422), insufficient_stock (422).
  */
 export const confirmSalesOrder = <ThrowOnError extends boolean = false>(options: Options<ConfirmSalesOrderData, ThrowOnError>): RequestResult<ConfirmSalesOrderResponses, ConfirmSalesOrderErrors, ThrowOnError> => (options.client ?? client).post<ConfirmSalesOrderResponses, ConfirmSalesOrderErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

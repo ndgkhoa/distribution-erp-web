@@ -12,7 +12,8 @@ export const counts = {
     cancelled: 'Đã hủy',
   },
   scope: 'Phạm vi',
-  scopeHint: 'Hệ thống ghi lại số tồn lúc mở phiếu. Hàng vẫn nhập và xuất bình thường trong khi đếm.',
+  scopeHint:
+    'Hãy nhập số ngay khi đếm xong từng sản phẩm, vì hệ thống so với tồn kho lúc lưu. Hàng vẫn nhập và xuất bình thường.',
   products: 'Sản phẩm cần đếm',
   everyProduct: 'Tất cả sản phẩm',
   note: 'Ghi chú',

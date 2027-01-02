@@ -94,7 +94,7 @@ export async function writeSampleOrder(
   await record(createdAt, BUYER_ID, 'create')
 
   if (progress !== 'draft') {
-    order.submit(0)
+    order.submit(BUYER_ID, 0)
     await record(`${orderedOn}T02:40:00Z`, BUYER_ID, 'submit')
   }
   if (progress === 'approved') {

@@ -19,7 +19,7 @@ One word per concept everywhere: never `import`, `inbound` or `GRN` for a receip
 - An order is a commitment. It never changes stock on hand; a receipt or delivery does ([purchase order](https://docs.frappe.io/erpnext/purchase-order)).
 - Drafts are editable. Posted documents are not: correct them by cancelling and creating a new one ([immutable ledger](https://docs.frappe.io/erpnext/immutable-ledger-in-erpnext)).
 - Cancelling, closing and rejecting need a reason.
-- Every document keeps a history: who, when, action, old and new values.
+- Every document keeps a history: who, when, action, old and new values. A line that stays tells its quantity, unit, price, discount and VAT rate; an added or removed line tells its quantity, and the total tells the rest.
 - Every document has a `version`. Saving an old version is `409 version_conflict`; the user reloads, nothing is overwritten.
 - Creating and posting take an `Idempotency-Key`; a repeat returns the first result.
 - **Decision:** the posting date is always now. Backdating changes later costs, so v1 does not allow it.
@@ -30,8 +30,8 @@ One word per concept everywhere: never `import`, `inbound` or `GRN` for a receip
 
 | From | Action | To | Rule |
 |---|---|---|---|
-| draft | submit | pending_approval | At least one line; supplier active |
-| pending_approval | approve | approved | Needs `purchase.approve`; never the creator, admins included |
+| draft | submit | pending_approval | At least one line; supplier active; every product still on sale |
+| pending_approval | approve | approved | Needs `purchase.approve`; never someone who created, edited or submitted it, admins included |
 | pending_approval | reject | draft | Reason |
 | draft, pending_approval, approved | cancel | cancelled | Reason; nothing received yet |
 | approved | close | closed | Reason; the rest will never arrive. Posted receipts stay |
@@ -44,7 +44,7 @@ Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `pa
 
 - **Decision:** the order names the warehouse, and its receipts go there. Warehouse staff see the orders of their own warehouses.
 - **Decision:** a product is on one line only, in the unit it is bought in. A unit used on an order keeps its factor.
-- An order whose creator and approver are the same person cannot exist, below the threshold excepted. Editing or submitting the draft of someone else does not make a manager its creator; the history shows who did.
+- Nobody approves an order they created, edited or submitted, as with a stock count; an order below the threshold needs no approval. The owner agreed on 2027-01-02: before, a manager could raise a colleague's draft and approve it alone.
 
 ## Goods receipt
 
@@ -64,7 +64,7 @@ Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `pa
 
 `draft → confirmed → completed`, plus `closed` and `cancelled`
 
-- Confirming reserves stock in the order's warehouse. A reservation is not a stock movement ([sales order](https://docs.frappe.io/erpnext/sales-order)).
+- Confirming needs an active customer and products still on sale, and reserves stock in the order's warehouse. A reservation is not a stock movement ([sales order](https://docs.frappe.io/erpnext/sales-order)).
 - **Decision:** confirming is refused with `insufficient_stock`, naming the short lines, when available stock does not cover the order. ERPNext can also reserve part of an order; v1 does not.
 - A discount above the limit in settings needs `sale.override`. **Decision:** a manager gives it by editing the draft; the salesperson may then keep it, not raise it.
 - **Decision:** the unit price is the sale price of the product on the day the line was written; the discount is the only way to sell for less, so the limit cannot be avoided. A line that stays on a draft keeps its price.
@@ -96,7 +96,7 @@ Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `pa
 
 `draft → pending_approval → posted`, or `cancelled` ([stock reconciliation](https://docs.frappe.io/erpnext/stock-reconciliation))
 
-- Opening a count records the system quantity of each line. Posting writes the difference, counted minus recorded, so movements made during the count are kept.
+- Each line compares the counted quantity with the stock on hand when that quantity was entered. Posting writes the difference, so goods that moved before or after are never counted twice. Enter each quantity right after counting it; to count a line again with the same result, clear it and save first. The owner agreed on 2027-01-02: before, the stock on hand when the count was opened was used, and goods that left before they were counted were taken out twice.
 - A manager approves; never the person who counted. Each difference needs a reason.
 - This is the only way to correct a quantity.
 - A count covers one warehouse: every product on sale or in stock there, or one category. Lines left without a count change nothing.
@@ -178,7 +178,7 @@ Stock is kept in the base unit, as whole numbers. A product may have a purchase 
 - VND, whole dong, rounded half up.
 - Line amount = quantity × unit price × (1 − discount), then rounded.
 - **Decision:** VAT is computed on the sum of line amounts per rate, then rounded, not per line.
-- A VAT rate has `valid_from` and `valid_to`. An order copies the rate valid on its date; a posted document never changes when rates change.
+- A VAT rate has `valid_from` and `valid_to`. A draft has the rate of the day it was last saved. Submitting a purchase order or confirming a sales order takes the rate of that day, and the history says when it changed; from then on the order keeps it.
 - The reduced 8% rate (Resolution 204/2025/QH15, Decree 174/2025/NĐ-CP) ended on 31/12/2026. From 01/01/2027 the rates are 0%, 5% and 10% ([Ministry of Finance](https://dangcongsan.vn/botaichinh/tin-tuc-hoat-dong/tu-ngay-01-01-2027-thue-gia-tri-gia-tang-doi-voi-hang-hoa-dich-vu-dang-duoc-giam-2-tro-lai-muc-10-.html), checked on 31/12/2026).
 - v1 issues no invoices, so VAT on an order is an estimate.
 

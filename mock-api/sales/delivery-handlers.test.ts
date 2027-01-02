@@ -179,7 +179,10 @@ describe('/v1/deliveries', () => {
     const body = { version: 1, recipient: null, note: null, lines }
     const edited = await deliveryFrom(sendAs('warehouse.hcm', `PATCH /v1/deliveries/${draft.id}`, body))
 
-    expect(edited.history.at(-1)?.changes).toEqual([{ field: 'GV-004', from: '10', to: '8' }])
+    expect(edited.history.at(-1)?.changes).toEqual([
+      { field: 'recipient', from: draft.recipient, to: null },
+      { field: 'GV-004', from: '10', to: '8' },
+    ])
   })
 
   it('keeps reserved equal to what confirmed orders still wait for, whatever happens', async () => {

@@ -3,6 +3,7 @@ import type { OrderTotals } from '#kernel/pricing.ts'
 import { totalOrder } from '#kernel/pricing.ts'
 import type { Transitions } from '#kernel/state-machine.ts'
 import { assertTransition } from '#kernel/state-machine.ts'
+import { compareFields } from '#mock-api/documents/document-changes.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 import type {
   OrderLine,
@@ -11,6 +12,7 @@ import type {
   ProductQuantity,
 } from '#mock-api/documents/order-lines.ts'
 import {
+  applyVat,
   changeDone,
   listLineChanges,
   openQty,
@@ -87,10 +89,15 @@ export class SalesOrder {
     const before = this.props
     this.change({ ...plan, lines: toOpenLines(plan.lines) })
     const after = this.props
-    return [
-      ...COMPARED_FIELDS.map((field) => ({ field, from: before[field], to: after[field] })),
-      ...listLineChanges(before.lines, after.lines),
-    ].filter(({ from, to }) => from !== to)
+    return [...compareFields(COMPARED_FIELDS, before, after), ...listLineChanges(before.lines, after.lines)]
+  }
+
+  renewVat(percents: ReadonlyMap<string, number>): HistoryChange[] {
+    this.assertStatus('draft')
+    const lines = applyVat(this.props.lines, percents)
+    const changes = listLineChanges(this.props.lines, lines)
+    if (changes.length > 0) this.change({ lines })
+    return changes
   }
 
   confirm(available: ReadonlyMap<string, number>): void {

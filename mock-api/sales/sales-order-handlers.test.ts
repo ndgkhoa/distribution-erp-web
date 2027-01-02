@@ -177,6 +177,30 @@ describe('/v1/sales-orders', () => {
     expect(zProblem.parse(await response.json()).errors).toEqual([{ field, code: 'not_available' }])
   })
 
+  it('takes the VAT rate of the day a draft is confirmed', async () => {
+    const page = zSalesOrderPage.parse(
+      await (await sendAs('sales', 'GET /v1/sales-orders?status=draft')).json(),
+    )
+    const draft = await orderFrom(sendAs('sales', `GET /v1/sales-orders/${page.items[0]?.id}`))
+    const confirmed = await step('sales', draft, 'confirm')
+
+    expect(draft.ordered_on).toBe('2026-12-31')
+    expect(draft.lines.map(({ vat_percent }) => vat_percent)).toEqual([8, 8])
+    expect(confirmed.lines.map(({ vat_percent }) => vat_percent)).toEqual([10, 10])
+    expect(confirmed.history.at(-1)?.changes.map(({ attribute }) => attribute)).toEqual([
+      'vat_percent',
+      'vat_percent',
+      undefined,
+    ])
+  })
+
+  it('is not confirmed with a product that was stopped', async () => {
+    const order = await write()
+    await sendAs('manager', `PATCH /v1/products/${PRODUCT_ID}`, { status: 'stopped' })
+
+    expect(await codeFrom(sendStep('sales', order, 'confirm'))).toBe('product_stopped')
+  })
+
   it('needs an active customer to be confirmed, and keeps who was sold to', async () => {
     const order = await write()
     await sendAs('sales', 'PATCH /v1/partners/partner-8', { status: 'inactive' })

@@ -90,7 +90,7 @@ export class DeliveryView {
         ]
       }),
       history: toHistoryEntries(history, {
-        users: names,
+        names,
         fields: new Map([...products].map(([id, { sku }]) => [id, sku])),
       }),
       allowed_actions: listDeliveryActions(this.actor, delivery),

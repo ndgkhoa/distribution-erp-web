@@ -1,7 +1,7 @@
 export const history = {
   title: 'Lịch sử',
   change: '{field}: {from} → {to}',
-  changeCount: '{count} dòng thay đổi',
+  changeCount: '{count} thay đổi',
   empty: 'trống',
   fields: {
     receipt: 'Phiếu nhập',
@@ -10,9 +10,21 @@ export const history = {
     customer: 'Khách hàng',
     delivery_address: 'Địa chỉ giao',
     warehouse: 'Kho',
+    from_warehouse: 'Kho gửi',
+    to_warehouse: 'Kho nhận',
+    delivery_note: 'Số phiếu giao của nhà cung cấp',
+    recipient: 'Người nhận hàng',
     expected_on: 'Ngày hẹn giao',
     note: 'Ghi chú',
     total: 'Tổng cộng',
+  },
+  attributeOf: '{field}, {attribute}',
+  attributes: {
+    unit: 'đơn vị',
+    unit_price: 'đơn giá',
+    discount_percent: 'chiết khấu',
+    vat_percent: 'thuế GTGT',
+    reason: 'lý do lệch',
   },
   actions: {
     post: 'Ghi sổ',

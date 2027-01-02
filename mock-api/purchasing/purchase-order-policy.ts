@@ -44,9 +44,8 @@ export function listOrderActions(actor: Actor, order: PurchaseOrder): PurchaseOr
 }
 
 function findObstacle(actor: Actor, order: PurchaseOrder, action: PurchaseOrderAction): string | undefined {
-  const { createdBy, lines } = order.toProps()
-  if (action === 'approve' && createdBy === actor.userId) return 'self_approval_forbidden'
-  if (action === 'submit' && lines.length === 0) return 'order_has_no_lines'
+  if (action === 'approve' && order.isPreparedBy(actor.userId)) return 'self_approval_forbidden'
+  if (action === 'submit' && order.toProps().lines.length === 0) return 'order_has_no_lines'
   if (action === 'cancel' && order.receiptStatus !== 'none') return 'already_received'
   return undefined
 }

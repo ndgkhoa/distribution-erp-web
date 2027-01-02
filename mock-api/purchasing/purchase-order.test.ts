@@ -24,10 +24,10 @@ const PLAN = { supplierId: 's1', warehouseId: 'wh-1', expectedOn: null, note: nu
 
 const VERBS = {
   edit: (order: PurchaseOrder) => {
-    order.edit(PLAN)
+    order.edit(PLAN, 'buyer')
   },
   submit: (order: PurchaseOrder) => {
-    order.submit(0)
+    order.submit('buyer', 0)
   },
   approve: (order: PurchaseOrder) => {
     order.approve('manager')
@@ -101,9 +101,31 @@ describe('PurchaseOrder', () => {
     }).toThrow('self_approval_forbidden')
   })
 
+  it.each(['editor', 'submitter'])('refuses approval by its %s', (userId) => {
+    const order = orderIn('draft')
+    order.edit(PLAN, 'editor')
+    order.submit('submitter', 0)
+
+    expect(() => {
+      order.approve(userId)
+    }).toThrow('self_approval_forbidden')
+    order.approve('manager')
+    expect(order.toProps().status).toBe('approved')
+  })
+
+  it('takes the VAT rate of the day it is sent, and says so', () => {
+    const order = orderIn('draft')
+
+    expect(order.renewVat(new Map([['water', 8]]))).toEqual([
+      { field: 'water', attribute: 'vat_percent', from: 10, to: 8 },
+      { field: 'total', from: 220_000, to: 217_200 },
+    ])
+    expect(order.renewVat(new Map([['water', 8]]))).toEqual([])
+  })
+
   it('needs lines to be submitted, each product once', () => {
     expect(() => {
-      PurchaseOrder.create(ORIGIN, { ...PLAN, lines: [] }).submit(0)
+      PurchaseOrder.create(ORIGIN, { ...PLAN, lines: [] }).submit('buyer', 0)
     }).toThrow('order_has_no_lines')
     expect(() => PurchaseOrder.create(ORIGIN, { ...PLAN, lines: [WATER, WATER] })).toThrow('product_repeated')
   })
@@ -113,7 +135,7 @@ describe('PurchaseOrder', () => {
     { threshold: 220_001, status: 'approved' },
   ])('is $status when submitted under a threshold of $threshold', ({ threshold, status }) => {
     const order = orderIn('draft')
-    order.submit(threshold)
+    order.submit('buyer', threshold)
 
     expect(order.totals.total.amount).toBe(220_000)
     expect(order.toProps().status).toBe(status)
@@ -156,13 +178,17 @@ describe('PurchaseOrder', () => {
   })
 
   it('tells what an edit changed', () => {
-    const changes = orderIn('draft').edit({ ...PLAN, supplierId: 's2', lines: [{ ...WATER, quantity: 3 }] })
+    const changes = orderIn('draft').edit(
+      { ...PLAN, supplierId: 's2', lines: [{ ...WATER, quantity: 3, unitPrice: 60_000 }] },
+      'buyer',
+    )
 
     expect(changes).toEqual([
       { field: 'supplierId', from: 's1', to: 's2' },
       { field: 'water', from: 48, to: 72 },
       { field: 'tea', from: 10, to: null },
-      { field: 'total', from: 220_000, to: 231_000 },
+      { field: 'water', attribute: 'unit_price', from: 70_000, to: 60_000 },
+      { field: 'total', from: 220_000, to: 198_000 },
     ])
   })
 })

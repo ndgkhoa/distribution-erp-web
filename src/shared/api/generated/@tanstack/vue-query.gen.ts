@@ -1725,7 +1725,7 @@ export const updatePurchaseOrderMutation = (options?: Partial<Options<UpdatePurc
  *
  * Needs `purchase.create`. An order below the approval threshold is approved at once.
  *
- * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), supplier_inactive (422).
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), supplier_inactive (422), product_stopped (422), vat_rate_missing (422).
  */
 export const submitPurchaseOrderMutation = (options?: Partial<Options<SubmitPurchaseOrderData>>): UseMutationOptions<SubmitPurchaseOrderResponse, SubmitPurchaseOrderError, Options<SubmitPurchaseOrderData>> => {
     const mutationOptions: UseMutationOptions<SubmitPurchaseOrderResponse, SubmitPurchaseOrderError, Options<SubmitPurchaseOrderData>> = {
@@ -2156,7 +2156,7 @@ export const updateSalesOrderMutation = (options?: Partial<Options<UpdateSalesOr
  *
  * Needs `sale.create`. Refused when a line asks for more than is available in the warehouse; `details.product_ids` names the short lines.
  *
- * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), customer_inactive (422), insufficient_stock (422).
+ * Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), customer_inactive (422), product_stopped (422), vat_rate_missing (422), insufficient_stock (422).
  */
 export const confirmSalesOrderMutation = (options?: Partial<Options<ConfirmSalesOrderData>>): UseMutationOptions<ConfirmSalesOrderResponse, ConfirmSalesOrderError, Options<ConfirmSalesOrderData>> => {
     const mutationOptions: UseMutationOptions<ConfirmSalesOrderResponse, ConfirmSalesOrderError, Options<ConfirmSalesOrderData>> = {

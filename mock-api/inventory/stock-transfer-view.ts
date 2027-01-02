@@ -13,6 +13,11 @@ import type { StockTransfer } from '#mock-api/inventory/stock-transfer.ts'
 import { listTransferActions } from '#mock-api/inventory/stock-transfer-policy.ts'
 import { loadStockProducts } from '#mock-api/inventory/stock-view.ts'
 
+const FIELD_NAMES = [
+  ['fromWarehouseId', 'from_warehouse'],
+  ['toWarehouseId', 'to_warehouse'],
+] as const
+
 interface TransferLookups {
   readonly products: ReadonlyMap<string, StockProduct>
   readonly names: ReadonlyMap<string, string>
@@ -79,8 +84,8 @@ export class StockTransferView {
         ]
       }),
       history: toHistoryEntries(history, {
-        users: names,
-        fields: new Map([...products].map(([id, { sku }]) => [id, sku])),
+        names,
+        fields: new Map([...FIELD_NAMES, ...[...products].map(([id, { sku }]) => [id, sku] as const)]),
       }),
       allowed_actions: listTransferActions(this.actor, transfer),
     }

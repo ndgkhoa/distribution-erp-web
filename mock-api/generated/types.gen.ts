@@ -480,9 +480,13 @@ export type DocumentStepWithReasonRequest = {
 
 export type DocumentHistoryChange = {
     /**
-     * What changed; the SKU for the quantity of a line.
+     * What changed; the SKU for a line.
      */
     field: string;
+    /**
+     * Which part of the line changed. Absent for its quantity.
+     */
+    attribute?: 'unit' | 'unit_price' | 'discount_percent' | 'vat_percent' | 'reason';
     from: string | null;
     to: string | null;
 };
@@ -527,7 +531,7 @@ export type EnterStockCountRequest = {
 export type StockCountLine = {
     product: StockProduct;
     /**
-     * On hand when the count was opened.
+     * On hand when the quantity was entered; now, for a line of a draft that is not counted yet.
      */
     recorded: number;
     counted: number | null;
@@ -537,7 +541,7 @@ export type StockCountLine = {
     difference: number | null;
     reason: string | null;
     /**
-     * Value of the difference at the cost when the count was opened, in dong. Only with `product.cost`.
+     * Value of the difference at the cost when the quantity was entered, in dong. Only with `product.cost`.
      */
     estimated_value?: number;
 };

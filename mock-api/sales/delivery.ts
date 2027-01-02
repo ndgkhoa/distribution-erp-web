@@ -1,6 +1,7 @@
 import { DomainError } from '#kernel/domain-error.ts'
 import type { Transitions } from '#kernel/state-machine.ts'
 import { assertTransition } from '#kernel/state-machine.ts'
+import { compareFields, compareLines } from '#mock-api/documents/document-changes.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 import type { ProductQuantity } from '#mock-api/documents/order-lines.ts'
 import type { DeliveryStatus } from '#mock-api/generated/types.gen.ts'
@@ -77,14 +78,12 @@ export class Delivery {
 
   edit(content: DeliveryContent): HistoryChange[] {
     if (this.props.status !== 'draft') throw new DomainError('invalid_state', { from: this.props.status })
-    const before = new Map(this.props.lines.map(({ productId, quantity }) => [productId, quantity]))
+    const before = this.props
     this.change({ ...content, lines: toLines(content.lines) })
-    const after = new Map(this.props.lines.map(({ productId, quantity }) => [productId, quantity]))
-    return [...new Set([...before.keys(), ...after.keys()])].flatMap((productId) => {
-      const from = before.get(productId) ?? null
-      const to = after.get(productId) ?? null
-      return from === to ? [] : [{ field: productId, from, to }]
-    })
+    return [
+      ...compareFields(['recipient', 'note'], before, this.props),
+      ...compareLines(quantitiesOf(before.lines), quantitiesOf(this.props.lines)),
+    ]
   }
 
   post(figures: ReadonlyMap<string, PostedFigures>, postedAt: string): void {
@@ -118,4 +117,8 @@ function toLines(lines: readonly ProductQuantity[]): DeliveryLine[] {
   const leaving = lines.filter(({ quantity }) => quantity > 0)
   if (leaving.length === 0) throw new DomainError('delivery_has_no_goods')
   return leaving.map((line) => ({ ...line, requestedQty: null, value: null, revenue: null }))
+}
+
+function quantitiesOf(lines: readonly ProductQuantity[]): Map<string, number> {
+  return new Map(lines.map(({ productId, quantity }) => [productId, quantity]))
 }

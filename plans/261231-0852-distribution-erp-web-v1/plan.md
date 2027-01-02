@@ -1,8 +1,8 @@
 # distribution-erp-web v1
 
-**Now:** version 1 is complete and released.
+**Now:** phase 10, after version 1.0.0: rules that did not hold in practice.
 
-**Next:** `distribution-erp-api`, a real server for the same contract, in its own repository.
+**Next:** receivables and credit limits, then `distribution-erp-api`, a real server for the same contract, in its own repository.
 
 The status of a phase is counted from its ticked items by `bun run plan`; a commit where they differ is refused.
 
@@ -17,10 +17,11 @@ The status of a phase is counted from its ticked items by `bun run plan`; a comm
 | 7 | [Sales](phase-07-sales.md): orders, reservation, deliveries, print | Done (9/9) |
 | 8 | [Dashboard, `Ctrl+K`, CSV export](phase-08-dashboard-and-search.md) | Done (6/6) |
 | 9 | [End-to-end, accessibility, performance, deployment, README](phase-09-release-readiness.md) | Done (7/7) |
+| 10 | [Rules closer to practice](phase-10-rules-closer-to-practice.md) | In progress (4/6) |
 
 Each phase ends with working screens, tests, Bruno requests and updated docs. Phase files list scope, steps and done criteria; refine a file when its phase starts, from what the earlier ones taught.
 
-Order: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9. Sales needs stock to sell, so purchasing comes first; the dashboard reads what all of them produce.
+Order: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10. Sales needs stock to sell, so purchasing comes first; the dashboard reads what all of them produce.
 
 ## Decided by the owner
 - ERP for purchasing, stock and sales; built like a real product, no role switcher; sample accounts go in the README.

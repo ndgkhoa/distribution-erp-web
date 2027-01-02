@@ -2,6 +2,7 @@ import Big from 'big.js'
 
 import { DomainError } from '#kernel/domain-error.ts'
 import { priceLine, totalOrder } from '#kernel/pricing.ts'
+import { compareFields, compareLines } from '#mock-api/documents/document-changes.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 
 export interface PlannedLine {
@@ -29,6 +30,18 @@ interface OpenOrder {
 }
 
 export type OrderProgress = 'none' | 'partial' | 'full'
+
+interface LineAttribute {
+  readonly attribute: NonNullable<HistoryChange['attribute']>
+  readonly read: (line: PlannedLine) => string | number
+}
+
+const LINE_ATTRIBUTES: readonly LineAttribute[] = [
+  { attribute: 'unit', read: ({ unitId }) => unitId },
+  { attribute: 'unit_price', read: ({ unitPrice }) => unitPrice },
+  { attribute: 'discount_percent', read: ({ discountPercent }) => discountPercent },
+  { attribute: 'vat_percent', read: ({ vatPercent }) => vatPercent },
+]
 
 export function orderedQty({ quantity, factor }: PlannedLine): number {
   return quantity * factor
@@ -80,19 +93,26 @@ export function undo(changes: readonly ProductQuantity[]): ProductQuantity[] {
   return changes.map(({ productId, quantity }) => ({ productId, quantity: -quantity }))
 }
 
+export function applyVat(lines: readonly OrderLine[], percents: ReadonlyMap<string, number>): OrderLine[] {
+  return lines.map((line) => ({ ...line, vatPercent: percents.get(line.productId) ?? line.vatPercent }))
+}
+
 export function listLineChanges(
   before: readonly PlannedLine[],
   after: readonly PlannedLine[],
 ): HistoryChange[] {
-  const earlier = new Map(before.map((line) => [line.productId, orderedQty(line)]))
-  const later = new Map(after.map((line) => [line.productId, orderedQty(line)]))
+  const keptBefore = pickLines(before, after)
+  const keptAfter = pickLines(after, before)
   return [
-    ...[...new Set([...earlier.keys(), ...later.keys()])].map((productId) => ({
-      field: productId,
-      from: earlier.get(productId) ?? null,
-      to: later.get(productId) ?? null,
-    })),
-    { field: 'total', from: totalOrder(before).total.amount, to: totalOrder(after).total.amount },
+    ...compareLines(mapLines(before, orderedQty), mapLines(after, orderedQty)),
+    ...LINE_ATTRIBUTES.flatMap(({ attribute, read }) =>
+      compareLines(mapLines(keptBefore, read), mapLines(keptAfter, read), attribute),
+    ),
+    ...compareFields(
+      ['total'],
+      { total: totalOrder(before).total.amount },
+      { total: totalOrder(after).total.amount },
+    ),
   ]
 }
 
@@ -105,4 +125,16 @@ export function sumOpenByPlace(orders: readonly OpenOrder[]): Map<string, number
     }
   }
   return quantities
+}
+
+function pickLines(lines: readonly PlannedLine[], others: readonly PlannedLine[]): PlannedLine[] {
+  const ids = new Set(others.map(({ productId }) => productId))
+  return lines.filter(({ productId }) => ids.has(productId))
+}
+
+function mapLines<Value>(
+  lines: readonly PlannedLine[],
+  read: (line: PlannedLine) => Value,
+): Map<string, Value> {
+  return new Map(lines.map((line) => [line.productId, read(line)]))
 }

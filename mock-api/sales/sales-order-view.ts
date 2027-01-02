@@ -67,8 +67,8 @@ export class SalesOrderView {
         this.toLine(line, status === 'draft' ? `${warehouseId}/${line.productId}` : undefined),
       ),
       totals: toTotalsResponse(order.totals),
-      history: toHistoryEntries(this.lookups.readHistory(history), {
-        users: names,
+      history: toHistoryEntries(history, {
+        names,
         fields: new Map([...FIELD_NAMES, ...[...products].map(([id, { sku }]) => [id, sku] as const)]),
       }),
       allowed_actions: listSalesOrderActions(this.actor, order, this.available),
