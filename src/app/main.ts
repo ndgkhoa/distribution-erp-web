@@ -5,6 +5,7 @@ import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 
 import App from '@/app/app.vue'
+import { recoverFromPageLoadFailure } from '@/app/page-load-failure'
 import { queryClient } from '@/app/query-client'
 import { router } from '@/app/router'
 import { guardSession } from '@/app/session-guard'
@@ -22,6 +23,7 @@ configureApiClient(() => {
   void router.push({ path: '/login', query: { next: router.currentRoute.value.fullPath } })
 })
 guardSession(router, queryClient)
+recoverFromPageLoadFailure(router)
 
 app.use(createPinia()).use(VueQueryPlugin, { queryClient }).use(i18n).use(router)
 usePreferencesStore()
