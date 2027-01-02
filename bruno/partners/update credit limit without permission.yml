@@ -1,0 +1,32 @@
+info:
+  name: update credit limit without permission
+  type: http
+  seq: 7
+
+http:
+  method: PATCH
+  url: '{{baseUrl}}/v1/partners/:id'
+  params:
+    - name: id
+      value: partner-10
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "credit_limit": null
+      }
+  auth:
+    type: bearer
+    token: '{{partnersSalesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("lets managers only give credit", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

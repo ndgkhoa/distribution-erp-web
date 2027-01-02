@@ -16,6 +16,7 @@ const NEW_PARTNER = {
   billing_address: '1 đường Mới',
   delivery_addresses: [],
   payment_terms_days: 0,
+  credit_limit: 0,
 }
 const SUPPLIER = '/v1/partners/partner-1'
 const CUSTOMER = '/v1/partners/partner-8'
@@ -74,9 +75,9 @@ describe('changing partners', () => {
 
     const path = `/v1/partners/${created.id}`
     const changed = await readPartner(
-      await sendAs('sales', `PATCH ${path}`, { payment_terms_days: 7, status: 'inactive' }),
+      await sendAs('sales', `PATCH ${path}`, { phone: '028 0000 0099', status: 'inactive' }),
     )
-    expect(changed).toEqual({ ...created, payment_terms_days: 7, status: 'inactive' })
+    expect(changed).toEqual({ ...created, phone: '028 0000 0099', status: 'inactive' })
 
     expect((await sendAs('sales', `DELETE ${path}`)).status).toBe(204)
     expect((await sendAs('sales', `GET ${path}`)).status).toBe(404)
@@ -97,6 +98,28 @@ describe('changing partners', () => {
 
   it('checks the tax code again when only the kind changes', async () => {
     expect((await sendAs('manager', `PATCH ${CUSTOMER}`, { kind: 'individual' })).status).toBe(400)
+  })
+
+  it('lets managers only give a customer credit', async () => {
+    const terms = { payment_terms_days: 15, credit_limit: 50_000_000 }
+    const refusals = [
+      await sendAs('sales', 'POST /v1/partners', { ...NEW_PARTNER, payment_terms_days: 15 }),
+      await sendAs('sales', 'POST /v1/partners', { ...NEW_PARTNER, credit_limit: null }),
+      await sendAs('sales', `PATCH ${CUSTOMER}`, terms),
+      await sendAs('accountant', `PATCH ${CUSTOMER}`, { credit_limit: 1 }),
+    ]
+
+    expect(refusals.map(({ status }) => status)).toEqual([403, 403, 403, 403])
+    expect(await readPartner(await sendAs('manager', `PATCH ${CUSTOMER}`, terms))).toMatchObject(terms)
+  })
+
+  it('lets a buyer agree payment terms with a supplier, who has no credit limit', async () => {
+    const changes = { payment_terms_days: 60, credit_limit: 5 }
+
+    expect(await readPartner(await sendAs('buyer', `PATCH ${SUPPLIER}`, changes))).toMatchObject({
+      payment_terms_days: 60,
+      credit_limit: null,
+    })
   })
 
   it('needs the permission of every role', async () => {

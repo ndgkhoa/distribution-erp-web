@@ -24,16 +24,40 @@ export const sales: Messages['sales'] = {
   available: 'Available',
   shortBy: '{quantity} short',
   shortOfStock: 'The warehouse cannot cover the lines marked short. Lower them or change the warehouse.',
-  steps: { confirm: 'Confirm order', close: 'Close order', cancel: 'Cancel order' },
+  credit: {
+    title: 'What the customer owes',
+    limit: 'Credit limit',
+    unlimited: 'No limit',
+    owed: 'Still owed',
+    overdue: 'Of which overdue',
+    undelivered: 'Confirmed, not delivered',
+    prepaid: 'Prepaid',
+    thisOrder: 'This order',
+    excess: 'Above the limit',
+  },
+  steps: {
+    approve_credit: 'Allow the debt',
+    confirm: 'Confirm order',
+    close: 'Close order',
+    cancel: 'Cancel order',
+  },
   stepTitles: {
+    approve_credit: 'Allow the debt and confirm {number}?',
     confirm: 'Confirm {number}?',
     close: 'Close {number}?',
     cancel: 'Cancel {number}?',
   },
   stepEffects: {
     confirm: 'Its goods are reserved in {warehouse}. It can no longer be edited.',
+    approve_credit:
+      'The order is confirmed in spite of overdue debts or the credit limit. The reason is kept.',
     close: 'The rest will not be delivered and is released. What was delivered stays.',
     cancel: 'Its reserved goods are released. It keeps its number and cannot be used again.',
   },
-  done: { confirm: '{number} confirmed', close: '{number} closed', cancel: '{number} cancelled' },
+  done: {
+    approve_credit: 'Debt allowed, {number} confirmed',
+    confirm: '{number} confirmed',
+    close: '{number} closed',
+    cancel: '{number} cancelled',
+  },
 }

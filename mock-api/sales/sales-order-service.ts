@@ -20,6 +20,7 @@ import type {
 import type { zListSalesOrdersQuery } from '#mock-api/generated/zod.gen.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import { loadAvailable } from '#mock-api/inventory/available-stock.ts'
+import { CreditStanding } from '#mock-api/receivables/credit-standing.ts'
 import type { SalesOrder } from '#mock-api/sales/sales-order.ts'
 import { planSalesOrder } from '#mock-api/sales/sales-order-planner.ts'
 import { canSeeSalesOrder, requireSalesOrderAction } from '#mock-api/sales/sales-order-policy.ts'
@@ -65,7 +66,10 @@ export class SalesOrderService {
   async get(actor: Actor, id: string): Promise<SalesOrderResponse> {
     const order = await this.load(actor, id)
     const view = await SalesOrderView.load(this.database, actor)
-    return view.toDetails(order, await this.history.list(id))
+    return view.toDetails(order, {
+      history: await this.history.list(id),
+      credit: order.toProps().status === 'draft' ? await this.loadCredit(order) : undefined,
+    })
   }
 
   async edit(actor: Actor, command: DocumentCommand, body: SalesOrderRequest): Promise<SalesOrderResponse> {
@@ -86,13 +90,18 @@ export class SalesOrderService {
     return this.take(actor, command, {
       action: 'confirm',
       perform: async (order) => {
-        const { customerId, lines } = order.toProps()
-        const customer = await this.database.partners.get(customerId)
-        if (!customer?.isActive) throw new DomainError('customer_inactive')
-        const changes = order.renewVat(await loadVatPercents(this.database, lines, toLocalDate(this.clock())))
-        order.confirm(await loadAvailable(this.database))
+        const changes = await this.reserve(order)
+        const problem = (await this.loadCredit(order)).findProblem(order.totals.total.amount)
+        if (problem) throw new DomainError(problem)
         return changes
       },
+    })
+  }
+
+  async approveCredit(actor: Actor, command: DocumentCommand): Promise<SalesOrderResponse> {
+    return this.take(actor, command, {
+      action: 'approve_credit',
+      perform: (order) => this.reserve(order),
     })
   }
 
@@ -114,6 +123,19 @@ export class SalesOrderService {
         return []
       },
     })
+  }
+
+  private async reserve(order: SalesOrder): Promise<HistoryChange[]> {
+    const { customerId, lines } = order.toProps()
+    const customer = await this.database.partners.get(customerId)
+    if (!customer?.isActive) throw new DomainError('customer_inactive')
+    const changes = order.renewVat(await loadVatPercents(this.database, lines, toLocalDate(this.clock())))
+    order.confirm(await loadAvailable(this.database))
+    return changes
+  }
+
+  private loadCredit(order: SalesOrder): Promise<CreditStanding> {
+    return CreditStanding.load(this.database, order.toProps().customerId, toLocalDate(this.clock()))
   }
 
   private async take(actor: Actor, command: DocumentCommand, step: OrderStep): Promise<SalesOrderResponse> {

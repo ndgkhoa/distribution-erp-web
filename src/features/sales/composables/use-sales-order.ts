@@ -5,5 +5,5 @@ import { getSalesOrderOptions } from '@/shared/api/generated/@tanstack/vue-query
 import type { Problem, SalesOrder } from '@/shared/api/generated/types.gen'
 
 export function useSalesOrder(id: string): UseQueryReturnType<SalesOrder, Problem> {
-  return useQuery(getSalesOrderOptions({ path: { id } }))
+  return useQuery({ ...getSalesOrderOptions({ path: { id } }), staleTime: 0 })
 }

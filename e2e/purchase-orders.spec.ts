@@ -64,7 +64,7 @@ test('a manager cannot approve an own order and sees why', async ({ page }) => {
   await page.getByRole('button', { name: 'Lưu đơn' }).click()
   await confirm(page, 'Gửi duyệt')
 
-  await expect(page.getByRole('button', { name: 'Duyệt đơn' })).toBeDisabled()
+  await expect(page.getByRole('main').getByRole('button', { name: 'Duyệt đơn' })).toBeDisabled()
   await expect(page.getByText('Bạn đã lập hoặc tham gia phiếu này')).toBeVisible()
 })
 

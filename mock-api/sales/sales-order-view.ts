@@ -12,8 +12,14 @@ import type {
 } from '#mock-api/generated/types.gen.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import { loadAvailable } from '#mock-api/inventory/available-stock.ts'
+import type { CreditStanding } from '#mock-api/receivables/credit-standing.ts'
 import type { SalesOrder } from '#mock-api/sales/sales-order.ts'
 import { listSalesOrderActions } from '#mock-api/sales/sales-order-policy.ts'
+
+interface OrderContext {
+  readonly history: readonly HistoryRecord[]
+  readonly credit: CreditStanding | undefined
+}
 
 const FIELD_NAMES = [
   ['customerId', 'customer'],
@@ -54,7 +60,7 @@ export class SalesOrderView {
     }
   }
 
-  toDetails(order: SalesOrder, history: readonly HistoryRecord[]): SalesOrderResponse {
+  toDetails(order: SalesOrder, { history, credit }: OrderContext): SalesOrderResponse {
     const { version, note, lines, customerId, deliveryAddress, status, warehouseId } = order.toProps()
     const { products, names } = this.lookups
     return {
@@ -67,11 +73,15 @@ export class SalesOrderView {
         this.toLine(line, status === 'draft' ? `${warehouseId}/${line.productId}` : undefined),
       ),
       totals: toTotalsResponse(order.totals),
+      ...(credit &&
+        this.actor.can('receivable.read') && {
+          credit: { ...credit.figures, excess: credit.excessOf(order.totals.total.amount) },
+        }),
       history: toHistoryEntries(history, {
         names,
         fields: new Map([...FIELD_NAMES, ...[...products].map(([id, { sku }]) => [id, sku] as const)]),
       }),
-      allowed_actions: listSalesOrderActions(this.actor, order, this.available),
+      allowed_actions: listSalesOrderActions(this.actor, order, { available: this.available, credit }),
     }
   }
 

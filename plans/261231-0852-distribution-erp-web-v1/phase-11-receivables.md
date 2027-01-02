@@ -1,6 +1,6 @@
 # Phase 11: Receivables and credit limits
 
-**Status:** In progress (4/7)
+**Status:** In progress (6/7)
 
 **Screens:** payments, payment form, payment detail and print; customer debts, customer ledger
 
@@ -25,6 +25,6 @@ Debts to suppliers, opening balances of older books, e-invoices, late interest.
 - [x] The accountant records, splits and prints a payment; a manager cancels it and the debt comes back
 - [x] A cancelled delivery leaves a prepayment, and a prepayment pays the next delivery
 - [x] A customer shows what is owed, to sales staff as well
-- [ ] An order above the credit limit or of a customer with overdue debts is refused, unless a manager lets it through
-- [ ] Only managers change the credit limit and the payment terms
+- [x] An order above the credit limit or of a customer with overdue debts is refused, unless a manager lets it through
+- [x] Only managers change the credit limit and the payment terms
 - [ ] Debts by age, a ledger per customer, and overdue debts on the dashboard

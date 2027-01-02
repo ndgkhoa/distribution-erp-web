@@ -22,16 +22,35 @@ export const sales = {
   available: 'Bán được',
   shortBy: 'Thiếu {quantity}',
   shortOfStock: 'Kho không đủ hàng cho các dòng báo thiếu. Hãy giảm số lượng hoặc đổi kho.',
-  steps: { confirm: 'Xác nhận đơn', close: 'Đóng đơn', cancel: 'Hủy đơn' },
+  credit: {
+    title: 'Công nợ của khách hàng',
+    limit: 'Hạn mức nợ',
+    unlimited: 'Không giới hạn',
+    owed: 'Còn nợ',
+    overdue: 'Trong đó quá hạn',
+    undelivered: 'Đơn đã xác nhận, chưa giao',
+    prepaid: 'Đã trả trước',
+    thisOrder: 'Đơn này',
+    excess: 'Vượt hạn mức',
+  },
+  steps: { approve_credit: 'Duyệt cho nợ', confirm: 'Xác nhận đơn', close: 'Đóng đơn', cancel: 'Hủy đơn' },
   stepTitles: {
+    approve_credit: 'Cho khách nợ thêm để xác nhận {number}?',
     confirm: 'Xác nhận {number}?',
     close: 'Đóng {number}?',
     cancel: 'Hủy {number}?',
   },
   stepEffects: {
     confirm: 'Hàng của đơn được giữ tại {warehouse}. Đơn không sửa được nữa.',
+    approve_credit:
+      'Đơn được xác nhận và giữ hàng dù khách quá hạn nợ hoặc vượt hạn mức. Lý do được lưu lại.',
     close: 'Phần chưa giao sẽ không giao nữa và hàng được nhả ra. Hàng đã giao giữ nguyên.',
     cancel: 'Hàng đang giữ được nhả ra. Đơn giữ nguyên số và không dùng lại được.',
   },
-  done: { confirm: 'Đã xác nhận {number}', close: 'Đã đóng {number}', cancel: 'Đã hủy {number}' },
+  done: {
+    approve_credit: 'Đã duyệt cho nợ và xác nhận {number}',
+    confirm: 'Đã xác nhận {number}',
+    close: 'Đã đóng {number}',
+    cancel: 'Đã hủy {number}',
+  },
 }

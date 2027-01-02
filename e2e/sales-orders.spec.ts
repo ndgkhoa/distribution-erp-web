@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
@@ -15,9 +16,9 @@ async function confirmStep(page: Page, action: string): Promise<void> {
   await page.getByRole('alertdialog').getByRole('button', { name: action }).click()
 }
 
-async function fillOrder(page: Page, cartons: string): Promise<void> {
-  await page.getByRole('combobox', { name: /^Tìm khách hàng/ }).fill('gia dinh vui')
-  await page.getByRole('option', { name: /Gia Đình Vui/ }).click()
+async function fillOrder(page: Page, cartons: string, customer = 'Gia Đình Vui'): Promise<void> {
+  await page.getByRole('combobox', { name: /^Tìm khách hàng/ }).fill(customer)
+  await page.getByRole('option', { name: new RegExp(customer) }).click()
   await page.getByRole('combobox', { name: 'Kho xuất' }).click()
   await page.getByRole('option', { name: 'Kho Bình Tân' }).click()
   await page.getByRole('combobox', { name: /^Tìm sản phẩm/ }).fill('GV-004')
@@ -74,4 +75,28 @@ test('the list of sales orders fits a laptop', async ({ page }) => {
   await page.goto('/sales-orders')
   await signIn(page, 'manager@erp.example')
   await expect(page.getByRole('columnheader', { name: 'Tổng cộng' })).toBeInViewport({ ratio: 1 })
+})
+
+test('an order above the credit limit waits for a manager and a reason', async ({ page }) => {
+  await page.goto('/sales-orders/new')
+  await signIn(page, 'sales@erp.example')
+  await fillOrder(page, '1', 'Tạp hóa Bến Đò')
+  await page.getByRole('button', { name: 'Lưu đơn' }).click()
+  await expect(page.getByRole('heading', { name: 'Công nợ của khách hàng' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Xác nhận đơn' })).toBeDisabled()
+  await expect(page.getByText(/^Đơn làm khách hàng vượt hạn mức nợ/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Duyệt cho nợ' })).toHaveCount(0)
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations).toEqual([])
+  const path = new URL(page.url()).pathname
+
+  await page.getByRole('banner').getByRole('button').last().click()
+  await page.getByRole('menuitem', { name: 'Đăng xuất' }).click()
+  await page.goto(path)
+  await signIn(page, 'manager@erp.example')
+  await page.getByRole('button', { name: 'Duyệt cho nợ' }).click()
+  await page.getByLabel('Lý do').fill('Khách trả khi nhận hàng')
+  await page.getByRole('dialog').getByRole('button', { name: 'Duyệt cho nợ' }).click()
+  await expect(page.getByRole('main').getByText('Đã xác nhận', { exact: true })).toBeVisible()
+  await expect(page.getByText('Khách trả khi nhận hàng')).toBeVisible()
 })

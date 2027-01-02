@@ -82,6 +82,15 @@ export function createSalesOrderHandlers(
     ),
 
     http.post(
+      '/v1/sales-orders/:id/approve-credit',
+      authenticatedEndpoint(sessions, async ({ request, params }, actor) => {
+        const { id } = parseInput(params, zGetSalesOrderPath)
+        const body = await readBody(request, zDocumentStepWithReasonRequest)
+        return HttpResponse.json(await orders.approveCredit(actor, { id, ...body }))
+      }),
+    ),
+
+    http.post(
       '/v1/sales-orders/:id/cancel',
       authenticatedEndpoint(sessions, async ({ request, params }, actor) => {
         const { id } = parseInput(params, zGetSalesOrderPath)

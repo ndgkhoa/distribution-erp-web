@@ -87,9 +87,10 @@ test('a customer is created, changed, stopped and deleted', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Tạp hóa Mới' })).toBeVisible()
   await expect(page.getByText('Quầy chợ')).toBeVisible()
   await page.getByRole('link', { name: 'Sửa đối tác' }).click()
-  await page.getByLabel('Hạn thanh toán').fill('7')
+  await expect(page.getByText('do quản lý đặt')).toBeVisible()
+  await page.getByLabel('Điện thoại').fill('028 0000 0099')
   await page.getByRole('button', { name: 'Lưu' }).click()
-  await expect(page.getByText('7 ngày')).toBeVisible()
+  await expect(page.getByText('028 0000 0099')).toBeVisible()
 
   await chooseAction(page, 'Tạp hóa Mới', 'Ngừng giao dịch')
   await expect(page.getByRole('main').getByText('Ngừng giao dịch', { exact: true })).toBeVisible()
@@ -97,4 +98,19 @@ test('a customer is created, changed, stopped and deleted', async ({ page }) => 
   await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa' }).click()
   await expect(page).toHaveURL(/\/partners$/)
   await expect(page.getByText('1–16 trong 16')).toBeVisible()
+})
+
+test('a manager gives a customer payment terms and a credit limit', async ({ page }) => {
+  await openAs(page, '/partners/partner-10/edit', 'manager@erp.example')
+  await page.getByLabel('Hạn thanh toán').fill('20')
+  await page.getByLabel('Hạn mức nợ').fill('75000000')
+  await page.getByRole('button', { name: 'Lưu' }).click()
+  await expect(page.getByText('20 ngày')).toBeVisible()
+  await expect(page.getByText('75.000.000 đ')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Sửa đối tác' }).click()
+  await choose(page, 'Bán chịu', 'Không giới hạn')
+  await expect(page.getByLabel('Hạn mức nợ')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Lưu' }).click()
+  await expect(page.getByText('Không giới hạn')).toBeVisible()
 })

@@ -30,7 +30,7 @@ Every password is `demo-password-2027`.
 | Email | Role | Can |
 |---|---|---|
 | `admin@erp.example` | Administrator | Everything, including users and settings |
-| `manager@erp.example` | Manager | Approve purchases and counts, see cost and profit |
+| `manager@erp.example` | Manager | Approve purchases and counts, give customers credit, see cost and profit |
 | `manager2@erp.example` | Manager | Approve what the first manager entered |
 | `buyer@erp.example` | Buyer | Write purchase orders, keep suppliers |
 | `warehouse.hcm@erp.example` | Warehouse staff, Kho Bình Tân | Receive, deliver, transfer, count |
@@ -50,7 +50,7 @@ It takes about five minutes. Stay in one browser, because the data lives there, 
 7. **`accountant@`** Payments → *Record payment*. Customer `Gia Đình Vui`, any amount: it pays the delivery that falls due first, and what is left over stays as a prepayment.
 8. **`manager@`** The dashboard includes the sale, and the stock ledger shows both movements.
 
-Worth trying as well: deliver only part of an order, or cancel a posted delivery as the manager and watch the order reopen.
+Worth trying as well: deliver only part of an order, or cancel a posted delivery as the manager and watch the order reopen. Or sell to `Bến Đò`, who pays in advance: the order waits until the accountant records the money, or the manager allows the debt.
 
 ## Run it
 You need [Node 26](https://nodejs.org) and [Bun 1.3](https://bun.sh).

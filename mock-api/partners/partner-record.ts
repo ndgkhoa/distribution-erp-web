@@ -11,5 +11,6 @@ export interface PartnerRecord {
   readonly billingAddress: string
   readonly deliveryAddresses: readonly DeliveryAddress[]
   readonly paymentTermsDays: number
+  readonly creditLimit: number | null
   readonly isActive: boolean
 }
