@@ -21,7 +21,7 @@ export const dashboard = {
   change: '{percent} so với kỳ trước',
   revenueByDay: 'Doanh thu theo ngày',
   bestDay: 'Cao nhất ngày {date}: {amount}',
-  noSales: 'Chưa giao đơn nào trong kỳ này',
+  noSales: 'Chưa có doanh thu trong kỳ này',
   showTable: 'Xem dạng bảng',
   showChart: 'Xem biểu đồ',
   day: 'Ngày',
