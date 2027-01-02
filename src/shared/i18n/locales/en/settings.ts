@@ -51,7 +51,7 @@ export const settings: Messages['settings'] = {
     noEnd: 'Not known',
     statuses: { current: 'Current', upcoming: 'Upcoming', ended: 'Ended' },
     add: 'Add rate',
-    addTo: 'Add a rate to {name}',
+    addTo: 'Add rate to {name}',
     changeEnd: 'Change last day',
     saved: 'VAT rates updated',
     delete: 'Delete rate',
