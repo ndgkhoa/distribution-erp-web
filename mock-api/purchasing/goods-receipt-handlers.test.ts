@@ -99,6 +99,17 @@ describe('/v1/goods-receipts', () => {
     expect(await currentOrder()).toMatchObject({ status: 'completed', receipt_status: 'full' })
   })
 
+  it('still adds up when a receipt is cancelled and its goods arrive again', async () => {
+    const [, before] = await stockIn('wh-hcm')
+    const mistaken = await receive(50)
+    await receive(50)
+    await sendStep('manager', mistaken, 'cancel')
+    await receive(50)
+    await receive(68)
+
+    expect((await stockIn('wh-hcm'))[1] - before).toBe(700_000)
+  })
+
   it('posts once when the same request arrives twice', async () => {
     const [onHand] = await stockIn('wh-hcm')
     const draft = await receiptFrom(sendReceipt(10))

@@ -1,5 +1,7 @@
+import Big from 'big.js'
+
 import { DomainError } from '#kernel/domain-error.ts'
-import { totalOrder } from '#kernel/pricing.ts'
+import { priceLine, totalOrder } from '#kernel/pricing.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 
 export interface PlannedLine {
@@ -34,6 +36,12 @@ export function orderedQty({ quantity, factor }: PlannedLine): number {
 
 export function openQty(line: OrderLine): number {
   return orderedQty(line) - line.doneQty
+}
+
+export function shareAmount(line: OrderLine, quantity: number, alreadyShared: number): number {
+  const net = priceLine(line)
+  if (quantity === openQty(line)) return net.amount - alreadyShared
+  return net.times(new Big(quantity).div(orderedQty(line))).amount
 }
 
 export function progressOf(lines: readonly OrderLine[]): OrderProgress {

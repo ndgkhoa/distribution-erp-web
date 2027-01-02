@@ -1,13 +1,12 @@
 import type { Clock } from '#kernel/clock.ts'
 import type { Database } from '#mock-api/database.ts'
 import { DocumentHistory } from '#mock-api/documents/document-history.ts'
-import { openQty } from '#mock-api/documents/order-lines.ts'
+import { openQty, shareAmount } from '#mock-api/documents/order-lines.ts'
 import { StockLedger } from '#mock-api/inventory/stock-ledger.ts'
 import type { StockDocumentReference } from '#mock-api/inventory/stock-movement-record.ts'
 import type { Delivery } from '#mock-api/sales/delivery.ts'
 import { requireOpen } from '#mock-api/sales/delivery-planner.ts'
 import { DeliveryRepository } from '#mock-api/sales/delivery-repository.ts'
-import { shareRevenue } from '#mock-api/sales/delivery-revenue.ts'
 import type { SalesOrder } from '#mock-api/sales/sales-order.ts'
 import { SalesOrderRepository } from '#mock-api/sales/sales-order-repository.ts'
 
@@ -46,7 +45,7 @@ export class DeliveryPosting {
     const figures = lines.flatMap(({ productId, quantity }) => {
       const line = orderLines.find((orderLine) => orderLine.productId === productId)
       if (!line) return []
-      const revenue = shareRevenue(line, quantity, earned.get(productId) ?? 0)
+      const revenue = shareAmount(line, quantity, earned.get(productId) ?? 0)
       const value = costs.get(productId) ?? 0
       return [[productId, { requestedQty: openQty(line), value, revenue }] as const]
     })
