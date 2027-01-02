@@ -29,6 +29,24 @@ async function planTransfer(page: Page, quantity: string): Promise<void> {
   await expect(page.getByRole('heading', { name: /^TF-/ })).toBeVisible()
 }
 
+async function deleteProductOnTheServer(page: Page, id: string): Promise<void> {
+  await page.evaluate(
+    (productId) =>
+      new Promise<void>((resolve) => {
+        const opening = indexedDB.open('distribution-erp')
+        opening.onsuccess = () => {
+          const transaction = opening.result.transaction('products', 'readwrite')
+          transaction.objectStore('products').delete(productId)
+          transaction.oncomplete = () => {
+            opening.result.close()
+            resolve()
+          }
+        }
+      }),
+    id,
+  )
+}
+
 test('goods leave one warehouse and are received by the other', async ({ page }) => {
   await page.goto('/stock/transfers/new')
   await signIn(page, 'warehouse.hcm@erp.example')
@@ -68,4 +86,21 @@ test('a transfer above the stock is planned but not sent, then edited and cancel
   await page.getByRole('dialog').getByLabel('Lý do').fill('Lập nhầm')
   await page.getByRole('dialog').getByRole('button', { name: 'Hủy phiếu' }).click()
   await expect(page.getByRole('main').getByText('Đã hủy')).toBeVisible()
+})
+
+test('a product deleted meanwhile is named on its line', async ({ page }) => {
+  await page.goto('/stock/transfers/new')
+  await signIn(page, 'warehouse.hcm@erp.example')
+  await page.getByRole('combobox', { name: 'Kho nhận' }).click()
+  await page.getByRole('option', { name: 'Kho Long Biên' }).click()
+  await page.getByRole('combobox', { name: 'Tìm sản phẩm để thêm' }).fill('nuoc suoi')
+  await page.getByRole('option', { name: WATER }).click()
+  await page.getByLabel(`Số lượng chuyển của ${WATER}`).fill('1')
+
+  await deleteProductOnTheServer(page, 'product-du-001')
+  await page.getByRole('button', { name: 'Lưu phiếu' }).click()
+
+  await expect(page.getByRole('row', { name: WATER }).getByRole('alert')).toHaveText(
+    'Không còn dùng được. Hãy chọn mục khác.',
+  )
 })
