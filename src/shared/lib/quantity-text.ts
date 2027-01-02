@@ -16,6 +16,10 @@ export function isPrice(text: string): boolean {
   return GROUPED_DIGITS.test(text.trim()) && toQuantity(text) <= MAX_PRICE
 }
 
+export function isAmount(text: string): boolean {
+  return GROUPED_DIGITS.test(text.trim())
+}
+
 export function isDiscount(text: string): boolean {
   return isBlank(text) || (DISCOUNT.test(text.trim()) && toDiscount(text) <= MAX_DISCOUNT)
 }

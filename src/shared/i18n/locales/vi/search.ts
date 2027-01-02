@@ -12,6 +12,7 @@ export const search = {
     goods_receipt: 'Phiếu nhập kho',
     sales_order: 'Đơn bán hàng',
     delivery: 'Phiếu xuất kho',
+    payment: 'Phiếu thu',
     stock_transfer: 'Phiếu chuyển kho',
     stock_count: 'Phiếu kiểm kê',
   },

@@ -39,12 +39,12 @@ test('filters, sorting and page live in the address', async ({ page }) => {
   await expectAccessible(page)
 
   await page.getByRole('button', { name: 'Trang sau' }).click()
-  await expect(rows).toHaveCount(2)
+  await expect(rows).toHaveCount(3)
   await expect(page).toHaveURL('/users?page_size=5&page=2')
   await page.getByRole('button', { name: 'Email' }).click()
   await expect(page).toHaveURL('/users?page_size=5&sort=email')
   await expect(page.getByRole('columnheader', { name: 'Email' })).toHaveAttribute('aria-sort', 'ascending')
-  await expect(rows.first()).toContainText('admin@erp.example')
+  await expect(rows.first()).toContainText('accountant@erp.example')
 
   await choose(page, 'Vai trò', 'Nhân viên kho')
   await expect(rows).toHaveCount(2)

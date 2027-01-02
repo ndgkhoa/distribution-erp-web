@@ -18,11 +18,12 @@ async function signIn(email: string): Promise<string> {
 
 describe('GET /v1/me', () => {
   it.each([
-    { email: 'admin@erp.example', permissionCount: 20, warehouses: ['HCM', 'HN'] },
-    { email: 'manager@erp.example', permissionCount: 14, warehouses: ['HCM', 'HN'] },
+    { email: 'admin@erp.example', permissionCount: 24, warehouses: ['HCM', 'HN'] },
+    { email: 'manager@erp.example', permissionCount: 17, warehouses: ['HCM', 'HN'] },
+    { email: 'accountant@erp.example', permissionCount: 8, warehouses: ['HCM', 'HN'] },
     { email: 'buyer@erp.example', permissionCount: 6, warehouses: ['HCM', 'HN'] },
     { email: 'warehouse.hcm@erp.example', permissionCount: 8, warehouses: ['HCM'] },
-    { email: 'sales@erp.example', permissionCount: 5, warehouses: ['HCM', 'HN'] },
+    { email: 'sales@erp.example', permissionCount: 6, warehouses: ['HCM', 'HN'] },
   ])('gives $email its permissions and warehouses', async ({ email, permissionCount, warehouses }) => {
     const response = await api.send('GET', '/v1/me', { token: await signIn(email) })
 

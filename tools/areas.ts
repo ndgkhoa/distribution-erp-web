@@ -6,6 +6,7 @@ export const AREAS = [
   'inventory',
   'purchasing',
   'sales',
+  'receivables',
   'dashboard',
   'search',
   'system',

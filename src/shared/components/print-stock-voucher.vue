@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { StockProduct } from '@/shared/api/generated/types.gen'
 import PrintLine from '@/shared/components/print-line.vue'
 import PrintSignatures from '@/shared/components/print-signatures.vue'
+import PrintVoucherHeader from '@/shared/components/print-voucher-header.vue'
 import type { Company } from '@/shared/composables/use-company'
 import { formatPrintNumber, toDayParts } from '@/shared/lib/print-format'
 import { toAmountInWords } from '#kernel/amount-in-words.ts'
@@ -48,28 +49,15 @@ const total = computed(() => {
 </script>
 
 <template>
-  <header class="flex justify-between gap-6">
-    <div>
-      <p class="font-semibold">{{ t('prints.unit', { name: company.name }) }}</p>
-      <p>{{ t('prints.department', { name: department }) }}</p>
-    </div>
-    <div class="w-72 shrink-0 text-center">
-      <p class="font-semibold">{{ form }}</p>
-      <p class="italic">{{ t('prints.circular') }}</p>
-    </div>
-  </header>
-  <div class="mt-6 grid grid-cols-[1fr_2fr_1fr]">
-    <div class="col-start-2 text-center">
-      <h1 class="text-xl font-bold">{{ title }}</h1>
-      <p class="italic">{{ t('prints.day', { ...day }) }}</p>
-      <p v-if="warning" class="font-bold uppercase">{{ warning }}</p>
-    </div>
-    <div>
-      <p>{{ t('prints.number', { number }) }}</p>
-      <PrintLine :label="t('prints.debit')" />
-      <PrintLine :label="t('prints.credit')" />
-    </div>
-  </div>
+  <PrintVoucherHeader
+    :company="company"
+    :place="t('prints.department', { name: department })"
+    :form="form"
+    :title="title"
+    :number="number"
+    :date="date"
+    :warning="warning"
+  />
   <div class="mt-4 grid gap-1">
     <slot />
   </div>

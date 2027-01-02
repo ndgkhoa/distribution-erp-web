@@ -41,5 +41,12 @@ export const SAMPLE_USERS: readonly SampleUser[] = [
     role: 'warehouse',
     warehouseIds: ['wh-hn'],
   },
+  {
+    id: 'user-accountant',
+    email: 'accountant@erp.example',
+    fullName: 'Hoàng Thị Lan',
+    role: 'accountant',
+    warehouseIds: [],
+  },
   { id: 'user-sales', email: 'sales@erp.example', fullName: 'Bùi Ngọc Mai', role: 'sales', warehouseIds: [] },
 ]

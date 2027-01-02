@@ -14,7 +14,9 @@ const { formatDateTime } = useLocalDate()
 
 function formatValue({ field, attribute }: DocumentHistoryChange, value: string | null): string {
   if (value === null) return t('history.empty')
-  if (field === 'total' || attribute === 'unit_price') return formatMoney(Number(value))
+  if (field === 'total' || attribute === 'unit_price' || attribute === 'amount') {
+    return formatMoney(Number(value))
+  }
   if (attribute === 'discount_percent' || attribute === 'vat_percent') {
     return n(Number(value) / 100, { style: 'percent', maximumFractionDigits: 2 })
   }

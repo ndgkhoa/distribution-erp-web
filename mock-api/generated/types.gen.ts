@@ -211,7 +211,7 @@ export type WarehouseSummary = {
     name: string;
 };
 
-export type Role = 'admin' | 'manager' | 'buyer' | 'warehouse' | 'sales';
+export type Role = 'admin' | 'manager' | 'accountant' | 'buyer' | 'warehouse' | 'sales';
 
 export type ProductStatus = 'selling' | 'stopped';
 
@@ -486,12 +486,12 @@ export type DocumentHistoryChange = {
     /**
      * Which part of the line changed. Absent for its quantity.
      */
-    attribute?: 'unit' | 'unit_price' | 'discount_percent' | 'vat_percent' | 'reason';
+    attribute?: 'unit' | 'unit_price' | 'discount_percent' | 'vat_percent' | 'reason' | 'amount';
     from: string | null;
     to: string | null;
 };
 
-export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'take_back' | 'post' | 'return_rejected' | 'destroy_rejected' | 'confirm' | 'deliver' | 'undo_delivery' | 'close' | 'auto_approve' | 'cancel';
+export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'take_back' | 'post' | 'return_rejected' | 'destroy_rejected' | 'confirm' | 'deliver' | 'undo_delivery' | 'reallocate' | 'use_credit' | 'release_credit' | 'close' | 'auto_approve' | 'cancel';
 
 export type DocumentHistoryEntry = {
     id: string;
@@ -978,6 +978,10 @@ export type Delivery = {
      */
     cost?: number;
     delivery_address: string;
+    /**
+     * What the customer owes for it. Only with `receivable.read`, while it is posted.
+     */
+    debt?: DeliveryDebt;
     version: number;
     note: string | null;
     lines: Array<DeliveryLine>;
@@ -999,6 +1003,155 @@ export type DeliveryPage = {
      * Of every delivery that matches, on all pages. Only with `product.cost`.
      */
     cost?: number;
+};
+
+export type PaymentMethod = 'cash' | 'transfer';
+
+export type PaymentStatus = 'posted' | 'cancelled';
+
+export type PaymentAction = 'reallocate' | 'cancel';
+
+export type PaymentAllowedAction = {
+    action: PaymentAction;
+    allowed: boolean;
+    reason?: string;
+};
+
+export type PaymentAllocationRequest = {
+    delivery_id: string;
+    amount: number;
+};
+
+export type PaymentRequest = {
+    customer_id: string;
+    method: PaymentMethod;
+    /**
+     * In dong.
+     */
+    amount: number;
+    /**
+     * The person who handed over the money.
+     */
+    payer: string | null;
+    /**
+     * What the bank calls the transfer.
+     */
+    bank_reference: string | null;
+    note: string | null;
+    allocations?: Array<PaymentAllocationRequest>;
+};
+
+export type ReallocatePaymentRequest = {
+    version: number;
+    allocations: Array<PaymentAllocationRequest>;
+};
+
+export type OpenDebt = {
+    /**
+     * Its name is the number of the delivery.
+     */
+    delivery: NamedReference;
+    due_on: string;
+    /**
+     * With VAT, in dong.
+     */
+    amount: number;
+    paid: number;
+    open: number;
+};
+
+export type OpenDebts = {
+    items: Array<OpenDebt>;
+    /**
+     * Money of the customer that pays no debt yet.
+     */
+    prepaid: number;
+};
+
+export type PaymentAllocation = {
+    /**
+     * Its name is the number of the delivery.
+     */
+    delivery: NamedReference;
+    /**
+     * Null when the delivery was cancelled since.
+     */
+    due_on: string | null;
+    /**
+     * What is still owed for the delivery now.
+     */
+    open: number;
+    /**
+     * What this payment paid of it.
+     */
+    amount: number;
+};
+
+export type PaymentSummary = {
+    id: string;
+    number: string;
+    status: PaymentStatus;
+    customer: NamedReference;
+    method: PaymentMethod;
+    /**
+     * In dong.
+     */
+    amount: number;
+    /**
+     * The part that pays no debt yet; 0 once cancelled.
+     */
+    prepaid: number;
+    created_by: NamedReference;
+    created_at: string;
+    cancelled_at: string | null;
+};
+
+export type Payment = {
+    id: string;
+    number: string;
+    status: PaymentStatus;
+    customer: NamedReference;
+    method: PaymentMethod;
+    /**
+     * In dong.
+     */
+    amount: number;
+    /**
+     * The part that pays no debt yet; 0 once cancelled.
+     */
+    prepaid: number;
+    created_by: NamedReference;
+    created_at: string;
+    cancelled_at: string | null;
+    customer_address: string;
+    payer: string | null;
+    bank_reference: string | null;
+    note: string | null;
+    version: number;
+    allocations: Array<PaymentAllocation>;
+    history: Array<DocumentHistoryEntry>;
+    /**
+     * What this user may do now. The screen shows these and decides nothing itself.
+     */
+    allowed_actions: Array<PaymentAllowedAction>;
+};
+
+export type PaymentPage = {
+    items: Array<PaymentSummary>;
+    total: number;
+    /**
+     * Of every payment that matches and is not cancelled, on all pages.
+     */
+    amount: number;
+};
+
+export type DeliveryDebt = {
+    /**
+     * With VAT, in dong.
+     */
+    amount: number;
+    paid: number;
+    due_on: string;
 };
 
 export type PeriodFigures = {
@@ -1049,7 +1202,7 @@ export type Dashboard = {
 
 export type WorkKind = 'purchase_orders_to_approve' | 'stock_counts_to_approve' | 'purchase_orders_to_submit' | 'products_to_buy' | 'purchase_orders_to_receive' | 'receipts_to_post' | 'sales_orders_to_confirm' | 'sales_orders_to_deliver' | 'deliveries_to_post';
 
-export type SearchKind = 'product' | 'partner' | 'purchase_order' | 'goods_receipt' | 'sales_order' | 'delivery' | 'stock_transfer' | 'stock_count';
+export type SearchKind = 'product' | 'partner' | 'purchase_order' | 'goods_receipt' | 'sales_order' | 'delivery' | 'payment' | 'stock_transfer' | 'stock_count';
 
 export type SearchHit = {
     kind: SearchKind;
@@ -1368,7 +1521,7 @@ export type UpdatePartnerRequest = {
     status?: PartnerStatus;
 };
 
-export type Permission = 'dashboard.finance' | 'product.read' | 'product.write' | 'product.cost' | 'partner.supplier' | 'partner.customer' | 'purchase.read' | 'purchase.create' | 'purchase.approve' | 'sale.read' | 'sale.create' | 'sale.override' | 'stock.read' | 'stock.receive' | 'stock.ship' | 'stock.transfer' | 'stock.count' | 'stock.count.approve' | 'user.manage' | 'settings.manage';
+export type Permission = 'dashboard.finance' | 'product.read' | 'product.write' | 'product.cost' | 'partner.supplier' | 'partner.customer' | 'purchase.read' | 'purchase.create' | 'purchase.approve' | 'sale.read' | 'sale.create' | 'sale.override' | 'receivable.read' | 'payment.read' | 'payment.record' | 'payment.cancel' | 'stock.read' | 'stock.receive' | 'stock.ship' | 'stock.transfer' | 'stock.count' | 'stock.count.approve' | 'user.manage' | 'settings.manage';
 
 export type Page = number;
 
@@ -4150,6 +4303,229 @@ export type CancelDeliveryResponses = {
 };
 
 export type CancelDeliveryResponse = CancelDeliveryResponses[keyof CancelDeliveryResponses];
+
+export type ListOpenDebtsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/customers/{id}/open-debts';
+};
+
+export type ListOpenDebtsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListOpenDebtsError = ListOpenDebtsErrors[keyof ListOpenDebtsErrors];
+
+export type ListOpenDebtsResponses = {
+    /**
+     * The debts that are not fully paid.
+     */
+    200: OpenDebts;
+};
+
+export type ListOpenDebtsResponse = ListOpenDebtsResponses[keyof ListOpenDebtsResponses];
+
+export type ListPaymentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the number or of the customer.
+         */
+        q?: string;
+        customer_id?: string;
+        method?: PaymentMethod;
+        status?: PaymentStatus;
+        /**
+         * Recorded on this day or later, in Vietnam.
+         */
+        from?: string;
+        /**
+         * Recorded on this day or earlier, in Vietnam.
+         */
+        to?: string;
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/payments';
+};
+
+export type ListPaymentsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListPaymentsError = ListPaymentsErrors[keyof ListPaymentsErrors];
+
+export type ListPaymentsResponses = {
+    /**
+     * One page of payments.
+     */
+    200: PaymentPage;
+};
+
+export type ListPaymentsResponse = ListPaymentsResponses[keyof ListPaymentsResponses];
+
+export type CreatePaymentData = {
+    body: PaymentRequest;
+    headers: {
+        /**
+         * A new random value for every document; a repeat with the same value returns the first result.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/payments';
+};
+
+export type CreatePaymentErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CreatePaymentError = CreatePaymentErrors[keyof CreatePaymentErrors];
+
+export type CreatePaymentResponses = {
+    /**
+     * The new payment.
+     */
+    201: Payment;
+};
+
+export type CreatePaymentResponse = CreatePaymentResponses[keyof CreatePaymentResponses];
+
+export type ExportPaymentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the number or of the customer.
+         */
+        q?: string;
+        customer_id?: string;
+        method?: PaymentMethod;
+        status?: PaymentStatus;
+        /**
+         * Recorded on this day or later, in Vietnam.
+         */
+        from?: string;
+        /**
+         * Recorded on this day or earlier, in Vietnam.
+         */
+        to?: string;
+    };
+    url: '/v1/payments/export';
+};
+
+export type ExportPaymentsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ExportPaymentsError = ExportPaymentsErrors[keyof ExportPaymentsErrors];
+
+export type ExportPaymentsResponses = {
+    /**
+     * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+     */
+    200: Blob | File;
+};
+
+export type ExportPaymentsResponse = ExportPaymentsResponses[keyof ExportPaymentsResponses];
+
+export type GetPaymentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/payments/{id}';
+};
+
+export type GetPaymentErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetPaymentError = GetPaymentErrors[keyof GetPaymentErrors];
+
+export type GetPaymentResponses = {
+    /**
+     * The payment.
+     */
+    200: Payment;
+};
+
+export type GetPaymentResponse = GetPaymentResponses[keyof GetPaymentResponses];
+
+export type ReallocatePaymentData = {
+    body: ReallocatePaymentRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/payments/{id}/reallocate';
+};
+
+export type ReallocatePaymentErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ReallocatePaymentError = ReallocatePaymentErrors[keyof ReallocatePaymentErrors];
+
+export type ReallocatePaymentResponses = {
+    /**
+     * The changed payment.
+     */
+    200: Payment;
+};
+
+export type ReallocatePaymentResponse = ReallocatePaymentResponses[keyof ReallocatePaymentResponses];
+
+export type CancelPaymentData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/payments/{id}/cancel';
+};
+
+export type CancelPaymentErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type CancelPaymentError = CancelPaymentErrors[keyof CancelPaymentErrors];
+
+export type CancelPaymentResponses = {
+    /**
+     * The cancelled payment.
+     */
+    200: Payment;
+};
+
+export type CancelPaymentResponse = CancelPaymentResponses[keyof CancelPaymentResponses];
 
 export type GetDashboardData = {
     body?: never;

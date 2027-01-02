@@ -40,6 +40,9 @@ export const problems: Messages['problems'] = {
   invalid_amount: 'The amount is larger than the system can handle.',
   over_delivery: 'More than the order still waits for. Reload the page to see the new figures.',
   delivery_has_no_goods: 'The delivery has no goods.',
+  over_allocation: 'The amount is above what is still owed. Reload the page to see the new figures.',
+  allocated_above_payment: 'The deliveries add up to more than the money received.',
+  delivery_repeated: 'Each delivery has one line only.',
   over_receipt: 'More than the order still expects. Reload the page to see the new figures.',
   receipt_has_no_goods: 'The receipt has no goods yet.',
   line_not_found: 'A product is not on the order.',
@@ -72,6 +75,8 @@ export const validation: Messages['validation'] = {
   conversion_in_use: 'An order uses this unit, so its quantity cannot change',
   discount_above_limit: 'Above the discount you may give. Ask a manager to edit the order.',
   over_open: 'More than is open',
+  over_debt: 'Above what is still owed',
+  above_payment: 'The deliveries add up to more than the amount',
   goods_required: 'Enter a quantity for at least one product',
   unit_in_use: 'The product is in the stock ledger, so its base unit cannot change',
 }

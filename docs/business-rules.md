@@ -10,6 +10,7 @@ The source of truth for behaviour. Sources: the ERPNext manual (linked per secti
 | Goods receipt | Phiếu nhập kho | `GR-2026-00012` |
 | Sales order | Đơn bán hàng | `SO-2026-00012` |
 | Delivery | Phiếu xuất kho | `DO-2026-00012` |
+| Payment | Phiếu thu | `PM-2026-00012` |
 | Stock transfer | Phiếu chuyển kho | `TF-2026-00012` |
 | Stock count | Phiếu kiểm kê | `SC-2026-00012` |
 
@@ -83,6 +84,27 @@ Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `pa
 - Cancelling returns the goods at the same cost, and reserves them again if the order is open.
 - **Decision:** warehouse staff write and post a delivery and may cancel their draft; a posted delivery is cancelled by someone with `sale.override`. Sales staff see the deliveries of their own orders and change none.
 - **Decision:** quantities are in base units, as on a receipt. The delivery goes to the address on the order and may name who takes the goods.
+
+## Receivables
+
+The owner agreed to these rules on 2027-01-02, after a look at [ERPNext](https://docs.frappe.io/erpnext/payment-entry).
+
+- A customer owes for a delivery from the moment it is posted, VAT included. It is due after the payment terms of the customer, counted from that day; changing the terms later moves no due date.
+- **Decision:** the debt of a delivery is its revenue plus VAT, computed per rate as on an order. The delivery that completes the order takes what is left of the order total, so the parts add up to it exactly.
+- Cancelling a delivery ends its debt. What was paid for it becomes a prepayment.
+- What is open is always computed from the deliveries and the payments, never stored, so it cannot drift.
+
+## Payment
+
+`posted → cancelled`
+
+- Money a customer paid, in cash or by bank transfer. It has no draft: it is written when the money is there.
+- It pays the debts that fall due first, unless the accountant chooses others. It never pays more than is owed for a delivery, nor more than was received. What is left stays as a prepayment.
+- **Decision:** a prepayment pays the next delivery of the customer by itself, the oldest payment first. Older debts are paid with it by splitting the payment again, because someone chose to leave them open.
+- **Decision:** the accountant may split a payment again at any time; the history says what changed. The customer, the amount and the method never change: cancel the payment and write a new one.
+- Cancelling needs a manager and a reason, so whoever takes the money cannot make it disappear. The debts it paid are open again.
+- **Decision:** the posting date is now, as with every document. Money that arrived yesterday is written today, with its bank reference or a note.
+- **Decision:** a customer that is inactive can still pay.
 
 ## Stock transfer
 
@@ -187,6 +209,9 @@ Stock is kept in the base unit, as whole numbers. A product may have a purchase 
 ## Printed vouchers
 Receipt and delivery prints follow forms 01-VT and 02-VT of Circular 99/2025/TT-BTC, in force from 01/01/2026. The layouts were read in the official text, [Official Gazette 1563 + 1564](https://congbao.chinhphu.vn/van-ban/thong-tu-so-99-2025-tt-btc-46529.htm) of 16/11/2025, pages 67 and 68.
 
+Payments in cash print on form 01-TT of the same circular. Only a secondary source was read ([Kế toán Thiên Ưng](https://www.ketoanthienung.net/mau-phieu-thu-theo-thong-tu-99.htm)); compare it with the Official Gazette before real use.
+
+- **Decision:** a bank transfer prints nothing, because its voucher is the credit note of the bank.
 - Printed papers are in Vietnamese, whatever the language of the screen.
 - **Decision:** "Theo chứng từ" is what the supplier brought, accepted plus rejected; "Thực nhập" is what was accepted.
 - **Decision:** on a delivery "Yêu cầu" is what the order was still waiting for when it was posted, "Thực xuất" what left. The price is the cost of the goods, not the sale price, because the form records stock.
@@ -197,26 +222,32 @@ Receipt and delivery prints follow forms 01-VT and 02-VT of Circular 99/2025/TT-
 
 ## Permissions
 
-| Permission | Admin | Manager | Buyer | Warehouse | Sales |
-|---|:-:|:-:|:-:|:-:|:-:|
-| `dashboard.finance` | ✓ | ✓ | | | |
-| `product.read` | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `product.write` | ✓ | ✓ | | | |
-| `product.cost` | ✓ | ✓ | ✓ | | |
-| `partner.supplier` | ✓ | ✓ | ✓ | | |
-| `partner.customer` | ✓ | ✓ | | | ✓ |
-| `purchase.read` | ✓ | ✓ | ✓ | ✓ | |
-| `purchase.create` | ✓ | ✓ | ✓ | | |
-| `purchase.approve` | ✓ | ✓ | | | |
-| `sale.read` | ✓ | ✓ | | ✓ | ✓ |
-| `sale.create` | ✓ | ✓ | | | ✓ |
-| `sale.override` | ✓ | ✓ | | | |
-| `stock.read` | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `stock.receive`, `stock.ship`, `stock.transfer`, `stock.count` | ✓ | | | ✓ | |
-| `stock.count.approve` | ✓ | ✓ | | | |
-| `user.manage`, `settings.manage` | ✓ | | | | |
+| Permission | Admin | Manager | Accountant | Buyer | Warehouse | Sales |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| `dashboard.finance` | ✓ | ✓ | | | | |
+| `product.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `product.write` | ✓ | ✓ | | | | |
+| `product.cost` | ✓ | ✓ | ✓ | ✓ | | |
+| `partner.supplier` | ✓ | ✓ | | ✓ | | |
+| `partner.customer` | ✓ | ✓ | ✓ | | | ✓ |
+| `purchase.read` | ✓ | ✓ | | ✓ | ✓ | |
+| `purchase.create` | ✓ | ✓ | | ✓ | | |
+| `purchase.approve` | ✓ | ✓ | | | | |
+| `sale.read` | ✓ | ✓ | ✓ | | ✓ | ✓ |
+| `sale.create` | ✓ | ✓ | | | | ✓ |
+| `sale.override` | ✓ | ✓ | | | | |
+| `receivable.read` | ✓ | ✓ | ✓ | | | ✓ |
+| `payment.read` | ✓ | ✓ | ✓ | | | |
+| `payment.record` | ✓ | | ✓ | | | |
+| `payment.cancel` | ✓ | ✓ | | | | |
+| `stock.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `stock.receive`, `stock.ship`, `stock.transfer`, `stock.count` | ✓ | | | | ✓ | |
+| `stock.count.approve` | ✓ | ✓ | | | | |
+| `user.manage`, `settings.manage` | ✓ | | | | | |
 
 - The buyer role keeps ordering apart from receiving: whoever orders goods does not also confirm they arrived.
+- The accountant takes the money and neither sells nor ships; sales staff see what a customer owes and record nothing. The owner agreed on 2027-01-02.
+- **Decision:** the accountant sees costs and may keep the records of customers, whose tax code and address go on their papers.
 - Scope: warehouse staff see only their warehouses; sales staff see only their own orders. Outside the scope the API answers 404.
 - Without `product.cost` the API leaves out costs and purchase prices altogether, receipts included.
 - Each document carries `allowed_actions`: `{ action, allowed, reason }`. Without the permission the action is absent and the button hidden. With `allowed: false` the button is disabled and shows the reason.
@@ -236,4 +267,4 @@ Receipt and delivery prints follow forms 01-VT and 02-VT of Circular 99/2025/TT-
 - Locking or resetting ends every session at once. A changed role applies from the next request.
 
 ## Out of v1
-Invoices, receivables, credit limits, payments, returns from customers, returns of accepted goods to suppliers, price lists, batches and expiry dates, HR, payroll, accounting.
+Invoices, debts to suppliers, opening balances of older books, late interest, returns from customers, returns of accepted goods to suppliers, price lists, batches and expiry dates, HR, payroll, accounting.

@@ -67,3 +67,15 @@ test('the delivery voucher of sales staff shows no cost', async ({ page }) => {
   await expect(page.getByRole('article')).toContainText('Nước rửa chén')
   await expect(page.getByRole('article')).not.toContainText(/ đồng/)
 })
+
+test('cash received prints on form 01-TT', async ({ page }) => {
+  await openToPrint(page, '/payments/pm-2026-00001', 'accountant@erp.example')
+  const sheet = page.getByRole('article')
+
+  await expect(sheet.getByRole('heading', { name: 'PHIẾU THU' })).toBeVisible()
+  await expect(sheet).toContainText('Mẫu số 01 - TT')
+  await expect(sheet).toContainText('Lý Hoàng Phúc')
+  await expect(sheet).toContainText('thanh toán tiền hàng theo phiếu xuất kho DO-2026-00001')
+  await expect(sheet).toContainText('Ba trăm nghìn đồng')
+  await expect(sheet).toContainText('Thủ quỹ')
+})

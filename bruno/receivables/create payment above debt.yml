@@ -1,0 +1,38 @@
+info:
+  name: create payment above debt
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/payments'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "customer_id": "partner-8",
+        "method": "cash",
+        "amount": 900000000000,
+        "payer": "Ly Hoang Phuc",
+        "bank_reference": null,
+        "note": null,
+        "allocations": [{ "delivery_id": "{{owedDeliveryId}}", "amount": 900000000000 }]
+      }
+  auth:
+    type: bearer
+    token: '{{accountantToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("pays no more than is owed", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.code).to.equal("over_allocation");
+        });
+
+settings:
+  encodeUrl: true

@@ -7,12 +7,14 @@ import { useRouter } from 'vue-router'
 import PartnerActions from '@/features/partners/components/partner-actions.vue'
 import { usePartner } from '@/features/partners/composables/use-partner'
 import { usePaymentTerms } from '@/features/partners/composables/use-payment-terms'
+import type { Partner } from '@/shared/api/generated/types.gen'
 import PageHeader from '@/shared/components/page-header.vue'
 import QueryState from '@/shared/components/query-state.vue'
 import StatusBadge from '@/shared/components/status-badge.vue'
 import { Button } from '@/shared/ui/button'
 
 const props = defineProps<{ partnerId: string }>()
+defineSlots<{ default?: (scope: { partner: Partner }) => unknown }>()
 
 const { t } = useI18n()
 const router = useRouter()
@@ -74,6 +76,7 @@ const facts = computed(() => {
           <p v-else class="px-4 py-3 text-sm text-muted-foreground">{{ t('partners.noDeliveryAddress') }}</p>
         </section>
       </div>
+      <slot :partner="partner" />
     </template>
   </QueryState>
 </template>

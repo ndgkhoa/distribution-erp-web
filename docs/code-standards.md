@@ -92,7 +92,7 @@ No `utils`, `helpers`, `common`, `manager`, `data` or `info` as a name. Say what
 
 | Scope | For |
 |---|---|
-| `identity`, `settings`, `catalog`, `partners`, `inventory`, `purchasing`, `sales`, `dashboard`, `search` | That area, whichever layer changed |
+| `identity`, `settings`, `catalog`, `partners`, `inventory`, `purchasing`, `sales`, `receivables`, `dashboard`, `search` | That area, whichever layer changed |
 | `kernel` | Money, pricing, state machine |
 | `data-table` | The shared table |
 | `deps` | Dependency updates, as `build(deps)` |

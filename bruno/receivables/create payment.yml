@@ -1,0 +1,39 @@
+info:
+  name: create payment
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/payments'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "customer_id": "partner-8",
+        "method": "cash",
+        "amount": 1000,
+        "payer": "Ly Hoang Phuc",
+        "bank_reference": null,
+        "note": null
+      }
+  auth:
+    type: bearer
+    token: '{{accountantToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("pays the earliest debt", function() {
+          expect(res.status).to.equal(201);
+          expect(res.body.allocations[0].delivery.id).to.equal(bru.getVar("owedDeliveryId"));
+          expect(res.body.prepaid).to.equal(0);
+          bru.setVar("paymentId", res.body.id);
+        });
+
+settings:
+  encodeUrl: true

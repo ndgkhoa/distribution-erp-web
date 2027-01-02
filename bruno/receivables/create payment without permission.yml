@@ -1,0 +1,36 @@
+info:
+  name: create payment without permission
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/payments'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "customer_id": "partner-8",
+        "method": "cash",
+        "amount": 1000,
+        "payer": "Ly Hoang Phuc",
+        "bank_reference": null,
+        "note": null
+      }
+  auth:
+    type: bearer
+    token: '{{paymentSellerToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("keeps selling apart from taking the money", function() {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true

@@ -24,6 +24,7 @@ export const history = {
     unit_price: 'đơn giá',
     discount_percent: 'chiết khấu',
     vat_percent: 'thuế GTGT',
+    amount: 'số tiền trả',
     reason: 'lý do lệch',
   },
   actions: {
@@ -38,6 +39,9 @@ export const history = {
     confirm: 'Xác nhận đơn',
     deliver: 'Giao hàng',
     undo_delivery: 'Hủy giao hàng',
+    reallocate: 'Chia lại tiền',
+    use_credit: 'Dùng tiền trả trước cho phiếu xuất mới',
+    release_credit: 'Nhận lại tiền từ phiếu xuất bị hủy',
     close: 'Đóng đơn',
     auto_approve: 'Tự duyệt vì dưới mức cần duyệt',
     open: 'Mở phiếu',

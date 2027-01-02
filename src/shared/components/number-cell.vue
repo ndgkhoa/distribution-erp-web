@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { isPrice, toQuantity } from '@/shared/lib/quantity-text'
+import { isAmount, toQuantity } from '@/shared/lib/quantity-text'
 import { Input } from '@/shared/ui/input'
 
 const props = defineProps<{ label: string; isInvalid: boolean; isDecimal?: boolean }>()
@@ -13,9 +13,15 @@ const inputMode = computed(() => (props.isDecimal ? 'decimal' : 'numeric'))
 
 const isFocused = ref(false)
 const shown = computed(() => {
-  const isPlain = isFocused.value || props.isDecimal || !isPrice(text.value)
+  const isPlain = isFocused.value || props.isDecimal || !isAmount(text.value)
   return isPlain ? text.value : n(toQuantity(text.value))
 })
+
+async function showPlainDigits({ target }: FocusEvent): Promise<void> {
+  isFocused.value = true
+  await nextTick()
+  if (target instanceof HTMLInputElement) target.select()
+}
 </script>
 
 <template>
@@ -27,7 +33,7 @@ const shown = computed(() => {
     :aria-label="label"
     :aria-invalid="isInvalid"
     @update:model-value="text = String($event)"
-    @focus="isFocused = true"
+    @focus="showPlainDigits"
     @blur="isFocused = false"
   />
 </template>

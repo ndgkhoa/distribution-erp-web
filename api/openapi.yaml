@@ -25,6 +25,8 @@ tags:
     description: Orders to suppliers and the goods they send.
   - name: sales
     description: Orders of customers and the goods sent to them.
+  - name: receivables
+    description: What customers owe and the money they pay.
   - name: dashboard
     description: Figures of a period and the work that waits.
   - name: search
@@ -2730,6 +2732,235 @@ paths:
                 $ref: '#/components/schemas/Delivery'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/customers/{id}/open-debts:
+    get:
+      operationId: listOpenDebts
+      tags: [receivables]
+      summary: List what a customer still owes, the earliest due date first
+      description: |-
+        Needs `receivable.read`. A partner that is not a customer is not_found.
+
+        Error codes: forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The debts that are not fully paid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenDebts'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/payments:
+    get:
+      operationId: listPayments
+      tags: [receivables]
+      summary: List payments of customers, the latest first
+      description: |-
+        Needs `payment.read`.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the number or of the customer.
+          schema:
+            type: string
+            maxLength: 100
+        - name: customer_id
+          in: query
+          schema:
+            type: string
+        - name: method
+          in: query
+          schema:
+            $ref: '#/components/schemas/PaymentMethod'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PaymentStatus'
+        - name: from
+          in: query
+          description: Recorded on this day or later, in Vietnam.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Recorded on this day or earlier, in Vietnam.
+          schema:
+            type: string
+            format: date
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of payments.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPage'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createPayment
+      tags: [receivables]
+      summary: Record money a customer paid
+      description: |-
+        Needs `payment.record`. Without `allocations` the money pays the debts that fall due first; what is left stays as a prepayment.
+
+        Error codes: validation_failed (400), idempotency_key_missing (400), forbidden (403), over_allocation (422), allocated_above_payment (422), delivery_repeated (422), idempotency_key_reused (422).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+      responses:
+        '201':
+          description: The new payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/payments/export:
+    get:
+      operationId: exportPayments
+      tags: [receivables]
+      summary: Export the filtered payments as CSV
+      description: |-
+        The rows, the order and the permission of the list with the same filters, without pages.
+
+        Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the number or of the customer.
+          schema:
+            type: string
+            maxLength: 100
+        - name: customer_id
+          in: query
+          schema:
+            type: string
+        - name: method
+          in: query
+          schema:
+            $ref: '#/components/schemas/PaymentMethod'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PaymentStatus'
+        - name: from
+          in: query
+          description: Recorded on this day or later, in Vietnam.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Recorded on this day or earlier, in Vietnam.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          $ref: '#/components/responses/CsvFile'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/payments/{id}:
+    get:
+      operationId: getPayment
+      tags: [receivables]
+      summary: Get a payment with what it paid and its history
+      description: |-
+        Needs `payment.read`.
+
+        Error codes: forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/payments/{id}/reallocate:
+    post:
+      operationId: reallocatePayment
+      tags: [receivables]
+      summary: Choose again which debts the money pays
+      description: |-
+        Needs `payment.record`. The allocations sent replace all of them; what is left stays as a prepayment.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), over_allocation (422), allocated_above_payment (422), delivery_repeated (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReallocatePaymentRequest'
+      responses:
+        '200':
+          description: The changed payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/payments/{id}/cancel:
+    post:
+      operationId: cancelPayment
+      tags: [receivables]
+      summary: Cancel the payment
+      description: |-
+        Needs `payment.cancel`. The debts it paid are open again.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The cancelled payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/dashboard:
     get:
       operationId: getDashboard
@@ -3191,7 +3422,7 @@ components:
           type: string
     Role:
       type: string
-      enum: [admin, manager, buyer, warehouse, sales]
+      enum: [admin, manager, accountant, buyer, warehouse, sales]
     ProductStatus:
       type: string
       enum: [selling, stopped]
@@ -3658,7 +3889,7 @@ components:
           description: What changed; the SKU for a line.
         attribute:
           type: string
-          enum: [unit, unit_price, discount_percent, vat_percent, reason]
+          enum: [unit, unit_price, discount_percent, vat_percent, reason, amount]
           description: Which part of the line changed. Absent for its quantity.
         from:
           type: [string, 'null']
@@ -3684,6 +3915,9 @@ components:
           confirm,
           deliver,
           undo_delivery,
+          reallocate,
+          use_credit,
+          release_credit,
           close,
           auto_approve,
           cancel,
@@ -4543,6 +4777,9 @@ components:
           description: Of the goods, in dong, counted like `revenue`. Only with `product.cost`.
         delivery_address:
           type: string
+        debt:
+          description: What the customer owes for it. Only with `receivable.read`, while it is posted.
+          $ref: '#/components/schemas/DeliveryDebt'
         version:
           type: integer
         note:
@@ -4576,6 +4813,247 @@ components:
         cost:
           type: integer
           description: Of every delivery that matches, on all pages. Only with `product.cost`.
+    PaymentMethod:
+      type: string
+      enum: [cash, transfer]
+    PaymentStatus:
+      type: string
+      enum: [posted, cancelled]
+    PaymentAction:
+      type: string
+      enum: [reallocate, cancel]
+    PaymentAllowedAction:
+      type: object
+      required: [action, allowed]
+      properties:
+        action:
+          $ref: '#/components/schemas/PaymentAction'
+        allowed:
+          type: boolean
+        reason:
+          type: string
+    PaymentAllocationRequest:
+      type: object
+      required: [delivery_id, amount]
+      properties:
+        delivery_id:
+          type: string
+          minLength: 1
+        amount:
+          type: integer
+          minimum: 0
+          maximum: 1000000000000
+    PaymentRequest:
+      type: object
+      required: [customer_id, method, amount, payer, bank_reference, note]
+      properties:
+        customer_id:
+          type: string
+          minLength: 1
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        amount:
+          type: integer
+          description: In dong.
+          minimum: 1
+          maximum: 1000000000000
+        payer:
+          type: [string, 'null']
+          description: The person who handed over the money.
+          maxLength: 100
+        bank_reference:
+          type: [string, 'null']
+          description: What the bank calls the transfer.
+          maxLength: 50
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        allocations:
+          type: array
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/PaymentAllocationRequest'
+    ReallocatePaymentRequest:
+      type: object
+      required: [version, allocations]
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        allocations:
+          type: array
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/PaymentAllocationRequest'
+    OpenDebt:
+      type: object
+      required: [delivery, due_on, amount, paid, open]
+      properties:
+        delivery:
+          description: Its name is the number of the delivery.
+          $ref: '#/components/schemas/NamedReference'
+        due_on:
+          type: string
+          format: date
+        amount:
+          type: integer
+          description: With VAT, in dong.
+        paid:
+          type: integer
+        open:
+          type: integer
+    OpenDebts:
+      type: object
+      required: [items, prepaid]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpenDebt'
+        prepaid:
+          type: integer
+          description: Money of the customer that pays no debt yet.
+    PaymentAllocation:
+      type: object
+      required: [delivery, due_on, open, amount]
+      properties:
+        delivery:
+          description: Its name is the number of the delivery.
+          $ref: '#/components/schemas/NamedReference'
+        due_on:
+          type: [string, 'null']
+          format: date
+          description: Null when the delivery was cancelled since.
+        open:
+          type: integer
+          description: What is still owed for the delivery now.
+        amount:
+          type: integer
+          description: What this payment paid of it.
+    PaymentSummary:
+      type: object
+      required: [id, number, status, customer, method, amount, prepaid, created_by, created_at, cancelled_at]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        customer:
+          $ref: '#/components/schemas/NamedReference'
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        amount:
+          type: integer
+          description: In dong.
+        prepaid:
+          type: integer
+          description: The part that pays no debt yet; 0 once cancelled.
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        cancelled_at:
+          type: [string, 'null']
+          format: date-time
+    Payment:
+      type: object
+      required:
+        [
+          id,
+          number,
+          status,
+          customer,
+          method,
+          amount,
+          prepaid,
+          created_by,
+          created_at,
+          cancelled_at,
+          customer_address,
+          payer,
+          bank_reference,
+          note,
+          version,
+          allocations,
+          history,
+          allowed_actions,
+        ]
+      properties:
+        id:
+          type: string
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        customer:
+          $ref: '#/components/schemas/NamedReference'
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        amount:
+          type: integer
+          description: In dong.
+        prepaid:
+          type: integer
+          description: The part that pays no debt yet; 0 once cancelled.
+        created_by:
+          $ref: '#/components/schemas/NamedReference'
+        created_at:
+          type: string
+          format: date-time
+        cancelled_at:
+          type: [string, 'null']
+          format: date-time
+        customer_address:
+          type: string
+        payer:
+          type: [string, 'null']
+        bank_reference:
+          type: [string, 'null']
+        note:
+          type: [string, 'null']
+        version:
+          type: integer
+        allocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentAllocation'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentHistoryEntry'
+        allowed_actions:
+          type: array
+          description: What this user may do now. The screen shows these and decides nothing itself.
+          items:
+            $ref: '#/components/schemas/PaymentAllowedAction'
+    PaymentPage:
+      type: object
+      required: [items, total, amount]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentSummary'
+        total:
+          type: integer
+        amount:
+          type: integer
+          description: Of every payment that matches and is not cancelled, on all pages.
+    DeliveryDebt:
+      type: object
+      required: [amount, paid, due_on]
+      properties:
+        amount:
+          type: integer
+          description: With VAT, in dong.
+        paid:
+          type: integer
+        due_on:
+          type: string
+          format: date
     PeriodFigures:
       type: object
       required: [revenue, gross_profit]
@@ -4653,6 +5131,7 @@ components:
         - goods_receipt
         - sales_order
         - delivery
+        - payment
         - stock_transfer
         - stock_count
     SearchHit:
@@ -5278,6 +5757,10 @@ components:
         - sale.read
         - sale.create
         - sale.override
+        - receivable.read
+        - payment.read
+        - payment.record
+        - payment.cancel
         - stock.read
         - stock.receive
         - stock.ship

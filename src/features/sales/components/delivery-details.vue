@@ -13,11 +13,13 @@ import PageHeader from '@/shared/components/page-header.vue'
 import PrintButton from '@/shared/components/print-button.vue'
 import QueryState from '@/shared/components/query-state.vue'
 import { useLocalDate } from '@/shared/composables/use-local-date'
+import { useMoney } from '@/shared/composables/use-money'
 
 const props = defineProps<{ deliveryId: string }>()
 
 const { t } = useI18n()
-const { formatDateTime } = useLocalDate()
+const { formatDate, formatDateTime } = useLocalDate()
+const { formatMoney } = useMoney()
 const { data: delivery, isPending, error, refetch } = useDelivery(props.deliveryId)
 const facts = computed(() => {
   if (!delivery.value) return []
@@ -31,6 +33,7 @@ const facts = computed(() => {
     posted_at,
     cancelled_at,
     note,
+    debt,
   } = delivery.value
   return [
     { label: t('deliveries.customer'), text: customer.name },
@@ -41,6 +44,13 @@ const facts = computed(() => {
     { label: t('deliveries.createdBy'), text: created_by.name },
     ...(posted_at ? [{ label: t('deliveries.postedAt'), text: formatDateTime(posted_at) }] : []),
     ...(cancelled_at ? [{ label: t('deliveries.cancelledAt'), text: formatDateTime(cancelled_at) }] : []),
+    ...(debt
+      ? [
+          { label: t('payments.debt'), text: formatMoney(debt.amount) },
+          { label: t('payments.paid'), text: formatMoney(debt.paid) },
+          { label: t('payments.dueOn'), text: formatDate(debt.due_on) },
+        ]
+      : []),
     ...(note ? [{ label: t('deliveries.note'), text: note }] : []),
   ]
 })

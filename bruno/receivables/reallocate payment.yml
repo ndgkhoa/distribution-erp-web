@@ -1,0 +1,35 @@
+info:
+  name: reallocate payment
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/payments/:id/reallocate'
+  params:
+    - name: id
+      value: '{{paymentId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 1,
+        "allocations": [{ "delivery_id": "{{owedDeliveryId}}", "amount": 400 }]
+      }
+  auth:
+    type: bearer
+    token: '{{accountantToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("keeps the rest as a prepayment", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.prepaid).to.equal(600);
+          bru.setVar("paymentVersion", res.body.version);
+        });
+
+settings:
+  encodeUrl: true

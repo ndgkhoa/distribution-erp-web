@@ -1,7 +1,7 @@
 import { DomainError } from '#kernel/domain-error.ts'
 import { isTaxCode } from '#kernel/tax-code.ts'
 import type { Database } from '#mock-api/database.ts'
-import { isPartnerOrdered } from '#mock-api/documents/order-usage.ts'
+import { isPartnerUsed } from '#mock-api/documents/order-usage.ts'
 import type {
   CreatePartnerRequest,
   Partner,
@@ -64,7 +64,7 @@ export class PartnerService {
   async delete(actor: Actor, id: string): Promise<void> {
     await this.database.transact(async () => {
       requireChangeOfPartner(actor, await this.load(actor, id))
-      if (await isPartnerOrdered(this.database, id)) throw new DomainError('record_in_use')
+      if (await isPartnerUsed(this.database, id)) throw new DomainError('record_in_use')
       await this.database.partners.delete(id)
     })
   }

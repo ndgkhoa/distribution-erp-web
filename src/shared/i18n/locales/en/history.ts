@@ -26,6 +26,7 @@ export const history: Messages['history'] = {
     unit_price: 'unit price',
     discount_percent: 'discount',
     vat_percent: 'VAT',
+    amount: 'amount paid',
     reason: 'reason',
   },
   actions: {
@@ -40,6 +41,9 @@ export const history: Messages['history'] = {
     confirm: 'Confirmed',
     deliver: 'Goods delivered',
     undo_delivery: 'Delivery cancelled',
+    reallocate: 'Split again',
+    use_credit: 'Prepayment used for a new delivery',
+    release_credit: 'Money back from a cancelled delivery',
     close: 'Closed',
     auto_approve: 'Approved, being below the limit',
     open: 'Opened',

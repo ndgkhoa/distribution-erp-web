@@ -4,6 +4,7 @@ import { SampleCalendar } from '#mock-api/seed/sample-calendar.ts'
 import { writeSampleDeliveries } from '#mock-api/seed/sample-deliveries.ts'
 import { writeSampleOrders } from '#mock-api/seed/sample-orders.ts'
 import { SAMPLE_PARTNERS } from '#mock-api/seed/sample-partners.ts'
+import { writeSamplePayments } from '#mock-api/seed/sample-payments.ts'
 import { SAMPLE_PRODUCT_IMAGES, SAMPLE_PRODUCTS } from '#mock-api/seed/sample-products.ts'
 import { writeSampleReceipts } from '#mock-api/seed/sample-receipts.ts'
 import { writeSampleSales } from '#mock-api/seed/sample-sales.ts'
@@ -54,5 +55,6 @@ export async function seedDatabase(
     await writeSampleReceipts(database, calendar, purchaseId)
     const [saleId = ''] = await writeSampleSales(database, calendar)
     await writeSampleDeliveries(database, calendar, saleId)
+    await writeSamplePayments(database, { calendar, hasPastTrade })
   })
 }

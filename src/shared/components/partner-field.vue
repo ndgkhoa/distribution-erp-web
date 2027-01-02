@@ -9,7 +9,7 @@ import SearchPicker from '@/shared/components/search-picker.vue'
 import { usePartnerOptions } from '@/shared/composables/use-order-choices'
 import { Button } from '@/shared/ui/button'
 
-const props = defineProps<{ role: PartnerRole; error?: string | undefined }>()
+const props = defineProps<{ role: PartnerRole; error?: string | undefined; includesInactive?: boolean }>()
 const partner = defineModel<NamedReference | null>({ required: true })
 
 const emit = defineEmits<{ pick: [partner: Partner] }>()
@@ -17,7 +17,10 @@ const emit = defineEmits<{ pick: [partner: Partner] }>()
 const { t } = useI18n()
 const labelId = useId()
 const searchText = ref('')
-const options = usePartnerOptions(props.role, searchText)
+const options = usePartnerOptions(
+  () => ({ role: props.role, ...(!props.includesInactive && { status: 'active' }) }),
+  searchText,
+)
 
 function pick(option: Partner): void {
   partner.value = { id: option.id, name: option.name }

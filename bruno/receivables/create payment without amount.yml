@@ -1,0 +1,37 @@
+info:
+  name: create payment without amount
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/payments'
+  headers:
+    - name: Idempotency-Key
+      value: '{{$randomUUID}}'
+  body:
+    type: json
+    data: |-
+      {
+        "customer_id": "partner-8",
+        "method": "cash",
+        "amount": 0,
+        "payer": "Ly Hoang Phuc",
+        "bank_reference": null,
+        "note": null
+      }
+  auth:
+    type: bearer
+    token: '{{accountantToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("names the field", function() {
+          expect(res.status).to.equal(400);
+          expect(res.body.errors[0].field).to.equal("amount");
+        });
+
+settings:
+  encodeUrl: true

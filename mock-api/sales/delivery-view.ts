@@ -12,6 +12,7 @@ import type {
 } from '#mock-api/generated/types.gen.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import { loadStockProducts } from '#mock-api/inventory/stock-view.ts'
+import { sumPaid, toDebt } from '#mock-api/receivables/customer-debt.ts'
 import type { Delivery } from '#mock-api/sales/delivery.ts'
 import { listDeliveryActions } from '#mock-api/sales/delivery-policy.ts'
 import type { SalesOrderProps } from '#mock-api/sales/sales-order.ts'
@@ -20,6 +21,7 @@ interface DeliveryLookups {
   readonly products: ReadonlyMap<string, StockProduct>
   readonly names: ReadonlyMap<string, string>
   readonly orders: ReadonlyMap<string, SalesOrderProps>
+  readonly paid: ReadonlyMap<string, number>
 }
 
 export class DeliveryView {
@@ -43,6 +45,7 @@ export class DeliveryView {
         ...orders.map(({ id, number }) => [id, number] as const),
       ]),
       orders: new Map(orders.map((order) => [order.id, order])),
+      paid: sumPaid(await database.payments.toArray()),
     })
   }
 
@@ -68,11 +71,13 @@ export class DeliveryView {
 
   toDetails(delivery: Delivery, history: readonly HistoryRecord[]): DeliveryResponse {
     const { version, note, lines, orderId } = delivery.toProps()
-    const { products, names, orders } = this.lookups
+    const { products, names, orders, paid } = this.lookups
+    const debt = this.actor.can('receivable.read') ? toDebt(delivery.toProps(), paid) : undefined
     const orderLines = new Map(orders.get(orderId)?.lines.map((line) => [line.productId, line]))
     const seesCost = this.actor.can('product.cost')
     return {
       ...this.toSummary(delivery),
+      ...(debt && { debt: { amount: debt.amount, paid: debt.paid, due_on: debt.dueOn } }),
       delivery_address: orders.get(orderId)?.deliveryAddress ?? '',
       version,
       note,

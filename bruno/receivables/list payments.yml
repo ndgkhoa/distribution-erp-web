@@ -1,0 +1,31 @@
+info:
+  name: list payments
+  type: http
+  seq: 14
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/payments?customer_id=partner-8&status=posted'
+  params:
+    - name: customer_id
+      value: 'partner-8'
+      type: query
+    - name: status
+      value: 'posted'
+      type: query
+  auth:
+    type: bearer
+    token: '{{accountantToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("adds up what was received", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.items.every(({ status }) => status === "posted")).to.equal(true);
+          expect(res.body.amount).to.be.greaterThan(0);
+        });
+
+settings:
+  encodeUrl: true

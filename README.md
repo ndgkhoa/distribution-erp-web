@@ -14,7 +14,7 @@ Purchasing, stock and sales for a small Vietnamese distribution company, built w
 - **Purchasing:** orders that someone else must approve, goods received in parts, rejected goods kept in quarantine.
 - **Stock:** quantities per warehouse, moving average cost, transfers, counts, and a ledger that explains every figure.
 - **Sales:** confirming an order reserves its goods, deliveries can be partial, nobody can promise the same goods twice.
-- **Permissions:** five roles. The API says what each person may do to each document, and the screens only follow.
+- **Permissions:** six roles. The API says what each person may do to each document, and the screens only follow.
 - **Everyday work:** dashboard, search with Ctrl K, CSV export, printed vouchers, VAT rates with effective dates, Vietnamese and English, light and dark, phone to desktop.
 
 A posted document is never edited or deleted. Cancelling it writes the opposite movements. The full rules are in [business rules](docs/business-rules.md).
@@ -36,6 +36,7 @@ Every password is `demo-password-2027`.
 | `warehouse.hcm@erp.example` | Warehouse staff, Kho Bình Tân | Receive, deliver, transfer, count |
 | `warehouse.hn@erp.example` | Warehouse staff, Kho Long Biên | The same in the other warehouse |
 | `sales@erp.example` | Sales | Write sales orders, keep customers |
+| `accountant@erp.example` | Accountant | Record what customers pay, see what they owe |
 
 ## Follow an order from start to finish
 It takes about five minutes. Stay in one browser, because the data lives there, and sign out between steps from the menu under your name. Switch to English first if you like; the labels below are the English ones.
@@ -46,7 +47,8 @@ It takes about five minutes. Stay in one browser, because the data lives there, 
 4. **`warehouse.hcm@`** Open the purchase order → *Receive goods* → *Save receipt* → *Post*. The goods are in stock and the purchase order is completed.
 5. **`sales@`** Open the sales order → *Confirm order*. Its goods are reserved.
 6. **`warehouse.hcm@`** Open the sales order → *Deliver goods* → *Save delivery* → *Post*. The sales order is completed.
-7. **`manager@`** The dashboard includes the sale, and the stock ledger shows both movements.
+7. **`accountant@`** Payments → *Record payment*. Customer `Gia Đình Vui`, any amount: it pays the delivery that falls due first, and what is left over stays as a prepayment.
+8. **`manager@`** The dashboard includes the sale, and the stock ledger shows both movements.
 
 Worth trying as well: deliver only part of an order, or cancel a posted delivery as the manager and watch the order reopen.
 
