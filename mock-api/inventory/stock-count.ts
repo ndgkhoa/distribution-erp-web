@@ -2,8 +2,10 @@ import { DomainError } from '#kernel/domain-error.ts'
 import { toOptionalText } from '#kernel/optional-text.ts'
 import type { Transitions } from '#kernel/state-machine.ts'
 import { assertTransition } from '#kernel/state-machine.ts'
+import { compareLines } from '#mock-api/documents/document-changes.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 import type { StockCountStatus } from '#mock-api/generated/types.gen.ts'
+import type { StockBalanceProps } from '#mock-api/inventory/stock-balance.ts'
 import type { StockChange } from '#mock-api/inventory/stock-ledger.ts'
 
 export interface StockCountLine {
@@ -38,6 +40,13 @@ export interface CountEntry {
   readonly reason: string | null
 }
 
+export type RecordedStock = ReadonlyMap<string, Pick<StockBalanceProps, 'onHand' | 'value'>>
+
+interface CountingContext {
+  readonly counterId: string
+  readonly stock: RecordedStock
+}
+
 const TRANSITIONS: Transitions<StockCountStatus> = {
   draft: ['pending_approval', 'cancelled'],
   pending_approval: ['draft', 'posted', 'cancelled'],
@@ -65,20 +74,26 @@ export class StockCount {
     return this.props.status === 'draft' || this.props.status === 'pending_approval'
   }
 
-  enter(entries: readonly CountEntry[], counterId: string): HistoryChange[] {
+  track(stock: RecordedStock): void {
+    if (this.props.status !== 'draft') return
+    const lines = this.props.lines.map((line) => (line.countedQty === null ? recordStock(line, stock) : line))
+    this.props = { ...this.props, lines }
+  }
+
+  enter(entries: readonly CountEntry[], { counterId, stock }: CountingContext): HistoryChange[] {
     if (this.props.status !== 'draft') throw new DomainError('invalid_state', { from: this.props.status })
     const entered = new Map(entries.map((entry) => [entry.productId, entry]))
-    const lines = this.props.lines.map((line) => applyEntry(line, entered.get(line.productId)))
+    const lines = this.props.lines.map((line) => applyEntry(line, entered.get(line.productId), stock))
     const known = new Set(lines.map(({ productId }) => productId))
     if (entries.some(({ productId }) => !known.has(productId))) throw new DomainError('line_not_found')
 
     const before = this.props.lines
     if (lines.every((line, index) => line === before[index])) return []
     this.change({ lines, counterIds: [...new Set([...this.props.counterIds, counterId])] })
-    return lines.flatMap(({ productId, countedQty }, index) => {
-      const from = before[index]?.countedQty ?? null
-      return from === countedQty ? [] : [{ field: productId, from, to: countedQty }]
-    })
+    return [
+      ...compareLines(mapLines(before, 'countedQty'), mapLines(lines, 'countedQty')),
+      ...compareLines(mapLines(before, 'reason'), mapLines(lines, 'reason'), 'reason'),
+    ]
   }
 
   submit(): void {
@@ -136,11 +151,27 @@ export function differenceOf({ countedQty, recordedQty }: StockCountLine): numbe
   return countedQty === null ? null : countedQty - recordedQty
 }
 
-function applyEntry(line: StockCountLine, entry: CountEntry | undefined): StockCountLine {
+function applyEntry(
+  line: StockCountLine,
+  entry: CountEntry | undefined,
+  stock: RecordedStock,
+): StockCountLine {
   if (!entry) return line
   const { countedQty } = entry
-  const hasDifference = countedQty !== null && countedQty !== line.recordedQty
-  const reason = hasDifference ? toOptionalText(entry.reason) : null
-  const isSame = line.countedQty === countedQty && line.reason === reason
-  return isSame ? line : { ...line, countedQty, reason }
+  const isCountedAgain = countedQty !== line.countedQty
+  const counted = isCountedAgain ? { ...recordStock(line, stock), countedQty } : line
+  const reason = differenceOf(counted) ? toOptionalText(entry.reason) : null
+  return isCountedAgain || line.reason !== reason ? { ...counted, reason } : line
+}
+
+function recordStock(line: StockCountLine, stock: RecordedStock): StockCountLine {
+  const { onHand = 0, value = 0 } = stock.get(line.productId) ?? {}
+  return { ...line, recordedQty: onHand, recordedValue: value }
+}
+
+function mapLines<Key extends 'countedQty' | 'reason'>(
+  lines: readonly StockCountLine[],
+  key: Key,
+): Map<string, StockCountLine[Key]> {
+  return new Map(lines.map((line) => [line.productId, line[key]]))
 }

@@ -1,6 +1,7 @@
 import { DomainError } from '#kernel/domain-error.ts'
 import type { Transitions } from '#kernel/state-machine.ts'
 import { assertTransition } from '#kernel/state-machine.ts'
+import { compareFields, compareLines } from '#mock-api/documents/document-changes.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 import type { StockTransferStatus } from '#mock-api/generated/types.gen.ts'
 import type { PostedMovement, StockChange } from '#mock-api/inventory/stock-ledger.ts'
@@ -60,14 +61,12 @@ export class StockTransfer {
 
   edit(plan: StockTransferPlan): HistoryChange[] {
     if (this.props.status !== 'draft') throw new DomainError('invalid_state', { from: this.props.status })
-    const before = quantitiesOf(this.props.lines)
+    const before = this.props
     this.change(toPlannedProps(plan))
-    const after = quantitiesOf(this.props.lines)
-    return [...new Set([...before.keys(), ...after.keys()])].flatMap((productId) => {
-      const from = before.get(productId) ?? null
-      const to = after.get(productId) ?? null
-      return from === to ? [] : [{ field: productId, from, to }]
-    })
+    return [
+      ...compareFields(['fromWarehouseId', 'toWarehouseId', 'note'], before, this.props),
+      ...compareLines(quantitiesOf(before.lines), quantitiesOf(this.props.lines)),
+    ]
   }
 
   dispatch(): StockChange[] {

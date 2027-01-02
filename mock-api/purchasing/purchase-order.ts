@@ -5,7 +5,14 @@ import type { Transitions } from '#kernel/state-machine.ts'
 import { assertTransition } from '#kernel/state-machine.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 import type { OrderLine, OrderProgress, ProductQuantity } from '#mock-api/documents/order-lines.ts'
-import { changeDone, progressOf, toOpenLines, undo } from '#mock-api/documents/order-lines.ts'
+import {
+  applyVat,
+  changeDone,
+  listLineChanges,
+  progressOf,
+  toOpenLines,
+  undo,
+} from '#mock-api/documents/order-lines.ts'
 import type { PurchaseOrderPlan } from '#mock-api/purchasing/purchase-order-lines.ts'
 import { listPlanChanges } from '#mock-api/purchasing/purchase-order-lines.ts'
 
@@ -23,6 +30,7 @@ interface PurchaseOrderOrigin {
 export interface PurchaseOrderProps extends PurchaseOrderOrigin, Omit<PurchaseOrderPlan, 'lines'> {
   readonly version: number
   readonly status: PurchaseOrderStatus
+  readonly preparerIds: readonly string[]
   readonly lines: readonly OrderLine[]
 }
 
@@ -49,6 +57,7 @@ export class PurchaseOrder {
       lines: toOpenLines(plan.lines),
       version: 1,
       status: 'draft',
+      preparerIds: [origin.createdBy],
     })
   }
 
@@ -64,21 +73,29 @@ export class PurchaseOrder {
     return progressOf(this.props.lines)
   }
 
-  edit(plan: PurchaseOrderPlan): HistoryChange[] {
+  edit(plan: PurchaseOrderPlan, editorId: string): HistoryChange[] {
     this.assertStatus('draft')
     const before = this.props
-    this.change({ ...plan, lines: toOpenLines(plan.lines) })
+    this.change({ ...plan, lines: toOpenLines(plan.lines), preparerIds: this.withPreparer(editorId) })
     return listPlanChanges(before, this.props)
   }
 
-  submit(approvalThreshold: number): void {
+  renewVat(percents: ReadonlyMap<string, number>): HistoryChange[] {
+    this.assertStatus('draft')
+    const lines = applyVat(this.props.lines, percents)
+    const changes = listLineChanges(this.props.lines, lines)
+    if (changes.length > 0) this.change({ lines })
+    return changes
+  }
+
+  submit(submitterId: string, approvalThreshold: number): void {
     if (this.props.lines.length === 0) throw new DomainError('order_has_no_lines')
-    this.moveTo('pending_approval')
+    this.moveTo('pending_approval', { preparerIds: this.withPreparer(submitterId) })
     if (this.totals.total.amount < approvalThreshold) this.moveTo('approved')
   }
 
   approve(approverId: string): void {
-    if (approverId === this.props.createdBy) throw new DomainError('self_approval_forbidden')
+    if (this.isPreparedBy(approverId)) throw new DomainError('self_approval_forbidden')
     this.assertStatus('pending_approval')
     this.moveTo('approved')
   }
@@ -108,17 +125,25 @@ export class PurchaseOrder {
     if (this.props.status === 'completed' && this.receiptStatus !== 'full') this.moveTo('approved')
   }
 
+  isPreparedBy(userId: string): boolean {
+    return this.props.preparerIds.includes(userId)
+  }
+
   toProps(): PurchaseOrderProps {
     return this.props
+  }
+
+  private withPreparer(userId: string): string[] {
+    return [...new Set([...this.props.preparerIds, userId])]
   }
 
   private assertStatus(status: PurchaseOrderStatus): void {
     if (this.props.status !== status) throw new DomainError('invalid_state', { from: this.props.status })
   }
 
-  private moveTo(status: PurchaseOrderStatus): void {
+  private moveTo(status: PurchaseOrderStatus, changes: Partial<PurchaseOrderProps> = {}): void {
     assertTransition(TRANSITIONS, this.props.status, status)
-    this.change({ status })
+    this.change({ ...changes, status })
   }
 
   private change(changes: Partial<PurchaseOrderProps>): void {

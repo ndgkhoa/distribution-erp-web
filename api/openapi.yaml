@@ -1834,7 +1834,7 @@ paths:
       description: |-
         Needs `purchase.create`. An order below the approval threshold is approved at once.
 
-        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), supplier_inactive (422).
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), supplier_inactive (422), product_stopped (422), vat_rate_missing (422).
       parameters:
         - name: id
           in: path
@@ -2353,7 +2353,7 @@ paths:
       description: |-
         Needs `sale.create`. Refused when a line asks for more than is available in the warehouse; `details.product_ids` names the short lines.
 
-        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), customer_inactive (422), insufficient_stock (422).
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), customer_inactive (422), product_stopped (422), vat_rate_missing (422), insufficient_stock (422).
       parameters:
         - name: id
           in: path
@@ -3595,7 +3595,11 @@ components:
       properties:
         field:
           type: string
-          description: What changed; the SKU for the quantity of a line.
+          description: What changed; the SKU for a line.
+        attribute:
+          type: string
+          enum: [unit, unit_price, discount_percent, vat_percent, reason]
+          description: Which part of the line changed. Absent for its quantity.
         from:
           type: [string, 'null']
         to:
@@ -3688,7 +3692,7 @@ components:
           $ref: '#/components/schemas/StockProduct'
         recorded:
           type: integer
-          description: On hand when the count was opened.
+          description: On hand when the quantity was entered; now, for a line of a draft that is not counted yet.
         counted:
           type: [integer, 'null']
         difference:
@@ -3698,7 +3702,7 @@ components:
           type: [string, 'null']
         estimated_value:
           type: integer
-          description: Value of the difference at the cost when the count was opened, in dong. Only with `product.cost`.
+          description: Value of the difference at the cost when the quantity was entered, in dong. Only with `product.cost`.
     StockCountSummary:
       type: object
       required:

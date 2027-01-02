@@ -75,7 +75,7 @@ export async function writeSampleSale(
       quantity,
       discount_percent: DISCOUNT_PERCENT,
     })),
-    { orderedOn, priceOf: (_, { salePrice }, factor) => salePrice * factor },
+    { day: orderedOn, priceOf: (_, { salePrice }, factor) => salePrice * factor },
   )
   const { billingAddress = '', deliveryAddresses = [] } = (await database.partners.get(customerId)) ?? {}
   const order = SalesOrder.create(

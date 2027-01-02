@@ -9,14 +9,14 @@ import { CompanySettingsService } from '#mock-api/settings/company-settings-serv
 
 interface SalesPlanning {
   readonly actor: Actor
-  readonly orderedOn: string
+  readonly day: string
   readonly current?: SalesOrder
 }
 
 export async function planSalesOrder(
   database: Database,
   request: SalesOrderRequest,
-  { actor, orderedOn, current }: SalesPlanning,
+  { actor, day, current }: SalesPlanning,
 ): Promise<SalesOrderPlan> {
   await requireParties(database, request)
   const agreed = new Map(current?.toProps().lines.map((line) => [line.productId, line]))
@@ -29,7 +29,7 @@ export async function planSalesOrder(
     expectedOn: request.expected_on,
     note: toOptionalText(request.note),
     lines: await planOrderLines(database, request.lines, {
-      orderedOn,
+      day,
       priceOf: (_, { id, salePrice }, factor) => {
         const line = agreed.get(id)
         return (line ? line.unitPrice / line.factor : salePrice) * factor

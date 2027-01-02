@@ -35,6 +35,8 @@ export const problems: Messages['problems'] = {
   order_has_no_lines: 'The order has no products yet.',
   supplier_inactive: 'The supplier is no longer active. Choose another one.',
   already_received: 'Goods were received, so it cannot be cancelled. Close it to stop waiting for the rest.',
+  product_stopped: 'The order has a product that is no longer sold. Edit the order and remove it.',
+  vat_rate_missing: 'A product has no VAT rate for today. Add one in the settings.',
   invalid_amount: 'The amount is larger than the system can handle.',
   over_delivery: 'More than the order still waits for. Reload the page to see the new figures.',
   delivery_has_no_goods: 'The delivery has no goods.',

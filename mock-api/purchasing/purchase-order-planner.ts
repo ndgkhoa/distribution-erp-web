@@ -7,7 +7,7 @@ import type { PurchaseOrderPlan } from '#mock-api/purchasing/purchase-order-line
 export async function planOrder(
   database: Database,
   request: PurchaseOrderRequest,
-  orderedOn: string,
+  day: string,
 ): Promise<PurchaseOrderPlan> {
   const supplier = await database.partners.get(request.supplier_id)
   const warehouse = await database.warehouses.get(request.warehouse_id)
@@ -20,7 +20,7 @@ export async function planOrder(
     expectedOn: request.expected_on,
     note: toOptionalText(request.note),
     lines: await planOrderLines(database, request.lines, {
-      orderedOn,
+      day,
       priceOf: ({ unit_price }) => unit_price,
     }),
   }

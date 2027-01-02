@@ -1,9 +1,10 @@
 import type { Clock } from '#kernel/clock.ts'
 import type { Database } from '#mock-api/database.ts'
-import type { DocumentAction } from '#mock-api/generated/types.gen.ts'
+import type { DocumentAction, DocumentHistoryChange } from '#mock-api/generated/types.gen.ts'
 
 export interface HistoryChange {
   readonly field: string
+  readonly attribute?: NonNullable<DocumentHistoryChange['attribute']>
   readonly from: string | number | null
   readonly to: string | number | null
 }

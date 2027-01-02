@@ -95,6 +95,24 @@ describe('/v1/purchase-orders', () => {
     expect(await codeFrom(sendStep(user, order, 'approve'))).toBe('self_approval_forbidden')
   })
 
+  it('never lets a manager approve an order they changed', async () => {
+    const draft = await write()
+    const edited = await orderFrom(
+      sendAs('manager', `PATCH /v1/purchase-orders/${draft.id}`, { ...REQUEST, version: draft.version }),
+    )
+    const order = await step('buyer', edited, 'submit')
+
+    expect(await codeFrom(sendStep('manager', order, 'approve'))).toBe('self_approval_forbidden')
+    expect((await step('manager2', order, 'approve')).status).toBe('approved')
+  })
+
+  it('is not submitted with a product that was stopped', async () => {
+    const order = await write()
+    await sendAs('manager', 'PATCH /v1/products/product-du-001', { status: 'stopped' })
+
+    expect(await codeFrom(sendStep('buyer', order, 'submit'))).toBe('product_stopped')
+  })
+
   it('approves an order below the threshold at once and says so', async () => {
     const settings = zSettings.parse(await (await sendAs('admin', 'GET /v1/settings')).json())
     await sendAs('admin', 'PUT /v1/settings', { ...settings, approval_threshold: 1_000_000 })
@@ -124,7 +142,12 @@ describe('/v1/purchase-orders', () => {
   it('keeps the total of a change from who sees no costs', async () => {
     const draft = await write()
     const path = `/v1/purchase-orders/${draft.id}`
-    const body = { ...REQUEST, supplier_id: 'partner-2', lines: [{ ...WATER, quantity: 5 }], version: 1 }
+    const body = {
+      ...REQUEST,
+      supplier_id: 'partner-2',
+      lines: [{ ...WATER, quantity: 5, unit_price: 72_000 }],
+      version: 1,
+    }
     const edited = await orderFrom(sendAs('buyer', `PATCH ${path}`, body))
     const seen = await orderFrom(sendAs('warehouse.hcm', `GET ${path}`))
 
@@ -135,7 +158,8 @@ describe('/v1/purchase-orders', () => {
         to: 'Công ty TNHH Thực phẩm Bếp Nhà',
       },
       { field: 'DU-001', from: '240', to: '120' },
-      { field: 'total', from: '823680', to: '411840' },
+      { field: 'DU-001', attribute: 'unit_price', from: '76800', to: '72000' },
+      { field: 'total', from: '823680', to: '386100' },
     ])
     expect(seen.history.at(-1)?.changes.map(({ field }) => field)).toEqual(['supplier', 'DU-001'])
     expect(await codeFrom(sendAs('buyer', `PATCH ${path}`, body))).toBe('version_conflict')

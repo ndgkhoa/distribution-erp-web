@@ -34,6 +34,8 @@ export const problems = {
   order_has_no_lines: 'Đơn chưa có sản phẩm nào.',
   supplier_inactive: 'Nhà cung cấp đã ngừng giao dịch. Hãy chọn nhà cung cấp khác.',
   already_received: 'Đơn đã nhận hàng nên không hủy được. Hãy đóng đơn nếu không chờ phần còn lại.',
+  product_stopped: 'Đơn có sản phẩm đã ngừng bán. Hãy sửa đơn và bỏ sản phẩm đó.',
+  vat_rate_missing: 'Có sản phẩm chưa có mức thuế cho hôm nay. Hãy thêm mức thuế trong Cài đặt.',
   invalid_amount: 'Số tiền vượt quá mức hệ thống tính được.',
   over_delivery: 'Số giao vượt quá phần đơn còn phải giao. Hãy tải lại trang để xem số mới.',
   delivery_has_no_goods: 'Phiếu chưa có hàng nào.',

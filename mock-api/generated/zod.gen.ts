@@ -355,6 +355,13 @@ export const zDocumentStepWithReasonRequest = z.object({
 
 export const zDocumentHistoryChange = z.object({
     field: z.string(),
+    attribute: z.enum([
+        'unit',
+        'unit_price',
+        'discount_percent',
+        'vat_percent',
+        'reason'
+    ]).optional(),
     from: z.string().nullable(),
     to: z.string().nullable()
 });

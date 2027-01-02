@@ -72,7 +72,7 @@ export class StockCountView {
       note,
       lines: lines.flatMap((line) => this.toLines(line)),
       history: toHistoryEntries(history, {
-        users: this.names,
+        names: this.names,
         fields: new Map([...this.products].map(([id, { sku }]) => [id, sku])),
       }),
       allowed_actions: listAllowedActions(this.actor, count),

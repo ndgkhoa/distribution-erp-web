@@ -14,7 +14,8 @@ export const counts: Messages['counts'] = {
     cancelled: 'Cancelled',
   },
   scope: 'Scope',
-  scopeHint: 'The stock on hand is recorded now. Goods can still come and go while you count.',
+  scopeHint:
+    'Enter each quantity right after counting it: it is compared with the stock on hand when you save. Goods can still come and go.',
   products: 'Products to count',
   everyProduct: 'Every product',
   note: 'Note',

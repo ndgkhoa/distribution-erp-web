@@ -2,12 +2,14 @@ import type { z } from 'zod'
 
 import type { Clock } from '#kernel/clock.ts'
 import { DomainError } from '#kernel/domain-error.ts'
+import { toLocalDate } from '#kernel/local-date.ts'
 import { toSearchText } from '#kernel/search-text.ts'
 import type { Database } from '#mock-api/database.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 import { DocumentHistory } from '#mock-api/documents/document-history.ts'
 import type { DocumentCommand } from '#mock-api/documents/document-version.ts'
 import { assertCurrentVersion } from '#mock-api/documents/document-version.ts'
+import { loadVatPercents } from '#mock-api/documents/order-line-planner.ts'
 import type {
   SalesOrder as SalesOrderResponse,
   SalesOrderAction,
@@ -35,9 +37,11 @@ export class SalesOrderService {
   private readonly database: Database
   private readonly orders: SalesOrderRepository
   private readonly history: DocumentHistory
+  private readonly clock: Clock
 
   constructor(database: Database, clock: Clock) {
     this.database = database
+    this.clock = clock
     this.orders = new SalesOrderRepository(database)
     this.history = new DocumentHistory(database, clock)
   }
@@ -71,7 +75,7 @@ export class SalesOrderService {
         order.edit(
           await planSalesOrder(this.database, body, {
             actor,
-            orderedOn: order.toProps().orderedOn,
+            day: toLocalDate(this.clock()),
             current: order,
           }),
         ),
@@ -82,10 +86,12 @@ export class SalesOrderService {
     return this.take(actor, command, {
       action: 'confirm',
       perform: async (order) => {
-        const customer = await this.database.partners.get(order.toProps().customerId)
+        const { customerId, lines } = order.toProps()
+        const customer = await this.database.partners.get(customerId)
         if (!customer?.isActive) throw new DomainError('customer_inactive')
+        const changes = order.renewVat(await loadVatPercents(this.database, lines, toLocalDate(this.clock())))
         order.confirm(await loadAvailable(this.database))
-        return []
+        return changes
       },
     })
   }

@@ -199,7 +199,10 @@ describe('/v1/goods-receipts', () => {
     const lines = [{ product_id: WATER, accepted: 8, rejected: 2 }]
     const body = { version: 1, delivery_note: null, note: null, lines }
     const edited = await receiptFrom(sendAs('warehouse.hcm', `PATCH /v1/goods-receipts/${draft.id}`, body))
-    expect(edited.history.at(-1)?.changes).toEqual([{ field: 'DU-001', from: '10 / 0', to: '8 / 2' }])
+    expect(edited.history.at(-1)?.changes).toEqual([
+      { field: 'delivery_note', from: 'HM-0815', to: null },
+      { field: 'DU-001', from: '10 / 0', to: '8 / 2' },
+    ])
 
     const step = { version: order.version, reason: 'Hết hàng' }
     await sendAs('buyer', `POST /v1/purchase-orders/${order.id}/close`, step)

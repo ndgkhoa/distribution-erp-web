@@ -1,6 +1,6 @@
 import { priceLine } from '#kernel/pricing.ts'
 import type { Database } from '#mock-api/database.ts'
-import type { HistoryRecord } from '#mock-api/documents/document-history.ts'
+import type { HistoryChange, HistoryRecord } from '#mock-api/documents/document-history.ts'
 import { toHistoryEntries } from '#mock-api/documents/document-view.ts'
 import type { OrderLine } from '#mock-api/documents/order-lines.ts'
 import { openQty, orderedQty } from '#mock-api/documents/order-lines.ts'
@@ -55,7 +55,7 @@ export class PurchaseOrderView {
       lines: lines.flatMap((line) => this.toLine(line)),
       ...(this.seesCost && { totals: toTotalsResponse(order.totals) }),
       history: toHistoryEntries(this.readable(history), {
-        users: this.lookups.names,
+        names: this.lookups.names,
         fields: new Map([
           ...FIELD_NAMES,
           ...[...this.lookups.products].map(([id, { sku }]) => [id, sku] as const),
@@ -105,9 +105,13 @@ export class PurchaseOrderView {
   }
 
   private readable(history: readonly HistoryRecord[]): HistoryRecord[] {
-    return this.lookups.readHistory(history).map((entry) => ({
+    return history.map((entry) => ({
       ...entry,
-      changes: (entry.changes ?? []).filter(({ field }) => this.seesCost || field !== 'total'),
+      changes: (entry.changes ?? []).filter((change) => this.seesCost || !isCost(change)),
     }))
   }
+}
+
+function isCost({ field, attribute }: HistoryChange): boolean {
+  return field === 'total' || attribute === 'unit_price' || attribute === 'discount_percent'
 }

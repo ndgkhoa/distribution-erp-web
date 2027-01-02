@@ -1,6 +1,5 @@
 import type { OrderTotals } from '#kernel/pricing.ts'
 import type { Database } from '#mock-api/database.ts'
-import type { HistoryRecord } from '#mock-api/documents/document-history.ts'
 import type {
   NamedReference,
   OrderTotals as OrderTotalsResponse,
@@ -78,21 +77,6 @@ export class OrderLookups {
 
   contactOf(partnerId: string): PartnerContact {
     return this.maps.contacts.get(partnerId) ?? { tax_code: null, phone: null, address: '' }
-  }
-
-  readHistory(history: readonly HistoryRecord[]): HistoryRecord[] {
-    return history.map((entry) => ({
-      ...entry,
-      changes: (entry.changes ?? []).map(({ field, from, to }) => ({
-        field,
-        from: this.toName(from),
-        to: this.toName(to),
-      })),
-    }))
-  }
-
-  private toName(value: string | number | null): string | number | null {
-    return typeof value === 'string' ? (this.names.get(value) ?? value) : value
   }
 }
 

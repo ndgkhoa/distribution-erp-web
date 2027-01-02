@@ -1,6 +1,7 @@
 import { DomainError } from '#kernel/domain-error.ts'
 import type { Transitions } from '#kernel/state-machine.ts'
 import { assertTransition } from '#kernel/state-machine.ts'
+import { compareFields, compareLines } from '#mock-api/documents/document-changes.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 import type { GoodsReceiptStatus } from '#mock-api/generated/types.gen.ts'
 import type { StockChange } from '#mock-api/inventory/stock-ledger.ts'
@@ -75,14 +76,12 @@ export class GoodsReceipt {
 
   edit(content: GoodsReceiptContent): HistoryChange[] {
     if (this.props.status !== 'draft') throw new DomainError('invalid_state', { from: this.props.status })
-    const before = describe(this.props.lines)
+    const before = this.props
     this.change({ ...content, lines: toLines(content.lines) })
-    const after = describe(this.props.lines)
-    return [...new Set([...before.keys(), ...after.keys()])].flatMap((productId) => {
-      const from = before.get(productId) ?? null
-      const to = after.get(productId) ?? null
-      return from === to ? [] : [{ field: productId, from, to }]
-    })
+    return [
+      ...compareFields(['deliveryNote', 'note'], before, this.props),
+      ...compareLines(describe(before.lines), describe(this.props.lines)),
+    ]
   }
 
   post(values: ReadonlyMap<string, number>, postedAt: string): StockChange[] {

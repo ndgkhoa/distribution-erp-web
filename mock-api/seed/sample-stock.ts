@@ -3,7 +3,7 @@ import { DocumentHistory } from '#mock-api/documents/document-history.ts'
 import { DocumentNumbers } from '#mock-api/documents/document-numbers.ts'
 import type { StockCountLine } from '#mock-api/inventory/stock-count.ts'
 import { StockCount } from '#mock-api/inventory/stock-count.ts'
-import { loadCountLines } from '#mock-api/inventory/stock-count-lines.ts'
+import { loadCountLines, loadRecordedStock } from '#mock-api/inventory/stock-count-lines.ts'
 import { StockCountRepository } from '#mock-api/inventory/stock-count-repository.ts'
 import { StockLedger } from '#mock-api/inventory/stock-ledger.ts'
 import type { SampleCalendar } from '#mock-api/seed/sample-calendar.ts'
@@ -103,7 +103,7 @@ async function postSampleCount(
       countedQty: recordedQty + (sample.differences[productId] ?? 0),
       reason: sample.reason,
     })),
-    sample.counterId,
+    { counterId: sample.counterId, stock: await loadRecordedStock(database, sample.warehouseId) },
   )
   count.submit()
 

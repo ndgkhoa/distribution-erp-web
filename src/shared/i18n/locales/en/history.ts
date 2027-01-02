@@ -3,7 +3,7 @@ import type { Messages } from '@/shared/i18n/locales/vi'
 export const history: Messages['history'] = {
   title: 'History',
   change: '{field}: {from} → {to}',
-  changeCount: '{count} lines changed',
+  changeCount: '{count} changes',
   empty: 'empty',
   fields: {
     receipt: 'Receipt',
@@ -12,9 +12,21 @@ export const history: Messages['history'] = {
     customer: 'Customer',
     delivery_address: 'Delivery address',
     warehouse: 'Warehouse',
+    from_warehouse: 'From warehouse',
+    to_warehouse: 'To warehouse',
+    delivery_note: 'Delivery note of the supplier',
+    recipient: 'Recipient',
     expected_on: 'Expected on',
     note: 'Note',
     total: 'Total',
+  },
+  attributeOf: '{field}, {attribute}',
+  attributes: {
+    unit: 'unit',
+    unit_price: 'unit price',
+    discount_percent: 'discount',
+    vat_percent: 'VAT',
+    reason: 'reason',
   },
   actions: {
     post: 'Posted',

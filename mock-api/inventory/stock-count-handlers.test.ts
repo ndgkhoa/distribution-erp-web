@@ -69,7 +69,7 @@ async function readOnHand(): Promise<number | undefined> {
 }
 
 describe('/v1/stock-counts', () => {
-  it('posts the difference and keeps what moved during the count', async () => {
+  it('posts the difference and keeps what moved after the count', async () => {
     const pending = await submitCount(1660)
     const other = { type: 'delivery' as const, id: 'other', number: 'DO-1', actorId: 'user-hcm' }
     await new StockLedger(api.database, () => new Date()).post(other, [
@@ -79,8 +79,25 @@ describe('/v1/stock-counts', () => {
 
     expect(posted).toMatchObject({ status: 'posted', difference_count: 1, estimated_value: -19_200 })
     expect(posted.history.map(({ action }) => action)).toEqual(['open', 'enter', 'submit', 'approve'])
-    expect(posted.history[1]?.changes).toEqual([{ field: 'DU-001', from: null, to: '1660' }])
+    expect(posted.history[1]?.changes).toEqual([
+      { field: 'DU-001', from: null, to: '1660' },
+      { field: 'DU-001', attribute: 'reason', from: null, to: REASON },
+    ])
     expect(await readOnHand()).toBe(1666 - 100 - 6)
+  })
+
+  it('loses nothing when goods left before they were counted', async () => {
+    const opened = await countFrom(sendAs('warehouse.hcm', 'POST /v1/stock-counts', OPENING))
+    const other = { type: 'delivery' as const, id: 'other', number: 'DO-1', actorId: 'user-hcm' }
+    await new StockLedger(api.database, () => new Date()).post(other, [
+      { direction: 'out', warehouseId: 'wh-hcm', productId: PRODUCT_ID, quantity: 100 },
+    ])
+    const entered = await enter(opened, 1566)
+    const pending = await step('warehouse.hcm', entered, 'submit')
+    const posted = await step('manager', pending, 'approve')
+
+    expect(posted).toMatchObject({ status: 'posted', difference_count: 0 })
+    expect(await readOnHand()).toBe(1566)
   })
 
   it('posts once when the approval is repeated', async () => {
