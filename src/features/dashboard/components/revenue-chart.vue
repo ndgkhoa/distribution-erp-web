@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useCssVar } from '@vueuse/core'
+import { useMutationObserver } from '@vueuse/core'
 import { BarChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent } from 'echarts/components'
 import { use } from 'echarts/core'
 import { SVGRenderer } from 'echarts/renderers'
-import { computed } from 'vue'
+import { computed, shallowRef } from 'vue'
 import VChart from 'vue-echarts'
 import { useI18n } from 'vue-i18n'
 
@@ -16,6 +16,14 @@ interface DayPoint {
   readonly dataIndex: number
 }
 
+interface ChartColors {
+  readonly bar: string
+  readonly text: string
+  readonly line: string
+  readonly surface: string
+  readonly strongText: string
+}
+
 const props = defineProps<{ days: readonly DailyFigures[]; label: string }>()
 
 const INIT_OPTIONS = { renderer: 'svg' } as const
@@ -25,47 +33,53 @@ const LAST_LETTERS_OF_DAY = -5
 const { t, n } = useI18n()
 const { formatDate } = useLocalDate()
 const { formatMoney } = useMoney()
-const barColor = watchColor('--chart-1')
-const textColor = watchColor('--muted-foreground')
-const lineColor = watchColor('--border')
-const surfaceColor = watchColor('--popover')
-const strongTextColor = watchColor('--popover-foreground')
+const colors = shallowRef(readColors())
 const option = computed(() => ({
   textStyle: { fontFamily: FONT },
   grid: { top: 12, right: 4, bottom: 4, left: 4, outerBoundsMode: 'same' as const },
   tooltip: {
     trigger: 'axis' as const,
     axisPointer: { type: 'shadow' as const },
-    backgroundColor: surfaceColor.value,
-    borderColor: lineColor.value,
-    textStyle: { color: strongTextColor.value, fontSize: 13 },
+    backgroundColor: colors.value.surface,
+    borderColor: colors.value.line,
+    textStyle: { color: colors.value.strongText, fontSize: 13 },
     formatter: describeDay,
   },
   xAxis: {
     type: 'category' as const,
     data: props.days.map(({ date }) => toShortDay(date)),
     axisTick: { show: false },
-    axisLine: { lineStyle: { color: lineColor.value } },
-    axisLabel: { color: textColor.value, hideOverlap: true },
+    axisLine: { lineStyle: { color: colors.value.line } },
+    axisLabel: { color: colors.value.text, hideOverlap: true },
   },
   yAxis: {
     type: 'value' as const,
     splitNumber: 4,
-    splitLine: { lineStyle: { color: lineColor.value } },
-    axisLabel: { color: textColor.value, formatter: (amount: number) => n(amount, { notation: 'compact' }) },
+    splitLine: { lineStyle: { color: colors.value.line } },
+    axisLabel: {
+      color: colors.value.text,
+      formatter: (amount: number) => n(amount, { notation: 'compact' }),
+    },
   },
   series: [
     {
       type: 'bar' as const,
       data: props.days.map(({ revenue }) => revenue),
       barMaxWidth: 24,
-      itemStyle: { color: barColor.value, borderRadius: [4, 4, 0, 0] },
+      itemStyle: { color: colors.value.bar, borderRadius: [4, 4, 0, 0] },
     },
   ],
 }))
 
-function watchColor(name: string): ReturnType<typeof useCssVar> {
-  return useCssVar(name, document.documentElement, { observe: true })
+function readColors(): ChartColors {
+  const style = getComputedStyle(document.documentElement)
+  return {
+    bar: style.getPropertyValue('--chart-1'),
+    text: style.getPropertyValue('--muted-foreground'),
+    line: style.getPropertyValue('--border'),
+    surface: style.getPropertyValue('--popover'),
+    strongText: style.getPropertyValue('--popover-foreground'),
+  }
 }
 
 function toShortDay(date: string): string {
@@ -82,6 +96,14 @@ function describeDay(points: DayPoint | readonly DayPoint[]): string {
     `${t('dashboard.grossProfit')}: <b>${formatMoney(day.gross_profit)}</b>`,
   ].join('<br>')
 }
+
+useMutationObserver(
+  document.documentElement,
+  () => {
+    colors.value = readColors()
+  },
+  { attributeFilter: ['class'] },
+)
 
 use([SVGRenderer, BarChart, GridComponent, TooltipComponent])
 </script>

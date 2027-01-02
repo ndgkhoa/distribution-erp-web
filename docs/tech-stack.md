@@ -73,6 +73,6 @@ Installed together, generated, type-checked and built in a scratch project on 20
 
 **ESLint boundaries 7.** The rule is `boundaries/dependencies` with `policies`; `element-types` is from older versions. It needs `eslint-import-resolver-typescript` to resolve `@/`.
 
-**ECharts.** Import from `echarts/core` with only the needed charts, in lazily loaded components, so only the dashboard downloads it. Give `textStyle.fontFamily` the real font name: labels are measured on a canvas, where `inherit` means nothing and they overlap.
+**ECharts.** Import from `echarts/core` with only the needed charts, in lazily loaded components, so only the dashboard downloads it. Give `textStyle.fontFamily` the real font name: labels are measured on a canvas, where `inherit` means nothing and they overlap. Read theme colours with `getComputedStyle`, never with `useCssVar`: it also writes the old value on `<html>`, which keeps that colour on the whole page after a theme change.
 
 **Pinia 4.** Setup stores; destructure state with `storeToRefs`.
