@@ -2281,6 +2281,11 @@ paths:
           in: query
           schema:
             $ref: '#/components/schemas/SalesOrderStatus'
+        - name: hold
+          in: query
+          description: Only drafts that nothing but overdue debts or the credit limit of the customer keeps from being confirmed. Needs `receivable.read`.
+          schema:
+            $ref: '#/components/schemas/SalesOrderHold'
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
@@ -2349,6 +2354,11 @@ paths:
           in: query
           schema:
             $ref: '#/components/schemas/SalesOrderStatus'
+        - name: hold
+          in: query
+          description: Only drafts that nothing but overdue debts or the credit limit of the customer keeps from being confirmed. Needs `receivable.read`.
+          schema:
+            $ref: '#/components/schemas/SalesOrderHold'
       responses:
         '200':
           $ref: '#/components/responses/CsvFile'
@@ -2784,6 +2794,132 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OpenDebts'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/customers/{id}/ledger:
+    get:
+      operationId: getCustomerLedger
+      tags: [receivables]
+      summary: Get what raised and lowered the debt of a customer
+      description: |-
+        Needs `payment.read`. Deliveries raise the balance and payments lower it, the earliest first; cancelling either one is an entry of its own day. A negative balance is money the customer paid in advance.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: from
+          in: query
+          description: The first day, in Vietnam. Without it the ledger starts with the first document.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: The last day, in Vietnam.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The entries of the period.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerLedger'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/customers/{id}/ledger/export:
+    get:
+      operationId: exportCustomerLedger
+      tags: [receivables]
+      summary: Export the ledger of a customer as CSV
+      description: |-
+        The entries of the same period, between a line with the opening and a line with the closing balance.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: from
+          in: query
+          description: The first day, in Vietnam. Without it the ledger starts with the first document.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: The last day, in Vietnam.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          $ref: '#/components/responses/CsvFile'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/receivables:
+    get:
+      operationId: listReceivables
+      tags: [receivables]
+      summary: List what customers owe by age, the most overdue first
+      description: |-
+        Needs `payment.read`. Has the customers that owe something or paid in advance. Ages are counted in days after the due date, as of today.
+
+        Error codes: validation_failed (400), forbidden (403).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the name of the customer.
+          schema:
+            type: string
+            maxLength: 100
+        - name: age
+          in: query
+          description: Only customers with a debt of this age.
+          schema:
+            $ref: '#/components/schemas/DebtAge'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of customers, with the totals of all pages.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceivablePage'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/receivables/export:
+    get:
+      operationId: exportReceivables
+      tags: [receivables]
+      summary: Export the filtered debts by age as CSV
+      description: |-
+        The rows, the order and the permission of the list with the same filters, without pages.
+
+        Error codes: validation_failed (400), forbidden (403), export_too_large (422).
+      parameters:
+        - name: q
+          in: query
+          description: Part of the name of the customer.
+          schema:
+            type: string
+            maxLength: 100
+        - name: age
+          in: query
+          description: Only customers with a debt of this age.
+          schema:
+            $ref: '#/components/schemas/DebtAge'
+      responses:
+        '200':
+          $ref: '#/components/responses/CsvFile'
         default:
           $ref: '#/components/responses/Problem'
   /v1/payments:
@@ -5123,7 +5259,7 @@ components:
           type: integer
     Dashboard:
       type: object
-      required: [period, previous, stock_value, days, top_products]
+      required: [period, previous, stock_value, receivables, days, top_products]
       properties:
         period:
           $ref: '#/components/schemas/PeriodFigures'
@@ -5133,6 +5269,9 @@ components:
         stock_value:
           type: integer
           description: Now, in dong, without goods on the way between warehouses.
+        receivables:
+          description: What all customers owe now.
+          $ref: '#/components/schemas/ReceivableFigures'
         days:
           type: array
           description: Every day of the period, also those without a delivery.
@@ -5149,6 +5288,7 @@ components:
         [
           purchase_orders_to_approve,
           stock_counts_to_approve,
+          sales_orders_to_approve_credit,
           purchase_orders_to_submit,
           products_to_buy,
           purchase_orders_to_receive,
@@ -5156,6 +5296,7 @@ components:
           sales_orders_to_confirm,
           sales_orders_to_deliver,
           deliveries_to_post,
+          customers_to_remind,
         ]
     SearchKind:
       type: string
@@ -5191,6 +5332,114 @@ components:
           $ref: '#/components/schemas/WorkKind'
         count:
           type: integer
+    DebtAge:
+      type: string
+      enum: [overdue, days_1_30, days_31_60, days_61_90, over_90]
+    ReceivableFigures:
+      type: object
+      required: [owed, overdue, not_due, days_1_30, days_31_60, days_61_90, over_90, prepaid]
+      properties:
+        owed:
+          type: integer
+          description: All open debts.
+        overdue:
+          type: integer
+          description: The part of them past the due date.
+        not_due:
+          type: integer
+        days_1_30:
+          type: integer
+        days_31_60:
+          type: integer
+        days_61_90:
+          type: integer
+        over_90:
+          type: integer
+        prepaid:
+          type: integer
+          description: Money paid in advance, not taken off the debts.
+    CustomerReceivable:
+      type: object
+      required: [id, name, owed, overdue, not_due, days_1_30, days_31_60, days_61_90, over_90, prepaid]
+      properties:
+        id:
+          type: string
+          description: The customer.
+        name:
+          type: string
+        owed:
+          type: integer
+          description: All open debts.
+        overdue:
+          type: integer
+          description: The part of them past the due date.
+        not_due:
+          type: integer
+        days_1_30:
+          type: integer
+        days_31_60:
+          type: integer
+        days_61_90:
+          type: integer
+        over_90:
+          type: integer
+        prepaid:
+          type: integer
+          description: Money paid in advance, not taken off the debts.
+    ReceivablePage:
+      type: object
+      required: [items, total, totals]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerReceivable'
+        total:
+          type: integer
+        totals:
+          $ref: '#/components/schemas/ReceivableFigures'
+    LedgerEntryKind:
+      type: string
+      enum: [delivery, delivery_cancelled, payment, payment_cancelled]
+    LedgerEntry:
+      type: object
+      required: [at, kind, document, increase, decrease, balance]
+      properties:
+        at:
+          type: string
+          format: date-time
+        kind:
+          $ref: '#/components/schemas/LedgerEntryKind'
+        document:
+          $ref: '#/components/schemas/NamedReference'
+        increase:
+          type: integer
+        decrease:
+          type: integer
+        balance:
+          type: integer
+          description: After this entry.
+    CustomerLedger:
+      type: object
+      required: [customer, opening, increase, decrease, closing, entries]
+      properties:
+        customer:
+          $ref: '#/components/schemas/NamedReference'
+        opening:
+          type: integer
+        increase:
+          type: integer
+        decrease:
+          type: integer
+        closing:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerEntry'
+    SalesOrderHold:
+      type: string
+      enum: [credit]
     SalesOrderStatus:
       type: string
       enum: [draft, confirmed, completed, closed, cancelled]

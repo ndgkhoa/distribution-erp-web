@@ -94,6 +94,12 @@ The owner agreed to these rules on 2027-01-02, after a look at [ERPNext](https:/
 - Cancelling a delivery ends its debt. What was paid for it becomes a prepayment.
 - What is open is always computed from the deliveries and the payments, never stored, so it cannot drift.
 
+- Overdue debts are grouped by days after the due date: 1–30, 31–60, 61–90 and over 90.
+- The ledger of a customer lists what raised the balance (a posted delivery, a cancelled payment) and what lowered it (a payment, a cancelled delivery), on the day it happened. It is the open debts less the prepayments, so a negative balance is money paid in advance.
+- **Decision:** a prepayment has its own column and is not taken off the debts by age, because it was not assigned to one of them.
+- **Decision:** the debts by age and the ledger need `payment.read`. Sales staff see what one customer owes, not the whole list.
+- **Decision:** the accountant is reminded of customers with overdue debts; whoever has `sale.override` is reminded of draft orders that only the credit holds back. An order short of stock is not among them, because allowing the debt would not help.
+
 ## Credit
 
 The owner agreed to these rules on 2027-01-02.

@@ -9,6 +9,7 @@ import { payments } from '@/shared/i18n/locales/vi/payments'
 import { prints } from '@/shared/i18n/locales/vi/prints'
 import { products } from '@/shared/i18n/locales/vi/products'
 import { receipts } from '@/shared/i18n/locales/vi/receipts'
+import { receivables } from '@/shared/i18n/locales/vi/receivables'
 import { sales } from '@/shared/i18n/locales/vi/sales'
 import { search } from '@/shared/i18n/locales/vi/search'
 import { settings } from '@/shared/i18n/locales/vi/settings'
@@ -42,6 +43,7 @@ export const vi = {
       counts: 'Kiểm kê',
       salesOrders: 'Đơn bán hàng',
       deliveries: 'Phiếu xuất kho',
+      receivables: 'Công nợ phải thu',
       payments: 'Phiếu thu',
       products: 'Sản phẩm',
       partners: 'Đối tác',
@@ -162,6 +164,7 @@ export const vi = {
   sales,
   deliveries,
   payments,
+  receivables,
   prints,
   print: 'In',
   transfers,

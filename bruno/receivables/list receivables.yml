@@ -1,0 +1,24 @@
+info:
+  name: list receivables
+  type: http
+  seq: 16
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/receivables'
+  auth:
+    type: bearer
+    token: '{{accountantToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("adds the ages up to what is owed", function() {
+          expect(res.status).to.equal(200);
+          const { owed, not_due, overdue } = res.body.totals;
+          expect(not_due + overdue).to.equal(owed);
+        });
+
+settings:
+  encodeUrl: true

@@ -21,6 +21,7 @@ const DAY = '2026-12-30'
 const LISTS = {
   purchase_orders_to_approve: '/v1/purchase-orders?status=pending_approval',
   stock_counts_to_approve: '/v1/stock-counts?status=pending_approval',
+  sales_orders_to_approve_credit: '/v1/sales-orders?hold=credit',
   purchase_orders_to_submit: '/v1/purchase-orders?status=draft',
   products_to_buy: '/v1/stock?level=low',
   purchase_orders_to_receive: '/v1/purchase-orders?status=approved',
@@ -28,6 +29,7 @@ const LISTS = {
   sales_orders_to_confirm: '/v1/sales-orders?status=draft',
   sales_orders_to_deliver: '/v1/sales-orders?status=confirmed',
   deliveries_to_post: '/v1/deliveries?status=draft',
+  customers_to_remind: '/v1/receivables?age=overdue',
 } as const
 
 let api: TestApi
@@ -57,13 +59,14 @@ beforeEach(async () => {
 
 describe('GET /v1/dashboard', () => {
   it('has the totals of the lists its figures open', async () => {
-    const { period, stock_value } = await readDashboard('2026-12-01', '2026-12-31')
+    const { period, stock_value, receivables } = await readDashboard('2026-12-01', '2026-12-31')
     const deliveries = await readDeliveries('2026-12-01', '2026-12-31')
     const stock = zStockPage.parse(await (await sendAs('manager', 'GET /v1/stock')).json())
 
     expect(period).toEqual({ revenue: 663_480, gross_profit: 663_480 - 516_000 })
     expect(deliveries).toMatchObject({ revenue: 663_480, cost: 516_000 })
     expect(stock_value).toBe(stock.value)
+    expect(receivables).toMatchObject({ owed: 416_558, overdue: 0 })
   })
 
   it('has every day of the period and compares with the days before', async () => {
@@ -122,7 +125,7 @@ describe('GET /v1/dashboard', () => {
 })
 
 describe('GET /v1/work-items', () => {
-  it.each(['admin', 'manager', 'buyer', 'warehouse.hcm', 'warehouse.hn', 'sales'])(
+  it.each(['admin', 'manager', 'accountant', 'buyer', 'warehouse.hcm', 'warehouse.hn', 'sales'])(
     'counts for %s what the lists show',
     async (user) => {
       const items = await readWork(user)

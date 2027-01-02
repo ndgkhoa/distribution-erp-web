@@ -4,6 +4,9 @@ export const sales: Messages['sales'] = {
   create: 'New sales order',
   edit: 'Edit order',
   details: 'Sales order details',
+  hold: 'Held by',
+  anyHold: 'Any order',
+  holds: { credit: 'Waiting for credit' },
   search: 'Search by number or customer',
   statuses: {
     draft: 'Draft',

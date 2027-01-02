@@ -1,6 +1,6 @@
 # distribution-erp-web v1
 
-**Now:** receivables. Payments are recorded and the credit limit holds; debts by age come next.
+**Now:** nothing open. Receivables are complete: payments, credit limit, debts by age and customer ledgers.
 
 **Next:** `distribution-erp-api`, a real server for the same contract, in its own repository.
 
@@ -18,7 +18,7 @@ The status of a phase is counted from its ticked items by `bun run plan`; a comm
 | 8 | [Dashboard, `Ctrl+K`, CSV export](phase-08-dashboard-and-search.md) | Done (6/6) |
 | 9 | [End-to-end, accessibility, performance, deployment, README](phase-09-release-readiness.md) | Done (7/7) |
 | 10 | [Rules closer to practice](phase-10-rules-closer-to-practice.md) | Done (6/6) |
-| 11 | [Receivables and credit limits](phase-11-receivables.md) | In progress (6/7) |
+| 11 | [Receivables and credit limits](phase-11-receivables.md) | Done (7/7) |
 
 Each phase ends with working screens, tests, Bruno requests and updated docs. Phase files list scope, steps and done criteria; refine a file when its phase starts, from what the earlier ones taught.
 

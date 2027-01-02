@@ -55,6 +55,18 @@ export async function writeSampleTrade(database: Database, calendar: SampleCalen
   }
 }
 
+export async function writeHeldSale(database: Database, calendar: SampleCalendar): Promise<void> {
+  await writeSampleSale(database, calendar, {
+    customerId: 'partner-20',
+    warehouseId: WAREHOUSE_ID,
+    createdBy: 'user-sales',
+    orderedOn: calendar.daysAgo(0),
+    expectedOn: calendar.daysAgo(0),
+    isConfirmed: false,
+    cartons: { 'product-gv-004': 3 },
+  })
+}
+
 function planSales(
   { week, start }: SaleWeek,
   skus: readonly string[],

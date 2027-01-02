@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 
+import type { Clock } from '#kernel/clock.ts'
 import { addDays, daysBetween, isWithin } from '#kernel/local-date.ts'
 import type { Database } from '#mock-api/database.ts'
 import type { DailyFigures, Dashboard, PeriodFigures, ProductSales } from '#mock-api/generated/types.gen.ts'
@@ -8,6 +9,7 @@ import { ValidationError } from '#mock-api/http/problem.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import { StockService } from '#mock-api/inventory/stock-service.ts'
 import { loadStockProducts } from '#mock-api/inventory/stock-view.ts'
+import { ReceivableService } from '#mock-api/receivables/receivable-service.ts'
 import { DeliveryRepository } from '#mock-api/sales/delivery-repository.ts'
 
 type Period = z.output<typeof zGetDashboardQuery>
@@ -24,9 +26,11 @@ const TOP_PRODUCTS = 5
 export class DashboardService {
   private readonly database: Database
   private readonly stock: StockService
+  private readonly receivables: ReceivableService
 
-  constructor(database: Database) {
+  constructor(database: Database, clock: Clock) {
     this.database = database
+    this.receivables = new ReceivableService(database, clock)
     this.stock = new StockService(database)
   }
 
@@ -40,10 +44,12 @@ export class DashboardService {
     const sales = allSales.filter(({ date }) => isWithin(date, { from, to }))
     const previous = { from: addDays(from, -length), to: addDays(from, -1) }
     const { value: stockValue = 0 } = await this.stock.list(actor, { page: 1, page_size: 1, sort: 'name' })
+    const { totals: receivables } = await this.receivables.list(actor, { page: 1, page_size: 1 })
     return {
       period: sum(sales),
       previous: sum(allSales.filter(({ date }) => isWithin(date, previous))),
       stock_value: stockValue,
+      receivables,
       days: Array.from({ length }, (_, index) => toDay(addDays(from, index), sales)),
       top_products: await this.rankProducts(sales),
     }

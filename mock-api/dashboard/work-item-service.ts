@@ -6,6 +6,7 @@ import { StockCountService } from '#mock-api/inventory/stock-count-service.ts'
 import { StockService } from '#mock-api/inventory/stock-service.ts'
 import { GoodsReceiptService } from '#mock-api/purchasing/goods-receipt-service.ts'
 import { PurchaseOrderService } from '#mock-api/purchasing/purchase-order-service.ts'
+import { ReceivableService } from '#mock-api/receivables/receivable-service.ts'
 import { DeliveryService } from '#mock-api/sales/delivery-service.ts'
 import { SalesOrderService } from '#mock-api/sales/sales-order-service.ts'
 
@@ -27,6 +28,7 @@ export class WorkItemService {
     const deliveries = new DeliveryService(database, clock)
     const counts = new StockCountService(database, clock)
     const stock = new StockService(database)
+    const receivables = new ReceivableService(database, clock)
 
     this.sources = [
       {
@@ -38,6 +40,11 @@ export class WorkItemService {
         kind: 'stock_counts_to_approve',
         permission: 'stock.count.approve',
         count: (actor) => counts.list(actor, { ...PAGE, status: 'pending_approval' }),
+      },
+      {
+        kind: 'sales_orders_to_approve_credit',
+        permission: 'sale.override',
+        count: (actor) => sales.list(actor, { ...PAGE, hold: 'credit' }),
       },
       {
         kind: 'purchase_orders_to_submit',
@@ -73,6 +80,11 @@ export class WorkItemService {
         kind: 'deliveries_to_post',
         permission: 'stock.ship',
         count: (actor) => deliveries.list(actor, { ...PAGE, status: 'draft' }),
+      },
+      {
+        kind: 'customers_to_remind',
+        permission: 'payment.record',
+        count: (actor) => receivables.list(actor, { ...PAGE, age: 'overdue' }),
       },
     ]
   }

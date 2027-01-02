@@ -43,6 +43,8 @@ declare module 'vue-router' {
       | 'sales.create'
       | 'sales.edit'
       | 'sales.details'
+      | 'menu.items.receivables'
+      | 'receivables.ledger'
       | 'menu.items.payments'
       | 'payments.create'
       | 'payments.details'

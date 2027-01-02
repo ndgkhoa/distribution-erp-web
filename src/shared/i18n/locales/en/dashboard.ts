@@ -20,6 +20,8 @@ export const dashboard: Messages['dashboard'] = {
   margin: '{percent} of revenue',
   stockValue: 'Stock value',
   stockValueHint: 'Right now, without goods on the way between warehouses',
+  overdueDebts: 'Overdue debts',
+  overdueDebtsHint: 'Of {amount} that customers owe',
   change: '{percent} from the period before',
   revenueByDay: 'Revenue by day',
   bestDay: 'Highest on {date}: {amount}',
@@ -33,6 +35,7 @@ export const dashboard: Messages['dashboard'] = {
   workKinds: {
     purchase_orders_to_approve: 'Purchase orders to approve',
     stock_counts_to_approve: 'Stock counts to approve',
+    sales_orders_to_approve_credit: 'Sales orders waiting for credit approval',
     purchase_orders_to_submit: 'Draft purchase orders to submit',
     products_to_buy: 'Products running low',
     purchase_orders_to_receive: 'Purchase orders waiting for goods',
@@ -40,5 +43,6 @@ export const dashboard: Messages['dashboard'] = {
     sales_orders_to_confirm: 'Draft sales orders to confirm',
     sales_orders_to_deliver: 'Sales orders to deliver',
     deliveries_to_post: 'Draft deliveries to post',
+    customers_to_remind: 'Customers to remind of overdue debts',
   },
 }

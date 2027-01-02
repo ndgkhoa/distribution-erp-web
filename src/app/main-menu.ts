@@ -3,6 +3,7 @@ import {
   Banknote,
   Building2,
   ClipboardList,
+  HandCoins,
   LayoutDashboard,
   Package,
   PackageCheck,
@@ -63,7 +64,10 @@ const MAIN_MENU: readonly MenuGroup[] = [
   },
   {
     key: 'receivables',
-    items: [{ key: 'payments', path: '/payments', icon: Banknote, anyOf: ['payment.read'] }],
+    items: [
+      { key: 'receivables', path: '/receivables', icon: HandCoins, anyOf: ['payment.read'] },
+      { key: 'payments', path: '/payments', icon: Banknote, anyOf: ['payment.read'] },
+    ],
   },
   {
     key: 'catalog',

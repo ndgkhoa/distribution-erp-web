@@ -15,6 +15,7 @@ const ROLES = [
       'Kiểm kê',
       'Đơn bán hàng',
       'Phiếu xuất kho',
+      'Công nợ phải thu',
       'Phiếu thu',
       'Đối tác',
       'Người dùng',
@@ -31,6 +32,7 @@ const ROLES = [
       'Kiểm kê',
       'Đơn bán hàng',
       'Phiếu xuất kho',
+      'Công nợ phải thu',
       'Phiếu thu',
       'Đối tác',
     ],
@@ -46,7 +48,7 @@ const ROLES = [
   },
   {
     email: 'accountant@erp.example',
-    menu: [...EVERYONE, 'Đơn bán hàng', 'Phiếu xuất kho', 'Phiếu thu', 'Đối tác'],
+    menu: [...EVERYONE, 'Đơn bán hàng', 'Phiếu xuất kho', 'Công nợ phải thu', 'Phiếu thu', 'Đối tác'],
     refused: ['/users', '/purchase-orders', '/receipts', '/deliveries/new', '/sales-orders/new'],
   },
   {
@@ -71,6 +73,7 @@ const ROLES = [
     email: 'sales@erp.example',
     menu: [...EVERYONE, 'Đơn bán hàng', 'Phiếu xuất kho', 'Đối tác'],
     refused: [
+      '/receivables',
       '/users',
       '/purchase-orders',
       '/receipts',
