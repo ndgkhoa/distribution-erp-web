@@ -16,7 +16,7 @@ The status of a phase is counted from its ticked items by `bun run plan`; a comm
 | 6 | [Purchasing](phase-06-purchasing.md): orders, approval, receipts, print | Done (13/13) |
 | 7 | [Sales](phase-07-sales.md): orders, reservation, deliveries, print | Done (9/9) |
 | 8 | [Dashboard, `Ctrl+K`, CSV export](phase-08-dashboard-and-search.md) | Done (6/6) |
-| 9 | [End-to-end, accessibility, performance, deployment, README](phase-09-release-readiness.md) | In progress (1/5) |
+| 9 | [End-to-end, accessibility, performance, deployment, README](phase-09-release-readiness.md) | In progress (3/6) |
 
 Each phase ends with working screens, tests, Bruno requests and updated docs. Phase files list scope, steps and done criteria; refine a file when its phase starts, from what the earlier ones taught.
 

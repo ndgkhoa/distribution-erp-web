@@ -10,7 +10,7 @@ Handler tests send real requests through `mock-api/testing/test-api.ts`: a fresh
 | API | Vitest calling the handlers | Permission, scope, rollback, idempotency, version conflict |
 | Component | Vitest, `@vue/test-utils` | Behaviour a user sees; the network is MSW, never a mocked composable |
 | Contract | Bruno | Every endpoint over HTTP, the same run against the future real API |
-| End to end | Playwright | Buy → approve → receive → sell → deliver; each role; axe on every screen |
+| End to end | Playwright | Buy → approve → receive → sell → deliver; each role; axe on every screen in both languages and themes; download budget of the first two pages |
 
 - `@vue/test-utils` is what the [Vue docs](https://vuejs.org/guide/scaling-up/testing.html) recommend; they advise caution with Testing Library.
 - A test name says the unit, the situation and the result. Arrange, act, assert.

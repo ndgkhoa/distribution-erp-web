@@ -1,6 +1,6 @@
 # Phase 9: Release readiness
 
-**Status:** In progress (1/5)
+**Status:** In progress (3/6)
 
 ## Scope
 - Demo on Cloudflare with the mock API in the browser; reset sample data.
@@ -15,7 +15,8 @@
 
 ## Done when
 - [x] Browser tests cover every role, a lost connection, an expired session and two people editing one order
-- [ ] All thirty screens pass axe in both languages and themes
+- [x] All thirty screens pass axe in both languages and themes
+- [x] CI fails when the sign-in page or the dashboard downloads too much
 - [ ] A new visitor can complete the full flow from the README alone
 - [ ] CI is green and the release is tagged by the bot
 - [ ] No open question left in the plan
