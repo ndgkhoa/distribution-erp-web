@@ -8,6 +8,7 @@ import { partners } from '@/shared/i18n/locales/en/partners'
 import { payments } from '@/shared/i18n/locales/en/payments'
 import { products } from '@/shared/i18n/locales/en/products'
 import { receipts } from '@/shared/i18n/locales/en/receipts'
+import { receivables } from '@/shared/i18n/locales/en/receivables'
 import { sales } from '@/shared/i18n/locales/en/sales'
 import { search } from '@/shared/i18n/locales/en/search'
 import { settings } from '@/shared/i18n/locales/en/settings'
@@ -43,6 +44,7 @@ export const en: Messages = {
       counts: 'Stock counts',
       salesOrders: 'Sales orders',
       deliveries: 'Deliveries',
+      receivables: 'Receivables',
       payments: 'Payments',
       products: 'Products',
       partners: 'Partners',
@@ -163,6 +165,7 @@ export const en: Messages = {
   sales,
   deliveries,
   payments,
+  receivables,
   prints,
   print: 'Print',
   transfers,

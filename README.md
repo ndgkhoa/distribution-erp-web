@@ -47,10 +47,10 @@ It takes about five minutes. Stay in one browser, because the data lives there, 
 4. **`warehouse.hcm@`** Open the purchase order → *Receive goods* → *Save receipt* → *Post*. The goods are in stock and the purchase order is completed.
 5. **`sales@`** Open the sales order → *Confirm order*. Its goods are reserved.
 6. **`warehouse.hcm@`** Open the sales order → *Deliver goods* → *Save delivery* → *Post*. The sales order is completed.
-7. **`accountant@`** Payments → *Record payment*. Customer `Gia Đình Vui`, any amount: it pays the delivery that falls due first, and what is left over stays as a prepayment.
+7. **`accountant@`** Payments → *Record payment*. Customer `Gia Đình Vui`, any amount: it pays the delivery that falls due first, and what is left over stays as a prepayment. *Receivables* lists every customer by age of debt; a name opens the ledger.
 8. **`manager@`** The dashboard includes the sale, and the stock ledger shows both movements.
 
-Worth trying as well: deliver only part of an order, or cancel a posted delivery as the manager and watch the order reopen. Or sell to `Bến Đò`, who pays in advance: the order waits until the accountant records the money, or the manager allows the debt.
+Worth trying as well: deliver only part of an order, or cancel a posted delivery as the manager and watch the order reopen. Or sell to `Bến Đò`, who pays in advance: the order waits until the accountant records the money, or the manager allows the debt. The dashboard of the manager already has such an order, held back by overdue debts.
 
 ## Run it
 You need [Node 26](https://nodejs.org) and [Bun 1.3](https://bun.sh).

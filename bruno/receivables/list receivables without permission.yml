@@ -1,0 +1,23 @@
+info:
+  name: list receivables without permission
+  type: http
+  seq: 17
+
+http:
+  method: GET
+  url: '{{baseUrl}}/v1/receivables'
+  auth:
+    type: bearer
+    token: '{{paymentSellerToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("refuses sales staff", function() {
+          expect(res.status).to.equal(403);
+          expect(res.body.code).to.equal("forbidden");
+        });
+
+settings:
+  encodeUrl: true

@@ -894,24 +894,18 @@ export const zProductSales = z.object({
     revenue: z.int()
 });
 
-export const zDashboard = z.object({
-    period: zPeriodFigures,
-    previous: zPeriodFigures,
-    stock_value: z.int(),
-    days: z.array(zDailyFigures),
-    top_products: z.array(zProductSales)
-});
-
 export const zWorkKind = z.enum([
     'purchase_orders_to_approve',
     'stock_counts_to_approve',
+    'sales_orders_to_approve_credit',
     'purchase_orders_to_submit',
     'products_to_buy',
     'purchase_orders_to_receive',
     'receipts_to_post',
     'sales_orders_to_confirm',
     'sales_orders_to_deliver',
-    'deliveries_to_post'
+    'deliveries_to_post',
+    'customers_to_remind'
 ]);
 
 export const zSearchKind = z.enum([
@@ -937,6 +931,80 @@ export const zWorkItem = z.object({
     kind: zWorkKind,
     count: z.int()
 });
+
+export const zDebtAge = z.enum([
+    'overdue',
+    'days_1_30',
+    'days_31_60',
+    'days_61_90',
+    'over_90'
+]);
+
+export const zReceivableFigures = z.object({
+    owed: z.int(),
+    overdue: z.int(),
+    not_due: z.int(),
+    days_1_30: z.int(),
+    days_31_60: z.int(),
+    days_61_90: z.int(),
+    over_90: z.int(),
+    prepaid: z.int()
+});
+
+export const zDashboard = z.object({
+    period: zPeriodFigures,
+    previous: zPeriodFigures,
+    stock_value: z.int(),
+    receivables: zReceivableFigures,
+    days: z.array(zDailyFigures),
+    top_products: z.array(zProductSales)
+});
+
+export const zCustomerReceivable = z.object({
+    id: z.string(),
+    name: z.string(),
+    owed: z.int(),
+    overdue: z.int(),
+    not_due: z.int(),
+    days_1_30: z.int(),
+    days_31_60: z.int(),
+    days_61_90: z.int(),
+    over_90: z.int(),
+    prepaid: z.int()
+});
+
+export const zReceivablePage = z.object({
+    items: z.array(zCustomerReceivable),
+    total: z.int(),
+    totals: zReceivableFigures
+});
+
+export const zLedgerEntryKind = z.enum([
+    'delivery',
+    'delivery_cancelled',
+    'payment',
+    'payment_cancelled'
+]);
+
+export const zLedgerEntry = z.object({
+    at: z.iso.datetime(),
+    kind: zLedgerEntryKind,
+    document: zNamedReference,
+    increase: z.int(),
+    decrease: z.int(),
+    balance: z.int()
+});
+
+export const zCustomerLedger = z.object({
+    customer: zNamedReference,
+    opening: z.int(),
+    increase: z.int(),
+    decrease: z.int(),
+    closing: z.int(),
+    entries: z.array(zLedgerEntry)
+});
+
+export const zSalesOrderHold = z.enum(['credit']);
 
 export const zSalesOrderStatus = z.enum([
     'draft',
@@ -2082,6 +2150,7 @@ export const zListSalesOrdersQuery = z.object({
     warehouse_id: z.string().optional(),
     product_id: z.string().optional(),
     status: zSalesOrderStatus.optional(),
+    hold: zSalesOrderHold.optional(),
     page: z.int().gte(1).optional().default(1),
     page_size: z.int().gte(1).lte(100).optional().default(20)
 });
@@ -2107,7 +2176,8 @@ export const zExportSalesOrdersQuery = z.object({
     customer_id: z.string().optional(),
     warehouse_id: z.string().optional(),
     product_id: z.string().optional(),
-    status: zSalesOrderStatus.optional()
+    status: zSalesOrderStatus.optional(),
+    hold: zSalesOrderHold.optional()
 });
 
 /**
@@ -2274,6 +2344,56 @@ export const zListOpenDebtsPath = z.object({
  * The debts that are not fully paid.
  */
 export const zListOpenDebtsResponse = zOpenDebts;
+
+export const zGetCustomerLedgerPath = z.object({
+    id: z.string()
+});
+
+export const zGetCustomerLedgerQuery = z.object({
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional()
+});
+
+/**
+ * The entries of the period.
+ */
+export const zGetCustomerLedgerResponse = zCustomerLedger;
+
+export const zExportCustomerLedgerPath = z.object({
+    id: z.string()
+});
+
+export const zExportCustomerLedgerQuery = z.object({
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional()
+});
+
+/**
+ * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+ */
+export const zExportCustomerLedgerResponse = z.string();
+
+export const zListReceivablesQuery = z.object({
+    q: z.string().max(100).optional(),
+    age: zDebtAge.optional(),
+    page: z.int().gte(1).optional().default(1),
+    page_size: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * One page of customers, with the totals of all pages.
+ */
+export const zListReceivablesResponse = zReceivablePage;
+
+export const zExportReceivablesQuery = z.object({
+    q: z.string().max(100).optional(),
+    age: zDebtAge.optional()
+});
+
+/**
+ * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+ */
+export const zExportReceivablesResponse = z.string();
 
 export const zListPaymentsQuery = z.object({
     q: z.string().max(100).optional(),

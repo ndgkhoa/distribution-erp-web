@@ -1195,6 +1195,10 @@ export type Dashboard = {
      */
     stock_value: number;
     /**
+     * What all customers owe now.
+     */
+    receivables: ReceivableFigures;
+    /**
      * Every day of the period, also those without a delivery.
      */
     days: Array<DailyFigures>;
@@ -1204,7 +1208,7 @@ export type Dashboard = {
     top_products: Array<ProductSales>;
 };
 
-export type WorkKind = 'purchase_orders_to_approve' | 'stock_counts_to_approve' | 'purchase_orders_to_submit' | 'products_to_buy' | 'purchase_orders_to_receive' | 'receipts_to_post' | 'sales_orders_to_confirm' | 'sales_orders_to_deliver' | 'deliveries_to_post';
+export type WorkKind = 'purchase_orders_to_approve' | 'stock_counts_to_approve' | 'sales_orders_to_approve_credit' | 'purchase_orders_to_submit' | 'products_to_buy' | 'purchase_orders_to_receive' | 'receipts_to_post' | 'sales_orders_to_confirm' | 'sales_orders_to_deliver' | 'deliveries_to_post' | 'customers_to_remind';
 
 export type SearchKind = 'product' | 'partner' | 'purchase_order' | 'goods_receipt' | 'sales_order' | 'delivery' | 'payment' | 'stock_transfer' | 'stock_count';
 
@@ -1225,6 +1229,84 @@ export type WorkItem = {
     kind: WorkKind;
     count: number;
 };
+
+export type DebtAge = 'overdue' | 'days_1_30' | 'days_31_60' | 'days_61_90' | 'over_90';
+
+export type ReceivableFigures = {
+    /**
+     * All open debts.
+     */
+    owed: number;
+    /**
+     * The part of them past the due date.
+     */
+    overdue: number;
+    not_due: number;
+    days_1_30: number;
+    days_31_60: number;
+    days_61_90: number;
+    over_90: number;
+    /**
+     * Money paid in advance, not taken off the debts.
+     */
+    prepaid: number;
+};
+
+export type CustomerReceivable = {
+    /**
+     * The customer.
+     */
+    id: string;
+    name: string;
+    /**
+     * All open debts.
+     */
+    owed: number;
+    /**
+     * The part of them past the due date.
+     */
+    overdue: number;
+    not_due: number;
+    days_1_30: number;
+    days_31_60: number;
+    days_61_90: number;
+    over_90: number;
+    /**
+     * Money paid in advance, not taken off the debts.
+     */
+    prepaid: number;
+};
+
+export type ReceivablePage = {
+    items: Array<CustomerReceivable>;
+    total: number;
+    totals: ReceivableFigures;
+};
+
+export type LedgerEntryKind = 'delivery' | 'delivery_cancelled' | 'payment' | 'payment_cancelled';
+
+export type LedgerEntry = {
+    at: string;
+    kind: LedgerEntryKind;
+    document: NamedReference;
+    increase: number;
+    decrease: number;
+    /**
+     * After this entry.
+     */
+    balance: number;
+};
+
+export type CustomerLedger = {
+    customer: NamedReference;
+    opening: number;
+    increase: number;
+    decrease: number;
+    closing: number;
+    entries: Array<LedgerEntry>;
+};
+
+export type SalesOrderHold = 'credit';
 
 export type SalesOrderStatus = 'draft' | 'confirmed' | 'completed' | 'closed' | 'cancelled';
 
@@ -3891,6 +3973,10 @@ export type ListSalesOrdersData = {
         warehouse_id?: string;
         product_id?: string;
         status?: SalesOrderStatus;
+        /**
+         * Only drafts that nothing but overdue debts or the credit limit of the customer keeps from being confirmed. Needs `receivable.read`.
+         */
+        hold?: SalesOrderHold;
         page?: number;
         page_size?: number;
     };
@@ -3958,6 +4044,10 @@ export type ExportSalesOrdersData = {
         warehouse_id?: string;
         product_id?: string;
         status?: SalesOrderStatus;
+        /**
+         * Only drafts that nothing but overdue debts or the credit limit of the customer keeps from being confirmed. Needs `receivable.read`.
+         */
+        hold?: SalesOrderHold;
     };
     url: '/v1/sales-orders/export';
 };
@@ -4397,6 +4487,148 @@ export type ListOpenDebtsResponses = {
 };
 
 export type ListOpenDebtsResponse = ListOpenDebtsResponses[keyof ListOpenDebtsResponses];
+
+export type GetCustomerLedgerData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        /**
+         * The first day, in Vietnam. Without it the ledger starts with the first document.
+         */
+        from?: string;
+        /**
+         * The last day, in Vietnam.
+         */
+        to?: string;
+    };
+    url: '/v1/customers/{id}/ledger';
+};
+
+export type GetCustomerLedgerErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type GetCustomerLedgerError = GetCustomerLedgerErrors[keyof GetCustomerLedgerErrors];
+
+export type GetCustomerLedgerResponses = {
+    /**
+     * The entries of the period.
+     */
+    200: CustomerLedger;
+};
+
+export type GetCustomerLedgerResponse = GetCustomerLedgerResponses[keyof GetCustomerLedgerResponses];
+
+export type ExportCustomerLedgerData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        /**
+         * The first day, in Vietnam. Without it the ledger starts with the first document.
+         */
+        from?: string;
+        /**
+         * The last day, in Vietnam.
+         */
+        to?: string;
+    };
+    url: '/v1/customers/{id}/ledger/export';
+};
+
+export type ExportCustomerLedgerErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ExportCustomerLedgerError = ExportCustomerLedgerErrors[keyof ExportCustomerLedgerErrors];
+
+export type ExportCustomerLedgerResponses = {
+    /**
+     * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+     */
+    200: Blob | File;
+};
+
+export type ExportCustomerLedgerResponse = ExportCustomerLedgerResponses[keyof ExportCustomerLedgerResponses];
+
+export type ListReceivablesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the name of the customer.
+         */
+        q?: string;
+        /**
+         * Only customers with a debt of this age.
+         */
+        age?: DebtAge;
+        page?: number;
+        page_size?: number;
+    };
+    url: '/v1/receivables';
+};
+
+export type ListReceivablesErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ListReceivablesError = ListReceivablesErrors[keyof ListReceivablesErrors];
+
+export type ListReceivablesResponses = {
+    /**
+     * One page of customers, with the totals of all pages.
+     */
+    200: ReceivablePage;
+};
+
+export type ListReceivablesResponse = ListReceivablesResponses[keyof ListReceivablesResponses];
+
+export type ExportReceivablesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the name of the customer.
+         */
+        q?: string;
+        /**
+         * Only customers with a debt of this age.
+         */
+        age?: DebtAge;
+    };
+    url: '/v1/receivables/export';
+};
+
+export type ExportReceivablesErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ExportReceivablesError = ExportReceivablesErrors[keyof ExportReceivablesErrors];
+
+export type ExportReceivablesResponses = {
+    /**
+     * A CSV file in UTF-8 with a byte order mark, headers in Vietnamese. Text that a spreadsheet would run as a formula is neutralised.
+     */
+    200: Blob | File;
+};
+
+export type ExportReceivablesResponse = ExportReceivablesResponses[keyof ExportReceivablesResponses];
 
 export type ListPaymentsData = {
     body?: never;

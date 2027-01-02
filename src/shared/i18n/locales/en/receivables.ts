@@ -1,0 +1,37 @@
+import type { Messages } from '@/shared/i18n/locales/vi'
+
+export const receivables: Messages['receivables'] = {
+  ledger: 'Customer ledger',
+  openLedger: 'Open ledger',
+  search: 'Search by customer name',
+  customer: 'Customer',
+  owed: 'Owed',
+  prepaid: 'Prepaid',
+  age: 'Age of debt',
+  anyAge: 'Any debt',
+  ages: {
+    overdue: 'Overdue',
+    not_due: 'Not due yet',
+    days_1_30: '1–30 days late',
+    days_31_60: '31–60 days late',
+    days_61_90: '61–90 days late',
+    over_90: 'Over 90 days late',
+  },
+  from: 'From',
+  to: 'to',
+  at: 'Time',
+  document: 'Document',
+  description: 'Description',
+  increase: 'Increase',
+  decrease: 'Decrease',
+  balance: 'Balance',
+  opening: 'Opening balance',
+  closing: 'Closing balance',
+  negativeBalance: 'A negative balance is money the customer paid in advance.',
+  kinds: {
+    delivery: 'Delivery',
+    delivery_cancelled: 'Delivery cancelled',
+    payment: 'Payment',
+    payment_cancelled: 'Payment cancelled',
+  },
+}

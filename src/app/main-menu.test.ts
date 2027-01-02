@@ -11,7 +11,7 @@ function pathsFor(role: Role): string[] {
 
 describe('menuFor', () => {
   it('shows an administrator everything', () => {
-    expect(pathsFor('admin')).toHaveLength(14)
+    expect(pathsFor('admin')).toHaveLength(15)
   })
 
   it('hides sales and administration from a buyer', () => {

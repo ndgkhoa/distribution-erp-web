@@ -36,6 +36,8 @@ import { PurchaseOrderService } from '#mock-api/purchasing/purchase-order-servic
 import { PaymentCreator } from '#mock-api/receivables/payment-creator.ts'
 import { createPaymentHandlers } from '#mock-api/receivables/payment-handlers.ts'
 import { PaymentService } from '#mock-api/receivables/payment-service.ts'
+import { createReceivableHandlers } from '#mock-api/receivables/receivable-handlers.ts'
+import { ReceivableService } from '#mock-api/receivables/receivable-service.ts'
 import { DeliveryCreator } from '#mock-api/sales/delivery-creator.ts'
 import { createDeliveryHandlers } from '#mock-api/sales/delivery-handlers.ts'
 import { DeliveryService } from '#mock-api/sales/delivery-service.ts'
@@ -107,8 +109,9 @@ export function createHandlers(database: Database, clock: Clock): HttpHandler[] 
       creator: new PaymentCreator(database, clock),
       payments: new PaymentService(database, clock),
     }),
+    ...createReceivableHandlers(sessions, new ReceivableService(database, clock)),
     ...createDashboardHandlers(sessions, {
-      dashboard: new DashboardService(database),
+      dashboard: new DashboardService(database, clock),
       workItems: new WorkItemService(database, clock),
     }),
     ...createSearchHandlers(sessions, new SearchService(database, clock)),

@@ -34,6 +34,8 @@ for (const { path, action } of [
   { path: '/payments', action: 'Cột' },
   { path: '/payments/pm-2026-00001', action: 'Hủy phiếu' },
   { path: '/payments/pm-2026-00001/allocations', action: 'Lưu cách chia' },
+  { path: '/receivables', action: 'Cột' },
+  { path: '/receivables/partner-8', action: 'Xuất CSV' },
   { path: '/stock', action: 'Cột' },
   { path: '/stock/movements', action: 'Cột' },
   { path: '/stock/counts', action: 'Cột' },

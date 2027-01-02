@@ -55,7 +55,7 @@ export function listSalesOrderActions(
     })
 }
 
-function isHeldByCredit(order: SalesOrder, limits: OrderLimits): boolean {
+export function isHeldByCredit(order: SalesOrder, limits: OrderLimits): boolean {
   return CREDIT_PROBLEMS.includes(findObstacle(order, 'confirm', limits))
 }
 

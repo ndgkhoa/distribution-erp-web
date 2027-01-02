@@ -18,6 +18,8 @@ export const dashboard = {
   margin: 'Bằng {percent} doanh thu',
   stockValue: 'Giá trị tồn kho',
   stockValueHint: 'Tính đến lúc này, không gồm hàng đang chuyển kho',
+  overdueDebts: 'Công nợ quá hạn',
+  overdueDebtsHint: 'Trong tổng {amount} khách hàng còn nợ',
   change: '{percent} so với kỳ trước',
   revenueByDay: 'Doanh thu theo ngày',
   bestDay: 'Cao nhất ngày {date}: {amount}',
@@ -31,6 +33,7 @@ export const dashboard = {
   workKinds: {
     purchase_orders_to_approve: 'Đơn mua chờ duyệt',
     stock_counts_to_approve: 'Phiếu kiểm kê chờ duyệt',
+    sales_orders_to_approve_credit: 'Đơn bán chờ duyệt cho nợ',
     purchase_orders_to_submit: 'Đơn mua nháp chưa gửi duyệt',
     products_to_buy: 'Mặt hàng sắp hết cần mua thêm',
     purchase_orders_to_receive: 'Đơn mua đang chờ hàng về',
@@ -38,5 +41,6 @@ export const dashboard = {
     sales_orders_to_confirm: 'Đơn bán nháp chưa xác nhận',
     sales_orders_to_deliver: 'Đơn bán cần giao',
     deliveries_to_post: 'Phiếu xuất nháp chưa ghi sổ',
+    customers_to_remind: 'Khách hàng có nợ quá hạn cần nhắc',
   },
 }

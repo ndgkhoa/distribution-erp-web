@@ -1,7 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import type { Partner, SalesOrder } from '#mock-api/generated/types.gen.ts'
-import { zDelivery, zPartner, zProblem, zSalesOrder, zSession } from '#mock-api/generated/zod.gen.ts'
+import {
+  zDelivery,
+  zPartner,
+  zProblem,
+  zSalesOrder,
+  zSalesOrderPage,
+  zSession,
+} from '#mock-api/generated/zod.gen.ts'
 import { TestApi } from '#mock-api/testing/test-api.ts'
 
 const CUSTOMER_ID = 'partner-10'
@@ -52,6 +59,11 @@ async function read(user: string, { id }: SalesOrder): Promise<SalesOrder> {
 
 async function listActions(user: string, order: SalesOrder): Promise<string[]> {
   return (await read(user, order)).allowed_actions.map(({ action }) => action)
+}
+
+async function listHeld(): Promise<string[]> {
+  const response = await sendAs('manager', 'GET /v1/sales-orders?hold=credit')
+  return zSalesOrderPage.parse(await response.json()).items.map(({ id }) => id)
 }
 
 async function refusalOf(response: Promise<Response>): Promise<string> {
@@ -136,10 +148,12 @@ describe('credit of a customer', () => {
 
     expect(await listActions('sales', order)).toEqual(['edit', 'confirm', 'cancel'])
     expect(await listActions('manager', order)).toEqual(['edit', 'confirm', 'approve_credit', 'cancel'])
+    expect(await listHeld()).toEqual([order.id])
     expect(await refusalOf(send('sales', order, 'approve-credit'))).toBe('forbidden')
     expect(await refusalOf(send('manager', order, 'confirm'))).toBe('credit_limit_exceeded')
     const approved = await take('manager', order, 'approve-credit')
     expect(approved.status).toBe('confirmed')
+    expect(await listHeld()).toEqual([])
     expect(approved.credit).toBeUndefined()
     expect(approved.history.at(-1)).toMatchObject({
       action: 'approve_credit',
@@ -151,6 +165,7 @@ describe('credit of a customer', () => {
   it('does not pass what the warehouse lacks', async () => {
     await setTerms({ credit_limit: 0 })
     const order = await write(9999)
+    expect(await listHeld()).toEqual([])
 
     expect(await listActions('manager', order)).not.toContain('approve_credit')
     expect(await refusalOf(send('manager', order, 'approve-credit'))).toBe('insufficient_stock')
@@ -158,5 +173,11 @@ describe('credit of a customer', () => {
 
   it('is hidden from warehouse staff', async () => {
     expect((await read('warehouse.hcm', await write(1))).credit).toBeUndefined()
+  })
+
+  it('hides which orders wait for credit from someone who may not see debts', async () => {
+    const response = await sendAs('warehouse.hcm', 'GET /v1/sales-orders?hold=credit')
+
+    expect(response.status).toBe(403)
   })
 })

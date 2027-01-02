@@ -6,6 +6,7 @@ import DueDate from '@/features/receivables/components/due-date.vue'
 import { useOpenDebts } from '@/features/receivables/composables/use-open-debts'
 import ListTotal from '@/shared/components/list-total.vue'
 import QueryState from '@/shared/components/query-state.vue'
+import { useCurrentUser } from '@/shared/composables/use-current-user'
 import { useMoney } from '@/shared/composables/use-money'
 import {
   Table,
@@ -21,6 +22,7 @@ const props = defineProps<{ customerId: string }>()
 
 const { t } = useI18n()
 const { formatMoney } = useMoney()
+const { can } = useCurrentUser()
 const { data: debts, isPending, error, refetch } = useOpenDebts(() => props.customerId)
 const owed = computed(() => debts.value?.items.reduce((sum, { open }) => sum + open, 0) ?? 0)
 </script>
@@ -33,6 +35,13 @@ const owed = computed(() => debts.value?.items.reduce((sum, { open }) => sum + o
         <div class="flex flex-wrap gap-x-6 text-sm tabular-nums">
           <ListTotal :label="t('payments.owed')" :amount="owed" />
           <ListTotal :label="t('payments.prepaid')" :amount="debts.prepaid" />
+          <RouterLink
+            v-if="can('payment.read')"
+            :to="`/receivables/${customerId}`"
+            class="rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {{ t('receivables.openLedger') }}
+          </RouterLink>
         </div>
       </div>
       <p v-if="debts.items.length === 0" class="px-4 py-3 text-sm text-muted-foreground">

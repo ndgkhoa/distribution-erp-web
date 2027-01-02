@@ -2,6 +2,9 @@ export const sales = {
   create: 'Lập đơn bán hàng',
   edit: 'Sửa đơn',
   details: 'Chi tiết đơn bán hàng',
+  hold: 'Vướng mắc',
+  anyHold: 'Mọi đơn',
+  holds: { credit: 'Chờ duyệt cho nợ' },
   search: 'Tìm theo số đơn hoặc khách hàng',
   statuses: {
     draft: 'Nháp',

@@ -21,6 +21,7 @@ import type { zListSalesOrdersQuery } from '#mock-api/generated/zod.gen.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import { loadAvailable } from '#mock-api/inventory/available-stock.ts'
 import { CreditStanding } from '#mock-api/receivables/credit-standing.ts'
+import { findOrdersHeldByCredit } from '#mock-api/sales/held-orders.ts'
 import type { SalesOrder } from '#mock-api/sales/sales-order.ts'
 import { planSalesOrder } from '#mock-api/sales/sales-order-planner.ts'
 import { canSeeSalesOrder, requireSalesOrderAction } from '#mock-api/sales/sales-order-policy.ts'
@@ -49,8 +50,13 @@ export class SalesOrderService {
 
   async list(actor: Actor, query: OrderQuery): Promise<SalesOrderPage> {
     actor.requirePermission('sale.read')
+    if (query.hold) actor.requirePermission('receivable.read')
     const view = await SalesOrderView.load(this.database, actor)
-    const matches = (await this.orders.listLatestFirst()).filter(
+    const orders = await this.orders.listLatestFirst()
+    const candidates = query.hold
+      ? await findOrdersHeldByCredit(this.database, orders, toLocalDate(this.clock()))
+      : orders
+    const matches = candidates.filter(
       (order) =>
         canSeeSalesOrder(actor, order) &&
         isMatch(view.toSummary(order), query) &&

@@ -29,7 +29,7 @@ function compare(figure: 'revenue' | 'gross_profit'): number | undefined {
 </script>
 
 <template>
-  <div class="grid gap-4 lg:grid-cols-3">
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <FigureTile
       :label="t('dashboard.revenue')"
       :figure="formatMoney(dashboard.period.revenue)"
@@ -49,6 +49,12 @@ function compare(figure: 'revenue' | 'gross_profit'): number | undefined {
       :figure="formatMoney(dashboard.stock_value)"
       :detail="t('dashboard.stockValueHint')"
       to="/stock"
+    />
+    <FigureTile
+      :label="t('dashboard.overdueDebts')"
+      :figure="formatMoney(dashboard.receivables.overdue)"
+      :detail="t('dashboard.overdueDebtsHint', { amount: formatMoney(dashboard.receivables.owed) })"
+      to="/receivables?age=overdue"
     />
   </div>
 </template>

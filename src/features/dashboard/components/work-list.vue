@@ -11,6 +11,7 @@ import QueryState from '@/shared/components/query-state.vue'
 const LISTS: Readonly<Record<WorkKind, string>> = {
   purchase_orders_to_approve: '/purchase-orders?status=pending_approval',
   stock_counts_to_approve: '/stock/counts?status=pending_approval',
+  sales_orders_to_approve_credit: '/sales-orders?hold=credit',
   purchase_orders_to_submit: '/purchase-orders?status=draft',
   products_to_buy: '/stock?level=low',
   purchase_orders_to_receive: '/purchase-orders?status=approved',
@@ -18,6 +19,7 @@ const LISTS: Readonly<Record<WorkKind, string>> = {
   sales_orders_to_confirm: '/sales-orders?status=draft',
   sales_orders_to_deliver: '/sales-orders?status=confirmed',
   deliveries_to_post: '/deliveries?status=draft',
+  customers_to_remind: '/receivables?age=overdue',
 }
 
 const { t, n } = useI18n()

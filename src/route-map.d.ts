@@ -236,6 +236,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/receivables/': RouteRecordInfo<
+      '/receivables/',
+      '/receivables',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/receivables/[id]/': RouteRecordInfo<
+      '/receivables/[id]/',
+      '/receivables/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/sales-orders/': RouteRecordInfo<
       '/sales-orders/',
       '/sales-orders',
@@ -581,6 +595,22 @@ declare module 'vue-router/auto-routes' {
     'src/pages/receipts/new.vue': {
       routes:
         | '/receipts/new'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/receivables/index.vue': {
+      routes:
+        | '/receivables/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/receivables/[id]/index.vue': {
+      routes:
+        | '/receivables/[id]/'
       views:
         | never
       pathParamNames:

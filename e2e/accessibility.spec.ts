@@ -41,6 +41,8 @@ const SCREENS = [
   { path: '/payments/new', shows: 'Trả cho phiếu xuất nào' },
   { path: '/payments/pm-2026-00001', shows: 'Lịch sử' },
   { path: '/payments/pm-2026-00001/allocations', shows: 'DO-2026-00001' },
+  { path: '/receivables', shows: 'Công ty CP Bán lẻ Phố Xanh' },
+  { path: '/receivables/partner-8', shows: 'Số dư cuối kỳ' },
   { path: '/account', shows: 'admin@erp.example' },
   { path: '/settings?tab=warehouses', shows: 'Kho Long Biên' },
   { path: '/settings?tab=categories', shows: 'Thực phẩm khô' },
