@@ -45,6 +45,8 @@ Installed together, generated, type-checked and built in a scratch project on 20
 
 **Hey API.** Plugins: `@hey-api/client-fetch`, `@tanstack/vue-query`, `zod`. Auth goes in `client.interceptors`. Do not use `openapi-typescript`: it declares support for TypeScript 5 only.
 
+**Lost connection.** Queries and mutations run with `networkMode: 'always'`: by default TanStack Query waits silently until the browser is online again, and the user sees an endless skeleton. A background refresh that fails keeps what is on the screen. A page whose code cannot be loaded, because the connection is gone or a newer version was deployed, is handled in `src/app/page-load-failure.ts`.
+
 **No axios.** The generated client uses the browser's `fetch` and already has a base URL, interceptors and typed errors. The token refresh wraps `fetch` once, in `src/shared/api/`, and is passed to the client. If a real need for axios appears, such as upload progress, switch the plugin to `@hey-api/client-axios`; never call either library from a feature.
 
 **MSW 3.**
