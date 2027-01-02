@@ -2,7 +2,7 @@ import type { z } from 'zod'
 
 import type { Clock } from '#kernel/clock.ts'
 import { DomainError } from '#kernel/domain-error.ts'
-import { isWithin, toLocalDate } from '#kernel/local-date.ts'
+import { isWithin } from '#kernel/local-date.ts'
 import { toSearchText } from '#kernel/search-text.ts'
 import type { Database } from '#mock-api/database.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
@@ -51,8 +51,8 @@ export class DeliveryService {
     actor.requirePermission('sale.read')
     const view = await DeliveryView.load(this.database, actor)
     const matches = (await this.deliveries.listLatestFirst())
-      .filter((delivery) => canSeeDelivery(actor, delivery))
-      .map((delivery) => view.toSummary(delivery))
+      .filter((delivery) => canSeeDelivery(actor, delivery) && hasTurnoverWithin(delivery, query))
+      .map((delivery) => view.toSummary(delivery, query))
       .filter((delivery) => isMatch(delivery, query))
     const start = (query.page - 1) * query.page_size
     return {
@@ -146,10 +146,10 @@ function isMatch(delivery: DeliverySummary, query: DeliveryQuery): boolean {
     [query.status, status],
   ].every(([wanted, actual]) => !wanted || wanted === actual)
   const text = toSearchText(`${number} ${order.name} ${customer.name}`)
-  return isEqual && isPostedWithin(delivery, query) && text.includes(toSearchText(query.q ?? ''))
+  return isEqual && text.includes(toSearchText(query.q ?? ''))
 }
 
-function isPostedWithin({ posted_at }: DeliverySummary, { from, to }: DeliveryQuery): boolean {
+function hasTurnoverWithin(delivery: Delivery, { from, to }: DeliveryQuery): boolean {
   if (!from && !to) return true
-  return posted_at !== null && isWithin(toLocalDate(new Date(posted_at)), { from, to })
+  return delivery.listTurnovers().some(({ date }) => isWithin(date, { from, to }))
 }

@@ -11,7 +11,7 @@ const TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
   minute: '2-digit',
 })
 
-interface DateRange {
+export interface DateRange {
   readonly from?: string | undefined
   readonly to?: string | undefined
 }

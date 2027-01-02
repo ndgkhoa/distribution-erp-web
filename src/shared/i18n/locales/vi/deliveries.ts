@@ -17,6 +17,7 @@ export const deliveries = {
   salesperson: 'Người bán',
   createdBy: 'Người lập',
   postedAt: 'Ghi sổ lúc',
+  cancelledAt: 'Hủy lúc',
   note: 'Ghi chú',
   source: 'Giao hàng theo {order}',
   sourceDetail: 'Từ {warehouse} đến {customer}, {address}',
@@ -28,7 +29,7 @@ export const deliveries = {
   cost: 'Giá vốn',
   revenue: 'Doanh thu',
   grossProfit: 'Lãi gộp',
-  postedFrom: 'Ghi sổ từ',
+  postedFrom: 'Ghi sổ hoặc hủy từ',
   postedTo: 'đến',
   save: 'Lưu phiếu',
   saved: 'Đã lưu {number}',
@@ -39,6 +40,6 @@ export const deliveries = {
   cancelTitle: 'Hủy {number}?',
   cancelEffect: 'Phiếu giữ nguyên số và không làm thay đổi tồn kho.',
   cancelPostedEffect:
-    'Hàng trở lại kho với đúng giá vốn lúc xuất. Nếu đơn còn mở, hàng được giữ lại cho đơn.',
+    'Hàng trở lại kho với đúng giá vốn lúc xuất. Nếu đơn còn mở, hàng được giữ lại cho đơn. Doanh thu giảm vào hôm nay.',
   done: { post: 'Đã ghi sổ {number}', cancel: 'Đã hủy {number}' },
 }

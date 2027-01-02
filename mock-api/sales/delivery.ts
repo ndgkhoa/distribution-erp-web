@@ -1,4 +1,5 @@
 import { DomainError } from '#kernel/domain-error.ts'
+import { toLocalDate } from '#kernel/local-date.ts'
 import type { Transitions } from '#kernel/state-machine.ts'
 import { assertTransition } from '#kernel/state-machine.ts'
 import { compareFields, compareLines } from '#mock-api/documents/document-changes.ts'
@@ -34,7 +35,13 @@ export interface DeliveryProps extends DeliveryOrigin, Omit<DeliveryContent, 'li
   readonly version: number
   readonly status: DeliveryStatus
   readonly postedAt: string | null
+  readonly cancelledAt: string | null
   readonly lines: readonly DeliveryLine[]
+}
+
+interface DeliveryTurnover {
+  readonly date: string
+  readonly sign: number
 }
 
 interface PostedFigures {
@@ -64,6 +71,7 @@ export class Delivery {
       version: 1,
       status: 'draft',
       postedAt: null,
+      cancelledAt: null,
     })
   }
 
@@ -92,8 +100,16 @@ export class Delivery {
     this.change({ lines, postedAt })
   }
 
-  cancel(): void {
+  cancel(cancelledAt: string): void {
     this.moveTo('cancelled')
+    this.change({ cancelledAt })
+  }
+
+  listTurnovers(): DeliveryTurnover[] {
+    const { postedAt, cancelledAt } = this.props
+    if (!postedAt) return []
+    const posted = { date: toLocalDate(new Date(postedAt)), sign: 1 }
+    return cancelledAt ? [posted, { date: toLocalDate(new Date(cancelledAt)), sign: -1 }] : [posted]
   }
 
   toProps(): DeliveryProps {

@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 
-import { addDays, daysBetween, isWithin, toLocalDate } from '#kernel/local-date.ts'
+import { addDays, daysBetween, isWithin } from '#kernel/local-date.ts'
 import type { Database } from '#mock-api/database.ts'
 import type { DailyFigures, Dashboard, PeriodFigures, ProductSales } from '#mock-api/generated/types.gen.ts'
 import type { zGetDashboardQuery } from '#mock-api/generated/zod.gen.ts'
@@ -8,6 +8,7 @@ import { ValidationError } from '#mock-api/http/problem.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import { StockService } from '#mock-api/inventory/stock-service.ts'
 import { loadStockProducts } from '#mock-api/inventory/stock-view.ts'
+import { DeliveryRepository } from '#mock-api/sales/delivery-repository.ts'
 
 type Period = z.output<typeof zGetDashboardQuery>
 
@@ -49,18 +50,18 @@ export class DashboardService {
   }
 
   private async loadSales(): Promise<Sale[]> {
-    const deliveries = await this.database.deliveries.toArray()
-    return deliveries.flatMap(({ status, postedAt, lines }) => {
-      if (status !== 'posted' || !postedAt) return []
-      const date = toLocalDate(new Date(postedAt))
-      return lines.map(({ productId, quantity, revenue, value }) => ({
-        date,
-        productId,
-        quantity,
-        revenue: revenue ?? 0,
-        gross_profit: (revenue ?? 0) - (value ?? 0),
-      }))
-    })
+    const deliveries = await new DeliveryRepository(this.database).listLatestFirst()
+    return deliveries.flatMap((delivery) =>
+      delivery.listTurnovers().flatMap(({ date, sign }) =>
+        delivery.toProps().lines.map(({ productId, quantity, revenue, value }) => ({
+          date,
+          productId,
+          quantity: sign * quantity,
+          revenue: sign * (revenue ?? 0),
+          gross_profit: sign * ((revenue ?? 0) - (value ?? 0)),
+        })),
+      ),
+    )
   }
 
   private async rankProducts(sales: readonly Sale[]): Promise<ProductSales[]> {
@@ -72,6 +73,7 @@ export class DashboardService {
         const quantity = sold.reduce((total, sale) => total + sale.quantity, 0)
         return product ? [{ product, quantity, revenue: sum(sold).revenue }] : []
       })
+      .filter(({ revenue }) => revenue > 0)
       .toSorted((first, second) => second.revenue - first.revenue)
       .slice(0, TOP_PRODUCTS)
   }

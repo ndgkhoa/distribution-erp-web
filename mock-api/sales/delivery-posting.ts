@@ -60,7 +60,7 @@ export class DeliveryPosting {
 
   async cancel(delivery: Delivery, actorId: string): Promise<void> {
     const wasPosted = delivery.toProps().status === 'posted'
-    delivery.cancel()
+    delivery.cancel(this.clock().toISOString())
     if (!wasPosted) return
 
     const order = await this.loadOrder(delivery)

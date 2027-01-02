@@ -2465,13 +2465,13 @@ paths:
             $ref: '#/components/schemas/DeliveryStatus'
         - name: from
           in: query
-          description: Posted on this day or later, in Vietnam.
+          description: Posted or cancelled after posting on this day or later, in Vietnam.
           schema:
             type: string
             format: date
         - name: to
           in: query
-          description: Posted on this day or earlier, in Vietnam.
+          description: Posted or cancelled after posting on this day or earlier, in Vietnam.
           schema:
             type: string
             format: date
@@ -2541,13 +2541,13 @@ paths:
             $ref: '#/components/schemas/DeliveryStatus'
         - name: from
           in: query
-          description: Posted on this day or later, in Vietnam.
+          description: Posted or cancelled after posting on this day or later, in Vietnam.
           schema:
             type: string
             format: date
         - name: to
           in: query
-          description: Posted on this day or earlier, in Vietnam.
+          description: Posted or cancelled after posting on this day or earlier, in Vietnam.
           schema:
             type: string
             format: date
@@ -2676,7 +2676,7 @@ paths:
       tags: [dashboard]
       summary: Get the figures of a period
       description: |-
-        Needs `dashboard.finance`. Revenue and gross profit count the deliveries posted in the period that were not cancelled, before VAT; the list of deliveries with the same filter has the same totals. The stock value is that of now.
+        Needs `dashboard.finance`. Revenue and gross profit count the deliveries posted in the period less those cancelled in it, whenever they were posted, before VAT; the list of deliveries with the same filter has the same totals. The stock value is that of now.
 
         Error codes: validation_failed (400), forbidden (403).
       parameters:
@@ -4376,6 +4376,7 @@ components:
           created_by,
           created_at,
           posted_at,
+          cancelled_at,
           line_count,
         ]
       properties:
@@ -4405,14 +4406,17 @@ components:
         posted_at:
           type: [string, 'null']
           format: date-time
+        cancelled_at:
+          type: [string, 'null']
+          format: date-time
         line_count:
           type: integer
         revenue:
           type: integer
-          description: Before VAT, in dong. Only while posted.
+          description: Before VAT, in dong. Absent when never posted. What was posted less what was cancelled between `from` and `to` of the list, so it is negative when only the cancellation falls there; 0 for a cancelled delivery without them.
         cost:
           type: integer
-          description: Of the goods, in dong. Only while posted, with `product.cost`.
+          description: Of the goods, in dong, counted like `revenue`. Only with `product.cost`.
     Delivery:
       type: object
       required:
@@ -4428,6 +4432,7 @@ components:
           created_by,
           created_at,
           posted_at,
+          cancelled_at,
           line_count,
           delivery_address,
           version,
@@ -4463,14 +4468,17 @@ components:
         posted_at:
           type: [string, 'null']
           format: date-time
+        cancelled_at:
+          type: [string, 'null']
+          format: date-time
         line_count:
           type: integer
         revenue:
           type: integer
-          description: Before VAT, in dong. Only while posted.
+          description: Before VAT, in dong. Absent when never posted. What was posted less what was cancelled between `from` and `to` of the list, so it is negative when only the cancellation falls there; 0 for a cancelled delivery without them.
         cost:
           type: integer
-          description: Of the goods, in dong. Only while posted, with `product.cost`.
+          description: Of the goods, in dong, counted like `revenue`. Only with `product.cost`.
         delivery_address:
           type: string
         version:

@@ -1390,7 +1390,7 @@ export const cancelDelivery = <ThrowOnError extends boolean = false>(options: Op
 /**
  * Get the figures of a period
  *
- * Needs `dashboard.finance`. Revenue and gross profit count the deliveries posted in the period that were not cancelled, before VAT; the list of deliveries with the same filter has the same totals. The stock value is that of now.
+ * Needs `dashboard.finance`. Revenue and gross profit count the deliveries posted in the period less those cancelled in it, whenever they were posted, before VAT; the list of deliveries with the same filter has the same totals. The stock value is that of now.
  *
  * Error codes: validation_failed (400), forbidden (403).
  */

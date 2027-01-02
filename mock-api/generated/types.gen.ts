@@ -937,13 +937,14 @@ export type DeliverySummary = {
     created_by: NamedReference;
     created_at: string;
     posted_at: string | null;
+    cancelled_at: string | null;
     line_count: number;
     /**
-     * Before VAT, in dong. Only while posted.
+     * Before VAT, in dong. Absent when never posted. What was posted less what was cancelled between `from` and `to` of the list, so it is negative when only the cancellation falls there; 0 for a cancelled delivery without them.
      */
     revenue?: number;
     /**
-     * Of the goods, in dong. Only while posted, with `product.cost`.
+     * Of the goods, in dong, counted like `revenue`. Only with `product.cost`.
      */
     cost?: number;
 };
@@ -966,13 +967,14 @@ export type Delivery = {
     created_by: NamedReference;
     created_at: string;
     posted_at: string | null;
+    cancelled_at: string | null;
     line_count: number;
     /**
-     * Before VAT, in dong. Only while posted.
+     * Before VAT, in dong. Absent when never posted. What was posted less what was cancelled between `from` and `to` of the list, so it is negative when only the cancellation falls there; 0 for a cancelled delivery without them.
      */
     revenue?: number;
     /**
-     * Of the goods, in dong. Only while posted, with `product.cost`.
+     * Of the goods, in dong, counted like `revenue`. Only with `product.cost`.
      */
     cost?: number;
     delivery_address: string;
@@ -3872,11 +3874,11 @@ export type ListDeliveriesData = {
         warehouse_id?: string;
         status?: DeliveryStatus;
         /**
-         * Posted on this day or later, in Vietnam.
+         * Posted or cancelled after posting on this day or later, in Vietnam.
          */
         from?: string;
         /**
-         * Posted on this day or earlier, in Vietnam.
+         * Posted or cancelled after posting on this day or earlier, in Vietnam.
          */
         to?: string;
         page?: number;
@@ -3946,11 +3948,11 @@ export type ExportDeliveriesData = {
         warehouse_id?: string;
         status?: DeliveryStatus;
         /**
-         * Posted on this day or later, in Vietnam.
+         * Posted or cancelled after posting on this day or later, in Vietnam.
          */
         from?: string;
         /**
-         * Posted on this day or earlier, in Vietnam.
+         * Posted or cancelled after posting on this day or earlier, in Vietnam.
          */
         to?: string;
     };

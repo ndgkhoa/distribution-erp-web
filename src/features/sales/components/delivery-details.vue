@@ -21,8 +21,17 @@ const { formatDateTime } = useLocalDate()
 const { data: delivery, isPending, error, refetch } = useDelivery(props.deliveryId)
 const facts = computed(() => {
   if (!delivery.value) return []
-  const { customer, delivery_address, recipient, warehouse, salesperson, created_by, posted_at, note } =
-    delivery.value
+  const {
+    customer,
+    delivery_address,
+    recipient,
+    warehouse,
+    salesperson,
+    created_by,
+    posted_at,
+    cancelled_at,
+    note,
+  } = delivery.value
   return [
     { label: t('deliveries.customer'), text: customer.name },
     { label: t('deliveries.warehouse'), text: warehouse.name },
@@ -31,6 +40,7 @@ const facts = computed(() => {
     { label: t('deliveries.salesperson'), text: salesperson.name },
     { label: t('deliveries.createdBy'), text: created_by.name },
     ...(posted_at ? [{ label: t('deliveries.postedAt'), text: formatDateTime(posted_at) }] : []),
+    ...(cancelled_at ? [{ label: t('deliveries.cancelledAt'), text: formatDateTime(cancelled_at) }] : []),
     ...(note ? [{ label: t('deliveries.note'), text: note }] : []),
   ]
 })

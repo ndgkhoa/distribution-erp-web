@@ -13,9 +13,7 @@ const props = defineProps<{
 
 const { t, n } = useI18n()
 const { formatMoney } = useMoney()
-const deliveriesPath = computed(
-  () => `/deliveries?status=posted&from=${props.range.from}&to=${props.range.to}`,
-)
+const deliveriesPath = computed(() => `/deliveries?from=${props.range.from}&to=${props.range.to}`)
 const margin = computed(() => {
   const { revenue, gross_profit } = props.dashboard.period
   if (revenue === 0) return undefined
