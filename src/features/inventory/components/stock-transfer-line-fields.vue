@@ -24,7 +24,8 @@ import {
 
 const props = defineProps<{
   warehouseId: string
-  invalidLines: ReadonlySet<number>
+  invalidFields: ReadonlyMap<number, ReadonlySet<string>>
+  lineErrors: ReadonlyMap<number, string>
   error?: string | undefined
 }>()
 const lines = defineModel<StockTransferFormLine[]>({ required: true })
@@ -102,7 +103,12 @@ function remove(index: number): void {
       </TableHeader>
       <TableBody>
         <TableRow v-for="(line, index) in lines" :key="line.product.id">
-          <TableCell class="px-4 py-1"><ProductLink :product="line.product" /></TableCell>
+          <TableCell class="px-4 py-1">
+            <ProductLink :product="line.product" />
+            <p v-if="lineErrors.has(index)" role="alert" class="text-xs text-destructive">
+              {{ lineErrors.get(index) }}
+            </p>
+          </TableCell>
           <TableCell class="px-4 text-right tabular-nums">{{ n(line.available) }}</TableCell>
           <TableCell class="px-4 py-1.5">
             <div class="grid justify-items-end gap-1">
@@ -112,13 +118,13 @@ function remove(index: number): void {
                 autocomplete="off"
                 :model-value="line.quantity"
                 :aria-label="t('transfers.quantityOf', { name: line.product.name })"
-                :aria-invalid="invalidLines.has(index) || isOverAvailable(line)"
+                :aria-invalid="invalidFields.has(index) || isOverAvailable(line)"
                 @update:model-value="changeQuantity(index, String($event))"
               />
               <span v-if="isOverAvailable(line)" class="text-xs text-destructive">
                 {{ t('transfers.overAvailable') }}
               </span>
-              <span v-else-if="invalidLines.has(index)" class="text-xs text-destructive">
+              <span v-else-if="invalidFields.has(index)" class="text-xs text-destructive">
                 {{ t('validation.invalid') }}
               </span>
             </div>

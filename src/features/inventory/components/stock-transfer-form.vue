@@ -17,6 +17,7 @@ import SelectField from '@/shared/components/select-field.vue'
 import TextField from '@/shared/components/text-field.vue'
 import { useCurrentUser } from '@/shared/composables/use-current-user'
 import { useFieldError } from '@/shared/composables/use-field-error'
+import { useOrderLineErrors } from '@/shared/composables/use-order-line-errors'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
 import { useWarehouseOptions } from '@/shared/composables/use-warehouse-options'
 import { validateForm } from '@/shared/lib/validate-form'
@@ -41,10 +42,11 @@ const sourceId = form.useSelector(({ values }) => values.from_warehouse_id)
 const wasSubmitted = form.useSelector(({ submissionAttempts }) => submissionAttempts > 0)
 const values = form.useSelector((state) => state.values)
 const destinations = computed(() => allWarehouseOptions.value.filter(({ value }) => value !== sourceId.value))
-const invalidLines = computed(() => {
-  if (!wasSubmitted.value) return new Set<number>()
-  const issues = zStockTransferForm.safeParse(values.value).error?.issues ?? []
-  return new Set(issues.flatMap(({ path }) => (typeof path[1] === 'number' ? [path[1]] : [])))
+const { invalidFields, lineErrors } = useOrderLineErrors({
+  schema: zStockTransferForm,
+  values,
+  wasSubmitted,
+  error: () => props.error,
 })
 
 function errorOf(name: string, errors: readonly unknown[]): string | undefined {
@@ -95,7 +97,8 @@ function changeSource(id: string): void {
       <StockTransferLineFields
         :model-value="state.value"
         :warehouse-id="sourceId"
-        :invalid-lines="invalidLines"
+        :invalid-fields="invalidFields"
+        :line-errors="lineErrors"
         :error="state.value.length === 0 ? errorOf('lines', state.meta.errors) : undefined"
         @update:model-value="field.handleChange"
       />
