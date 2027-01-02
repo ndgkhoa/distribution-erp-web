@@ -141,6 +141,7 @@ Moving average per product and warehouse ([ERPNext](https://docs.frappe.io/erpne
 - **Decision:** a period is compared with the same number of days just before it. With nothing earned before, no percentage is shown.
 - **Decision:** the stock value is that of now, whatever the period, and leaves out goods on their way between warehouses.
 - Each figure equals the total of the list it opens. The work list counts only what this user may do, with the filter of the list it opens.
+- **Decision:** orders and counts waiting for approval include those the manager made, so the number equals the list. Another manager approves them; the button says so.
 
 ## Export
 - A CSV has every row the filters leave, under the permission and the scope of the list, and only the columns this user may see.
