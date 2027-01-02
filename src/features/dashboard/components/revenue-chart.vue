@@ -49,7 +49,7 @@ const option = computed(() => ({
     type: 'category' as const,
     data: props.days.map(({ date }) => toShortDay(date)),
     axisTick: { show: false },
-    axisLine: { lineStyle: { color: colors.value.line } },
+    axisLine: { onZero: false, lineStyle: { color: colors.value.line } },
     axisLabel: { color: colors.value.text, hideOverlap: true },
   },
   yAxis: {
@@ -64,9 +64,12 @@ const option = computed(() => ({
   series: [
     {
       type: 'bar' as const,
-      data: props.days.map(({ revenue }) => revenue),
+      data: props.days.map(({ revenue }) => ({
+        value: revenue,
+        itemStyle: { borderRadius: revenue < 0 ? [0, 0, 4, 4] : [4, 4, 0, 0] },
+      })),
       barMaxWidth: 24,
-      itemStyle: { color: colors.value.bar, borderRadius: [4, 4, 0, 0] },
+      itemStyle: { color: colors.value.bar },
     },
   ],
 }))

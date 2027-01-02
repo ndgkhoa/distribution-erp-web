@@ -43,7 +43,7 @@ async function readDashboard(from: string, to: string): Promise<Dashboard> {
 }
 
 async function readDeliveries(from: string, to: string): Promise<DeliveryPage> {
-  const path = `/v1/deliveries?status=posted&from=${from}&to=${to}`
+  const path = `/v1/deliveries?from=${from}&to=${to}`
   return zDeliveryPage.parse(await (await sendAs('manager', `GET ${path}`)).json())
 }
 
@@ -79,12 +79,21 @@ describe('GET /v1/dashboard', () => {
     expect(top_products).toMatchObject([{ product: { sku: 'GD-001' }, quantity: 24, revenue: 663_480 }])
   })
 
-  it('leaves out a cancelled delivery', async () => {
+  it('takes a cancelled delivery off the day it was cancelled, not the day it was posted', async () => {
     const path = 'POST /v1/deliveries/do-2026-00001/cancel'
     await sendAs('manager', path, { version: 3, reason: 'Khách không nhận' })
 
-    expect((await readDashboard(DAY, DAY)).period).toEqual({ revenue: 0, gross_profit: 0 })
-    expect((await readDeliveries(DAY, DAY)).revenue).toBe(0)
+    const today = await readDashboard('2027-01-04', '2027-01-04')
+    expect((await readDashboard(DAY, DAY)).period.revenue).toBe(663_480)
+    expect(today.period).toEqual({ revenue: -663_480, gross_profit: 516_000 - 663_480 })
+    expect(today.top_products).toEqual([])
+    expect((await readDashboard(DAY, '2027-01-04')).period).toEqual({ revenue: 0, gross_profit: 0 })
+    expect(await readDeliveries(DAY, DAY)).toMatchObject({ total: 1, revenue: 663_480 })
+    expect(await readDeliveries('2027-01-04', '2027-01-04')).toMatchObject({
+      total: 1,
+      revenue: -663_480,
+      cost: -516_000,
+    })
   })
 
   it('earns exactly the order when it is delivered in uneven parts', async () => {

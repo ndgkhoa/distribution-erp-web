@@ -19,6 +19,7 @@ export const deliveries: Messages['deliveries'] = {
   salesperson: 'Salesperson',
   createdBy: 'Created by',
   postedAt: 'Posted at',
+  cancelledAt: 'Cancelled at',
   note: 'Note',
   source: 'Goods of {order}',
   sourceDetail: 'From {warehouse} to {customer}, {address}',
@@ -30,7 +31,7 @@ export const deliveries: Messages['deliveries'] = {
   cost: 'Cost',
   revenue: 'Revenue',
   grossProfit: 'Gross profit',
-  postedFrom: 'Posted from',
+  postedFrom: 'Posted or cancelled from',
   postedTo: 'to',
   save: 'Save delivery',
   saved: '{number} saved',
@@ -40,6 +41,7 @@ export const deliveries: Messages['deliveries'] = {
   cancel: 'Cancel delivery',
   cancelTitle: 'Cancel {number}?',
   cancelEffect: 'It keeps its number and changes no stock.',
-  cancelPostedEffect: 'Its goods come back at the cost they left with, reserved again if the order is open.',
+  cancelPostedEffect:
+    'Its goods come back at the cost they left with, reserved again if the order is open. Revenue goes down today.',
   done: { post: '{number} posted', cancel: '{number} cancelled' },
 }

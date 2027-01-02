@@ -136,7 +136,8 @@ Moving average per product and warehouse ([ERPNext](https://docs.frappe.io/erpne
 - Cancelling puts goods back at the value they left with, or takes them out at the value they came in with. **Decision:** if part of those goods has already left at another average, no more value is taken out than there is, and nothing on hand means no value.
 
 ## Revenue and profit
-- **Decision:** revenue counts what was delivered: posted deliveries that were not cancelled, before VAT, on the day of posting. Gross profit is revenue minus the cost recorded by the same deliveries.
+- **Decision:** revenue counts what was delivered, before VAT, on the day of posting. Cancelling a delivery takes its revenue and cost off on the day it is cancelled, so a period that is over keeps its figures; revenue can be negative. Gross profit is revenue minus the cost recorded by the same deliveries. The owner agreed on 2027-01-02.
+- The best selling products leave out one whose cancellations outweigh its sales.
 - **Decision:** a delivery earns its share of the order line. The last part takes the remainder, so the parts add up to the line exactly.
 - **Decision:** a period is compared with the same number of days just before it. With nothing earned before, no percentage is shown.
 - **Decision:** the stock value is that of now, whatever the period, and leaves out goods on their way between warehouses.

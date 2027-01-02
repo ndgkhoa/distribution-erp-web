@@ -59,11 +59,16 @@ export function createDeliveryColumns({
       header: t('deliveries.postedAt'),
       enableSorting: false,
       cell: ({ row }) =>
-        h(
-          'span',
-          { class: 'block whitespace-normal' },
+        h('span', { class: 'grid whitespace-normal' }, [
           row.original.posted_at ? formatDateTime(row.original.posted_at) : '',
-        ),
+          row.original.cancelled_at
+            ? h(
+                'span',
+                { class: 'text-xs text-muted-foreground' },
+                `${t('deliveries.cancelledAt')} ${formatDateTime(row.original.cancelled_at)}`,
+              )
+            : undefined,
+        ]),
     }),
     column.accessor('revenue', {
       header: t('deliveries.revenue'),

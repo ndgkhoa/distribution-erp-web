@@ -1,3 +1,5 @@
+import type { DateRange } from '#kernel/local-date.ts'
+import { isWithin } from '#kernel/local-date.ts'
 import type { Database } from '#mock-api/database.ts'
 import type { HistoryRecord } from '#mock-api/documents/document-history.ts'
 import { toHistoryEntries } from '#mock-api/documents/document-view.ts'
@@ -10,7 +12,7 @@ import type {
 } from '#mock-api/generated/types.gen.ts'
 import type { Actor } from '#mock-api/identity/actor.ts'
 import { loadStockProducts } from '#mock-api/inventory/stock-view.ts'
-import type { Delivery, DeliveryProps } from '#mock-api/sales/delivery.ts'
+import type { Delivery } from '#mock-api/sales/delivery.ts'
 import { listDeliveryActions } from '#mock-api/sales/delivery-policy.ts'
 import type { SalesOrderProps } from '#mock-api/sales/sales-order.ts'
 
@@ -44,7 +46,7 @@ export class DeliveryView {
     })
   }
 
-  toSummary(delivery: Delivery): DeliverySummary {
+  toSummary(delivery: Delivery, period: DateRange = {}): DeliverySummary {
     const props = delivery.toProps()
     return {
       id: props.id,
@@ -58,8 +60,9 @@ export class DeliveryView {
       created_by: this.toReference(props.createdBy),
       created_at: props.createdAt,
       posted_at: props.postedAt,
+      cancelled_at: props.cancelledAt,
       line_count: props.lines.length,
-      ...(props.status === 'posted' && this.toFigures(props)),
+      ...(props.postedAt && this.toFigures(delivery, period)),
     }
   }
 
@@ -97,11 +100,16 @@ export class DeliveryView {
     }
   }
 
-  private toFigures({ lines }: DeliveryProps): Pick<DeliverySummary, 'revenue' | 'cost'> {
+  private toFigures(delivery: Delivery, period: DateRange): Pick<DeliverySummary, 'revenue' | 'cost'> {
+    const { lines } = delivery.toProps()
+    const sign = delivery
+      .listTurnovers()
+      .filter(({ date }) => isWithin(date, period))
+      .reduce((sum, turnover) => sum + turnover.sign, 0)
     return {
-      revenue: lines.reduce((sum, { revenue }) => sum + (revenue ?? 0), 0),
+      revenue: sign * lines.reduce((sum, { revenue }) => sum + (revenue ?? 0), 0),
       ...(this.actor.can('product.cost') && {
-        cost: lines.reduce((sum, { value }) => sum + (value ?? 0), 0),
+        cost: sign * lines.reduce((sum, { value }) => sum + (value ?? 0), 0),
       }),
     }
   }

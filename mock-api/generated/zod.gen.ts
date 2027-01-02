@@ -732,6 +732,7 @@ export const zDeliverySummary = z.object({
     created_by: zNamedReference,
     created_at: z.iso.datetime(),
     posted_at: z.iso.datetime().nullable(),
+    cancelled_at: z.iso.datetime().nullable(),
     line_count: z.int(),
     revenue: z.int().optional(),
     cost: z.int().optional()
@@ -749,6 +750,7 @@ export const zDelivery = z.object({
     created_by: zNamedReference,
     created_at: z.iso.datetime(),
     posted_at: z.iso.datetime().nullable(),
+    cancelled_at: z.iso.datetime().nullable(),
     line_count: z.int(),
     revenue: z.int().optional(),
     cost: z.int().optional(),

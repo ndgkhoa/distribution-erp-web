@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
 test('every figure opens the list it was counted from', async ({ page }) => {
   await signIn(page, 'manager')
   await page.getByRole('link', { name: /^Doanh thu/ }).click()
-  await expect(page).toHaveURL('/deliveries?status=posted&from=2026-12-02&to=2026-12-31')
+  await expect(page).toHaveURL('/deliveries?from=2026-12-02&to=2026-12-31')
   await expect(page.getByRole('main').getByText('663.480 đ').first()).toBeVisible()
   await expect(page.getByText('147.480 đ')).toBeVisible()
 
