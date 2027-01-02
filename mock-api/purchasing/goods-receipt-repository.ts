@@ -18,6 +18,11 @@ export class GoodsReceiptRepository {
     return receipts.map((props) => GoodsReceipt.restore(props))
   }
 
+  async listPostedOf(orderId: string): Promise<GoodsReceipt[]> {
+    const receipts = await this.database.goodsReceipts.where({ orderId }).toArray()
+    return receipts.filter(({ status }) => status === 'posted').map((props) => GoodsReceipt.restore(props))
+  }
+
   async save(receipt: GoodsReceipt): Promise<void> {
     await this.database.goodsReceipts.put(receipt.toProps())
   }

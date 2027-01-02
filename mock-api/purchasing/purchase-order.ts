@@ -7,7 +7,7 @@ import type { HistoryChange } from '#mock-api/documents/document-history.ts'
 import type { OrderLine, OrderProgress, ProductQuantity } from '#mock-api/documents/order-lines.ts'
 import { changeDone, progressOf, toOpenLines, undo } from '#mock-api/documents/order-lines.ts'
 import type { PurchaseOrderPlan } from '#mock-api/purchasing/purchase-order-lines.ts'
-import { listPlanChanges, valueReceived } from '#mock-api/purchasing/purchase-order-lines.ts'
+import { listPlanChanges } from '#mock-api/purchasing/purchase-order-lines.ts'
 
 export type PurchaseOrderStatus =
   'draft' | 'pending_approval' | 'approved' | 'completed' | 'closed' | 'cancelled'
@@ -97,12 +97,10 @@ export class PurchaseOrder {
     this.moveTo('closed')
   }
 
-  receive(received: readonly ProductQuantity[]): Map<string, number> {
+  receive(received: readonly ProductQuantity[]): void {
     this.assertStatus('approved')
-    const values = valueReceived(this.props.lines, received)
     this.change({ lines: changeDone(this.props.lines, received, 'over_receipt') })
     if (this.receiptStatus === 'full') this.moveTo('completed')
-    return values
   }
 
   takeBack(received: readonly ProductQuantity[]): void {

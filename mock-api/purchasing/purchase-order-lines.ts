@@ -1,7 +1,6 @@
-import { priceLine } from '#kernel/pricing.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
-import type { OrderLine, PlannedLine, ProductQuantity } from '#mock-api/documents/order-lines.ts'
-import { listLineChanges, orderedQty } from '#mock-api/documents/order-lines.ts'
+import type { PlannedLine } from '#mock-api/documents/order-lines.ts'
+import { listLineChanges } from '#mock-api/documents/order-lines.ts'
 
 export interface PurchaseOrderPlan {
   readonly supplierId: string
@@ -12,22 +11,6 @@ export interface PurchaseOrderPlan {
 }
 
 const COMPARED_FIELDS = ['supplierId', 'warehouseId', 'expectedOn', 'note'] as const
-
-export function valueReceived(
-  lines: readonly OrderLine[],
-  received: readonly ProductQuantity[],
-): Map<string, number> {
-  return new Map(
-    received.flatMap(({ productId, quantity }) => {
-      const line = lines.find((candidate) => candidate.productId === productId)
-      if (!line) return []
-      const amount = priceLine(line)
-      const before = amount.share(line.doneQty, orderedQty(line)).amount
-      const after = amount.share(line.doneQty + quantity, orderedQty(line)).amount
-      return [[productId, after - before] as const]
-    }),
-  )
-}
 
 export function listPlanChanges(before: PurchaseOrderPlan, after: PurchaseOrderPlan): HistoryChange[] {
   return [
