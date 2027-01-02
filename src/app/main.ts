@@ -1,3 +1,4 @@
+import '@/app/zod-without-eval'
 import '@/shared/styles/theme.css'
 
 import { VueQueryPlugin } from '@tanstack/vue-query'
