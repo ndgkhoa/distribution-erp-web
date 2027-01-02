@@ -36,4 +36,7 @@ Bruno sends real HTTP and cannot reach a Service Worker, so the same handlers al
 - `index.html` and `mockServiceWorker.js` are never cached; hashed assets are cached for a year.
 
 ## Checks
-Format, lint, `vue-tsc`, unit tests, build, Knip, generated code up to date, Bruno, Playwright. Hooks run the fast ones on staged files; CI runs all of them, independent jobs in parallel. semantic-release publishes from `main`.
+Format, lint, `vue-tsc`, unit tests, build, Knip, generated code up to date, Bruno, Playwright. Hooks run the fast ones on staged files; CI runs all of them, independent jobs in parallel. A newer push cancels the running checks of a pull request, never a run on `main`, where it would stop a deployment.
+
+## Releases
+After each deployment the `release` job runs semantic-release (`release.config.js`). It reads the commits since the last tag: `fix` and `perf` raise the last number, `feat` the middle one, `BREAKING CHANGE` the first; other types release nothing. It then creates the tag and the GitHub release with its notes. Nothing goes to npm and no commit is pushed, so `version` in `package.json` stays `0.0.0`; the tag is the version.
