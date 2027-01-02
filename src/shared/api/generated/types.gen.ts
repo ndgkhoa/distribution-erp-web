@@ -491,7 +491,7 @@ export type DocumentHistoryChange = {
     to: string | null;
 };
 
-export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'take_back' | 'post' | 'confirm' | 'deliver' | 'undo_delivery' | 'close' | 'auto_approve' | 'cancel';
+export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'take_back' | 'post' | 'return_rejected' | 'destroy_rejected' | 'confirm' | 'deliver' | 'undo_delivery' | 'close' | 'auto_approve' | 'cancel';
 
 export type DocumentHistoryEntry = {
     id: string;
@@ -1223,7 +1223,9 @@ export type SalesOrderPage = {
 
 export type GoodsReceiptStatus = 'draft' | 'posted' | 'cancelled';
 
-export type GoodsReceiptAction = 'edit' | 'post' | 'cancel';
+export type GoodsReceiptAction = 'edit' | 'post' | 'return_rejected' | 'destroy_rejected' | 'cancel';
+
+export type RejectedOutcome = 'returned' | 'destroyed';
 
 export type GoodsReceiptAllowedAction = {
     action: GoodsReceiptAction;
@@ -1312,6 +1314,10 @@ export type GoodsReceipt = {
     line_count: number;
     version: number;
     note: string | null;
+    /**
+     * Where the rejected goods went. Null while they are in quarantine, or when there are none.
+     */
+    rejected_outcome: RejectedOutcome | null;
     lines: Array<GoodsReceiptLine>;
     history: Array<DocumentHistoryEntry>;
     /**
@@ -3625,6 +3631,60 @@ export type CancelGoodsReceiptResponses = {
 };
 
 export type CancelGoodsReceiptResponse = CancelGoodsReceiptResponses[keyof CancelGoodsReceiptResponses];
+
+export type ReturnRejectedGoodsData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/goods-receipts/{id}/return-rejected';
+};
+
+export type ReturnRejectedGoodsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ReturnRejectedGoodsError = ReturnRejectedGoodsErrors[keyof ReturnRejectedGoodsErrors];
+
+export type ReturnRejectedGoodsResponses = {
+    /**
+     * The receipt.
+     */
+    200: GoodsReceipt;
+};
+
+export type ReturnRejectedGoodsResponse = ReturnRejectedGoodsResponses[keyof ReturnRejectedGoodsResponses];
+
+export type DestroyRejectedGoodsData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/goods-receipts/{id}/destroy-rejected';
+};
+
+export type DestroyRejectedGoodsErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type DestroyRejectedGoodsError = DestroyRejectedGoodsErrors[keyof DestroyRejectedGoodsErrors];
+
+export type DestroyRejectedGoodsResponses = {
+    /**
+     * The receipt.
+     */
+    200: GoodsReceipt;
+};
+
+export type DestroyRejectedGoodsResponse = DestroyRejectedGoodsResponses[keyof DestroyRejectedGoodsResponses];
 
 export type ListSalesOrdersData = {
     body?: never;

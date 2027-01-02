@@ -194,6 +194,40 @@ describe('/v1/goods-receipts', () => {
     expect(await codeFrom(sendAs('buyer', 'POST /v1/goods-receipts', toRequest(1)))).toBe('forbidden')
   })
 
+  it('sends rejected goods back once, and the order still waits for them', async () => {
+    const receipt = await receive(50, 6)
+    const returned = await receiptFrom(sendStep('warehouse.hcm', receipt, 'return-rejected'))
+    const waiting = await orderFrom(sendAs('buyer', `GET /v1/purchase-orders/${order.id}`))
+
+    expect(receipt.allowed_actions).toEqual([{ action: 'return_rejected', allowed: true }])
+    expect(returned).toMatchObject({ rejected_outcome: 'returned', allowed_actions: [] })
+    expect(returned.history.at(-1)?.action).toBe('return_rejected')
+    expect(await stockIn('wh-hcm-quarantine')).toEqual([0, 0])
+    expect(waiting.lines[0]).toMatchObject({ received: 50, open: 118 })
+    expect(await codeFrom(sendStep('warehouse.hcm', returned, 'return-rejected'))).toBe('invalid_state')
+  })
+
+  it('has rejected goods destroyed only by who may approve purchases', async () => {
+    const receipt = await receive(50, 6)
+    expect(await codeFrom(sendStep('warehouse.hcm', receipt, 'destroy-rejected'))).toBe('forbidden')
+
+    const destroyed = await receiptFrom(sendStep('manager', receipt, 'destroy-rejected'))
+    expect(destroyed.rejected_outcome).toBe('destroyed')
+    expect(await stockIn('wh-hcm-quarantine')).toEqual([0, 0])
+
+    const [onHand] = await stockIn('wh-hcm')
+    expect((await receiptFrom(sendStep('manager', destroyed, 'cancel'))).status).toBe('cancelled')
+    expect(await stockIn('wh-hcm-quarantine')).toEqual([0, 0])
+    expect((await stockIn('wh-hcm'))[0]).toBe(onHand - 50)
+  })
+
+  it('has nothing to return without rejected goods', async () => {
+    const receipt = await receive(50)
+
+    expect(receipt.allowed_actions).toEqual([])
+    expect(await codeFrom(sendStep('warehouse.hcm', receipt, 'return-rejected'))).toBe('invalid_state')
+  })
+
   it('takes a corrected draft, and none for an order that is closed', async () => {
     const draft = await receiptFrom(sendReceipt(10))
     const lines = [{ product_id: WATER, accepted: 8, rejected: 2 }]

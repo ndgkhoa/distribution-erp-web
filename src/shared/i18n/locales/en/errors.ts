@@ -43,7 +43,8 @@ export const problems: Messages['problems'] = {
   over_receipt: 'More than the order still expects. Reload the page to see the new figures.',
   receipt_has_no_goods: 'The receipt has no goods yet.',
   line_not_found: 'A product is not on the order.',
-  warehouse_holds_stock: 'The warehouse still holds stock. Move it elsewhere first.',
+  warehouse_holds_stock:
+    'The warehouse still holds stock. Move it elsewhere, and return or destroy rejected goods, first.',
 }
 
 export const validation: Messages['validation'] = {

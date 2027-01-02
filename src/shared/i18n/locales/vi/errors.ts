@@ -42,7 +42,8 @@ export const problems = {
   over_receipt: 'Số nhận vượt quá phần đơn còn chờ. Hãy tải lại trang để xem số mới.',
   receipt_has_no_goods: 'Phiếu chưa có hàng nào.',
   line_not_found: 'Có sản phẩm không nằm trong đơn.',
-  warehouse_holds_stock: 'Kho còn hàng nên chưa ngừng dùng được. Hãy chuyển hết hàng đi trước.',
+  warehouse_holds_stock:
+    'Kho còn hàng nên chưa ngừng dùng được. Hãy chuyển hết hàng đi, và trả hoặc hủy hàng lỗi, trước.',
 }
 
 export const validation = {

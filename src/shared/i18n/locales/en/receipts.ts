@@ -33,9 +33,27 @@ export const receipts: Messages['receipts'] = {
   post: 'Post',
   postTitle: 'Post {number}?',
   postEffect: 'Accepted goods go into {warehouse}. A posted receipt cannot be edited.',
-  cancel: 'Cancel receipt',
-  cancelTitle: 'Cancel {number}?',
-  cancelEffect: 'It keeps its number and changes no stock.',
-  cancelPostedEffect: 'Its goods leave the stock and the order expects them again.',
-  done: { post: '{number} posted', cancel: '{number} cancelled' },
+  steps: {
+    cancel: 'Cancel receipt',
+    return_rejected: 'Return rejected goods',
+    destroy_rejected: 'Destroy rejected goods',
+  },
+  stepTitles: {
+    cancel: 'Cancel {number}?',
+    return_rejected: 'Return the rejected goods of {number} to the supplier?',
+    destroy_rejected: 'Destroy the rejected goods of {number}?',
+  },
+  cancelDraftEffect: 'It keeps its number and changes no stock.',
+  stepEffects: {
+    cancel: 'Its goods leave the stock and the order expects them again.',
+    return_rejected: 'All its rejected goods leave quarantine. The order still expects replacements.',
+    destroy_rejected: 'All its rejected goods leave quarantine. The order still expects replacements.',
+  },
+  outcomes: { returned: 'Returned to the supplier', destroyed: 'Destroyed' },
+  done: {
+    post: '{number} posted',
+    cancel: '{number} cancelled',
+    return_rejected: 'Rejected goods of {number} returned',
+    destroy_rejected: 'Rejected goods of {number} destroyed',
+  },
 }

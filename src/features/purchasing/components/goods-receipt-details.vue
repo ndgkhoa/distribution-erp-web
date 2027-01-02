@@ -21,13 +21,16 @@ const { formatDateTime } = useLocalDate()
 const { data: receipt, isPending, error, refetch } = useGoodsReceipt(props.receiptId)
 const facts = computed(() => {
   if (!receipt.value) return []
-  const { supplier, warehouse, delivery_note, created_by, posted_at, note } = receipt.value
+  const { supplier, warehouse, delivery_note, created_by, posted_at, rejected_outcome, note } = receipt.value
   return [
     { label: t('receipts.supplier'), text: supplier.name },
     { label: t('receipts.warehouse'), text: warehouse.name },
     { label: t('receipts.deliveryNote'), text: delivery_note ?? t('receipts.notGiven') },
     { label: t('receipts.createdBy'), text: created_by.name },
     ...(posted_at ? [{ label: t('receipts.postedAt'), text: formatDateTime(posted_at) }] : []),
+    ...(rejected_outcome
+      ? [{ label: t('receipts.rejected'), text: t(`receipts.outcomes.${rejected_outcome}`) }]
+      : []),
     ...(note ? [{ label: t('receipts.note'), text: note }] : []),
   ]
 })

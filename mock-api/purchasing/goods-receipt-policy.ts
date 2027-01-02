@@ -9,19 +9,32 @@ import type { GoodsReceipt } from '#mock-api/purchasing/goods-receipt.ts'
 
 const ACTIONS: Readonly<Record<GoodsReceiptStatus, readonly GoodsReceiptAction[]>> = {
   draft: ['edit', 'post', 'cancel'],
-  posted: ['cancel'],
+  posted: ['return_rejected', 'destroy_rejected', 'cancel'],
   cancelled: [],
 }
 
-export function requireReceiptAction(actor: Actor, receipt: GoodsReceipt): void {
-  actor.requirePermission(permissionFor(receipt))
+const REJECTED_ACTIONS: readonly GoodsReceiptAction[] = ['return_rejected', 'destroy_rejected']
+
+const PERMISSIONS: Readonly<Record<GoodsReceiptAction, Permission>> = {
+  edit: 'stock.receive',
+  post: 'stock.receive',
+  return_rejected: 'stock.receive',
+  destroy_rejected: 'purchase.approve',
+  cancel: 'stock.receive',
+}
+
+export function requireReceiptAction(actor: Actor, receipt: GoodsReceipt, action: GoodsReceiptAction): void {
+  actor.requirePermission(permissionFor(action, receipt))
 }
 
 export function listReceiptActions(actor: Actor, receipt: GoodsReceipt): GoodsReceiptAllowedAction[] {
-  if (!actor.can(permissionFor(receipt))) return []
-  return ACTIONS[receipt.toProps().status].map((action) => ({ action, allowed: true }))
+  return ACTIONS[receipt.toProps().status]
+    .filter((action) => receipt.holdsRejected || !REJECTED_ACTIONS.includes(action))
+    .filter((action) => actor.can(permissionFor(action, receipt)))
+    .map((action) => ({ action, allowed: true }))
 }
 
-function permissionFor(receipt: GoodsReceipt): Permission {
-  return receipt.toProps().status === 'posted' ? 'purchase.approve' : 'stock.receive'
+function permissionFor(action: GoodsReceiptAction, receipt: GoodsReceipt): Permission {
+  const undoesPosting = action === 'cancel' && receipt.toProps().status === 'posted'
+  return undoesPosting ? 'purchase.approve' : PERMISSIONS[action]
 }
