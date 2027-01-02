@@ -90,5 +90,23 @@ export function createGoodsReceiptHandlers(
         return HttpResponse.json(await receipts.cancel(actor, { id, ...body }))
       }),
     ),
+
+    http.post(
+      '/v1/goods-receipts/:id/return-rejected',
+      authenticatedEndpoint(sessions, async ({ request, params }, actor) => {
+        const { id } = parseInput(params, zGetGoodsReceiptPath)
+        const body = await readBody(request, zDocumentStepWithReasonRequest)
+        return HttpResponse.json(await receipts.returnRejected(actor, { id, ...body }))
+      }),
+    ),
+
+    http.post(
+      '/v1/goods-receipts/:id/destroy-rejected',
+      authenticatedEndpoint(sessions, async ({ request, params }, actor) => {
+        const { id } = parseInput(params, zGetGoodsReceiptPath)
+        const body = await readBody(request, zDocumentStepWithReasonRequest)
+        return HttpResponse.json(await receipts.destroyRejected(actor, { id, ...body }))
+      }),
+    ),
   ]
 }

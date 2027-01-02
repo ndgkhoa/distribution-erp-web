@@ -12,7 +12,9 @@ import {
 import {
   cancelGoodsReceipt,
   createGoodsReceipt,
+  destroyRejectedGoods,
   postGoodsReceipt,
+  returnRejectedGoods,
   updateGoodsReceipt,
 } from '@/shared/api/generated/sdk.gen'
 import type {
@@ -26,10 +28,22 @@ import { useIdempotencyKey } from '@/shared/composables/use-idempotency-key'
 
 type ReceiptMutation<Request> = UseMutationReturnType<GoodsReceipt, Error, Request, unknown>
 
+const REASONED_REQUESTS = {
+  return_rejected: returnRejectedGoods,
+  destroy_rejected: destroyRejectedGoods,
+  cancel: cancelGoodsReceipt,
+}
+
+export type ReasonedStep = keyof typeof REASONED_REQUESTS
+
+interface ReasonedStepRequest extends DocumentStepWithReasonRequest {
+  readonly step: ReasonedStep
+}
+
 interface GoodsReceiptChanges {
   readonly update: ReceiptMutation<UpdateGoodsReceiptRequest>
   readonly posting: ReceiptMutation<DocumentStepRequest>
-  readonly cancellation: ReceiptMutation<DocumentStepWithReasonRequest>
+  readonly reasonedStep: ReceiptMutation<ReasonedStepRequest>
 }
 
 function useRefresh(): (receipt: GoodsReceipt) => Promise<void> {
@@ -78,11 +92,11 @@ export function useGoodsReceiptChanges(id: string): GoodsReceiptChanges {
     },
     onSuccess,
   })
-  const cancellation = useMutation({
-    mutationFn: async (body: DocumentStepWithReasonRequest) =>
-      (await cancelGoodsReceipt({ path, body, throwOnError: true })).data,
+  const reasonedStep = useMutation({
+    mutationFn: async ({ step, ...body }: ReasonedStepRequest) =>
+      (await REASONED_REQUESTS[step]({ path, body, throwOnError: true })).data,
     onSuccess,
   })
 
-  return { update, posting, cancellation }
+  return { update, posting, reasonedStep }
 }

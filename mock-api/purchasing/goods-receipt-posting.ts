@@ -2,6 +2,7 @@ import type { Clock } from '#kernel/clock.ts'
 import type { Database } from '#mock-api/database.ts'
 import { DocumentHistory } from '#mock-api/documents/document-history.ts'
 import { shareAmount } from '#mock-api/documents/order-lines.ts'
+import type { RejectedOutcome } from '#mock-api/generated/types.gen.ts'
 import { StockLedger } from '#mock-api/inventory/stock-ledger.ts'
 import type { StockDocumentReference } from '#mock-api/inventory/stock-movement-record.ts'
 import type { GoodsReceipt } from '#mock-api/purchasing/goods-receipt.ts'
@@ -46,6 +47,10 @@ export class GoodsReceiptPosting {
       action: 'receive',
       changes: [{ field: 'receipt', from: null, to: receipt.toProps().number }],
     })
+  }
+
+  async removeRejected(receipt: GoodsReceipt, outcome: RejectedOutcome, actorId: string): Promise<void> {
+    await this.ledger.post(toReference(receipt, actorId), receipt.removeRejected(outcome))
   }
 
   async cancel(receipt: GoodsReceipt, actorId: string): Promise<void> {

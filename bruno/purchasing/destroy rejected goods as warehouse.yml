@@ -1,0 +1,34 @@
+info:
+  name: destroy rejected goods as warehouse
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/goods-receipts/:id/destroy-rejected'
+  params:
+    - name: id
+      value: '{{goodsReceiptId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 3,
+        "reason": "Broken bottles"
+      }
+  auth:
+    type: bearer
+    token: '{{purchasingWarehouseToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("needs somebody who may approve purchases", function() {
+          expect(res.status).to.equal(403);
+          expect(res.body.code).to.equal("forbidden");
+        });
+
+settings:
+  encodeUrl: true

@@ -95,3 +95,19 @@ test('rejected goods are in stock apart and cannot be sold', async ({ page }) =>
   await expect(row).toBeVisible()
   await expect(row.getByRole('cell', { name: '4', exact: true })).toBeVisible()
 })
+
+test('rejected goods go back to the supplier and leave the stock', async ({ page }) => {
+  await page.goto('/receipts/gr-2026-00001')
+  await signIn(page, 'warehouse.hcm@erp.example')
+  await expect(page.getByRole('button', { name: 'Xuất hủy hàng lỗi' })).toHaveCount(0)
+  await page.getByRole('main').getByRole('button', { name: 'Trả hàng lỗi' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Lý do').fill('Thùng bị móp')
+  await dialog.getByRole('button', { name: 'Trả hàng lỗi' }).click()
+  await expect(page.getByRole('main').getByText('Đã trả nhà cung cấp')).toBeVisible()
+  await expect(page.getByRole('main').getByRole('button', { name: 'Trả hàng lỗi' })).toHaveCount(0)
+
+  await page.goto('/stock?q=TP-002')
+  await expect(page.getByRole('row').filter({ hasText: 'Kho Bình Tân' }).first()).toBeVisible()
+  await expect(page.getByRole('row').filter({ hasText: 'Hàng lỗi Kho Bình Tân' })).toHaveCount(0)
+})

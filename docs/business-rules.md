@@ -55,7 +55,8 @@ Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `pa
 - Accepted plus rejected cannot exceed the quantity still open. **Decision:** no over-receipt tolerance.
 - Only accepted goods count as received on the order. Rejected goods stay expected, so the supplier can bring them again.
 - **Decision:** quantities are in base units. Accepted goods cost the order price after discount, before VAT; uneven receipts of one line add up to exactly its amount.
-- **Decision:** rejected goods have no value, because the company does not owe for them. They stay in the quarantine location: returning them to the supplier is not in v1.
+- **Decision:** rejected goods have no value, because the company does not owe for them. They stay in the quarantine location until they go back to the supplier or are destroyed. The owner agreed on 2027-01-02.
+- **Decision:** returning or destroying takes all rejected goods of one posted receipt at once, with a reason, and writes stock movements of that receipt. Warehouse staff return goods; destroying needs someone who may approve purchases, so nobody makes goods disappear alone. The order still expects replacements.
 - **Decision:** warehouse staff write and post a receipt and may cancel their draft; a posted receipt is cancelled by someone who may approve purchases.
 - Records the supplier's delivery note number.
 - Cancelling is refused if stock would fall below zero or below what is reserved.
@@ -235,4 +236,4 @@ Receipt and delivery prints follow forms 01-VT and 02-VT of Circular 99/2025/TT-
 - Locking or resetting ends every session at once. A changed role applies from the next request.
 
 ## Out of v1
-Invoices, receivables, credit limits, payments, returns, price lists, batches and expiry dates, HR, payroll, accounting.
+Invoices, receivables, credit limits, payments, returns from customers, returns of accepted goods to suppliers, price lists, batches and expiry dates, HR, payroll, accounting.

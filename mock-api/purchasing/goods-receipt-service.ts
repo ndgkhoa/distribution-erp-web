@@ -15,6 +15,7 @@ import type {
   GoodsReceiptAction,
   GoodsReceiptPage,
   GoodsReceiptSummary,
+  RejectedOutcome,
   UpdateGoodsReceiptRequest,
 } from '#mock-api/generated/types.gen.ts'
 import type { zListGoodsReceiptsQuery } from '#mock-api/generated/zod.gen.ts'
@@ -31,6 +32,11 @@ type ReceiptQuery = z.output<typeof zListGoodsReceiptsQuery>
 interface ReceiptStep {
   readonly action: GoodsReceiptAction
   readonly perform: (receipt: GoodsReceipt) => Promise<HistoryChange[]>
+}
+
+interface RejectedRemoval {
+  readonly action: GoodsReceiptAction
+  readonly outcome: RejectedOutcome
 }
 
 export class GoodsReceiptService {
@@ -108,13 +114,38 @@ export class GoodsReceiptService {
     return this.get(actor, command.id)
   }
 
+  async returnRejected(actor: Actor, command: DocumentCommand): Promise<GoodsReceiptResponse> {
+    return this.removeRejected(actor, command, { action: 'return_rejected', outcome: 'returned' })
+  }
+
+  async destroyRejected(actor: Actor, command: DocumentCommand): Promise<GoodsReceiptResponse> {
+    return this.removeRejected(actor, command, { action: 'destroy_rejected', outcome: 'destroyed' })
+  }
+
+  private async removeRejected(
+    actor: Actor,
+    command: DocumentCommand,
+    { action, outcome }: RejectedRemoval,
+  ): Promise<GoodsReceiptResponse> {
+    await this.database.transact(() =>
+      this.apply(actor, command, {
+        action,
+        perform: async (receipt) => {
+          await this.posting.removeRejected(receipt, outcome, actor.userId)
+          return []
+        },
+      }),
+    )
+    return this.get(actor, command.id)
+  }
+
   private async apply(
     actor: Actor,
     { id, version, reason }: DocumentCommand,
     { action, perform }: ReceiptStep,
   ): Promise<void> {
     const receipt = await this.load(actor, id)
-    requireReceiptAction(actor, receipt)
+    requireReceiptAction(actor, receipt, action)
     assertCurrentVersion(receipt.toProps().version, version)
     const changes = await perform(receipt)
     await this.receipts.save(receipt)

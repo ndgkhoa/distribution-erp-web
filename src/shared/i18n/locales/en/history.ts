@@ -30,6 +30,8 @@ export const history: Messages['history'] = {
   },
   actions: {
     post: 'Posted',
+    return_rejected: 'Rejected goods returned',
+    destroy_rejected: 'Rejected goods destroyed',
     take_back: 'Receipt cancelled',
     create: 'Created',
     edit: 'Changed',

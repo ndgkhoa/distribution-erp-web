@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 
+import type { ReasonedStep } from '@/features/purchasing/composables/use-goods-receipt-changes'
 import { useGoodsReceiptChanges } from '@/features/purchasing/composables/use-goods-receipt-changes'
 import type { GoodsReceipt } from '@/shared/api/generated/types.gen'
 import ConfirmDialog from '@/shared/components/confirm-dialog.vue'
@@ -12,34 +13,43 @@ import { Button } from '@/shared/ui/button'
 
 const props = defineProps<{ receipt: GoodsReceipt }>()
 
+const REASONED_STEPS: readonly ReasonedStep[] = ['cancel', 'destroy_rejected', 'return_rejected']
+
 const { t } = useI18n()
 const { toMessage } = useProblemMessage()
-const { posting, cancellation } = useGoodsReceiptChanges(props.receipt.id)
+const { posting, reasonedStep } = useGoodsReceiptChanges(props.receipt.id)
 const isPostingOpen = ref(false)
-const isCancellationOpen = ref(false)
+const openReason = ref<ReasonedStep>()
 const allowed = computed(
   () => new Set(props.receipt.allowed_actions.filter((entry) => entry.allowed).map(({ action }) => action)),
 )
-const isSaving = computed(() => posting.isPending.value || cancellation.isPending.value)
+const reasonedSteps = computed(() => REASONED_STEPS.filter((step) => allowed.value.has(step)))
+const reasonEffect = computed(() => {
+  const isPosted = props.receipt.status === 'posted'
+  return openReason.value === 'cancel' && !isPosted
+    ? t('receipts.cancelDraftEffect')
+    : t(`receipts.stepEffects.${openReason.value}`)
+})
+const isSaving = computed(() => posting.isPending.value || reasonedStep.isPending.value)
 
 function post(): void {
   posting.mutate({ version: props.receipt.version }, { onSuccess: tell('post'), onError: showFailure })
 }
 
-function cancel(reason: string): void {
-  cancellation.mutate(
-    { version: props.receipt.version, reason },
+function takeReasonedStep(step: ReasonedStep, reason: string): void {
+  reasonedStep.mutate(
+    { step, version: props.receipt.version, reason },
     {
-      onSuccess: tell('cancel'),
+      onSuccess: tell(step),
       onError: showFailure,
       onSettled: () => {
-        isCancellationOpen.value = false
+        openReason.value = undefined
       },
     },
   )
 }
 
-function tell(action: 'post' | 'cancel'): () => void {
+function tell(action: ReasonedStep | 'post'): () => void {
   return () => {
     toast.success(t(`receipts.done.${action}`, { number: props.receipt.number }))
   }
@@ -53,13 +63,14 @@ function showFailure(failure: unknown): void {
 <template>
   <div class="flex flex-wrap items-center gap-2">
     <Button
-      v-if="allowed.has('cancel')"
+      v-for="step in reasonedSteps"
+      :key="step"
       variant="outline"
       type="button"
       :disabled="isSaving"
-      @click="isCancellationOpen = true"
+      @click="openReason = step"
     >
-      {{ t('receipts.cancel') }}
+      {{ t(`receipts.steps.${step}`) }}
     </Button>
     <Button v-if="allowed.has('edit')" variant="outline" as-child>
       <RouterLink :to="`/receipts/${receipt.id}/edit`">{{ t('receipts.edit') }}</RouterLink>
@@ -76,12 +87,12 @@ function showFailure(failure: unknown): void {
     @confirm="post"
   />
   <ReasonDialog
-    v-if="isCancellationOpen"
-    :title="t('receipts.cancelTitle', { number: receipt.number })"
-    :description="t(receipt.status === 'posted' ? 'receipts.cancelPostedEffect' : 'receipts.cancelEffect')"
-    :confirm-label="t('receipts.cancel')"
+    v-if="openReason"
+    :title="t(`receipts.stepTitles.${openReason}`, { number: receipt.number })"
+    :description="reasonEffect"
+    :confirm-label="t(`receipts.steps.${openReason}`)"
     :is-saving="isSaving"
-    @close="isCancellationOpen = false"
-    @confirm="cancel"
+    @close="openReason = undefined"
+    @confirm="takeReasonedStep(openReason, $event)"
   />
 </template>
