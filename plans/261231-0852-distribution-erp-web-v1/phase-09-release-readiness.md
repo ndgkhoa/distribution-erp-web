@@ -1,6 +1,6 @@
 # Phase 9: Release readiness
 
-**Status:** Not started (0/4)
+**Status:** In progress (1/5)
 
 ## Scope
 - Demo on Cloudflare with the mock API in the browser; reset sample data.
@@ -14,6 +14,7 @@
 4. Full review against the business rules, then README and screenshots.
 
 ## Done when
+- [x] Browser tests cover every role, a lost connection, an expired session and two people editing one order
 - [ ] All thirty screens pass axe in both languages and themes
 - [ ] A new visitor can complete the full flow from the README alone
 - [ ] CI is green and the release is tagged by the bot
@@ -23,4 +24,4 @@
 - CI deploys each push to `main` to Cloudflare once every other job passes.
 - Sentry gets errors only: no tracing, no replay, no business or personal data.
 - The app keeps the name "ERP phân phối".
-
+- The refresh token stays the same for the whole session, so several tabs stay signed in. MSW reads cookies once per tab; `distribution-erp-api` may renew it on each use.
