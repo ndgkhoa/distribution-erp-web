@@ -255,6 +255,7 @@ export const zPartner = z.object({
     billing_address: z.string(),
     delivery_addresses: z.array(zDeliveryAddress),
     payment_terms_days: z.int(),
+    credit_limit: z.int().nullable(),
     status: zPartnerStatus,
     is_editable: z.boolean()
 });
@@ -383,6 +384,7 @@ export const zDocumentAction = z.enum([
     'return_rejected',
     'destroy_rejected',
     'confirm',
+    'approve_credit',
     'deliver',
     'undo_delivery',
     'reallocate',
@@ -956,10 +958,23 @@ export const zDeliveryProgress = z.enum([
 export const zSalesOrderAction = z.enum([
     'edit',
     'confirm',
+    'approve_credit',
     'deliver',
     'close',
     'cancel'
 ]);
+
+/**
+ * What the customer owes and may still owe. Only on a draft, for someone with `receivable.read`.
+ */
+export const zOrderCredit = z.object({
+    limit: z.int().nullable(),
+    owed: z.int(),
+    overdue: z.int(),
+    undelivered: z.int(),
+    prepaid: z.int(),
+    excess: z.int()
+});
 
 export const zSalesOrderAllowedAction = z.object({
     action: zSalesOrderAction,
@@ -1041,6 +1056,7 @@ export const zSalesOrder = z.object({
     note: z.string().nullable(),
     lines: z.array(zSalesOrderLine),
     totals: zOrderTotals,
+    credit: zOrderCredit.optional(),
     history: z.array(zDocumentHistoryEntry),
     allowed_actions: z.array(zSalesOrderAllowedAction)
 });
@@ -1149,7 +1165,8 @@ export const zCreatePartnerRequest = z.object({
     email: z.email().max(150).nullable(),
     billing_address: z.string().min(1).max(300).regex(/\S/),
     delivery_addresses: z.array(zDeliveryAddress).max(20),
-    payment_terms_days: z.int().gte(0).lte(365)
+    payment_terms_days: z.int().gte(0).lte(365),
+    credit_limit: z.int().gte(0).lte(1000000000000).nullable()
 });
 
 export const zUpdatePartnerRequest = z.object({
@@ -1162,6 +1179,7 @@ export const zUpdatePartnerRequest = z.object({
     billing_address: z.string().min(1).max(300).regex(/\S/).optional(),
     delivery_addresses: z.array(zDeliveryAddress).max(20).optional(),
     payment_terms_days: z.int().gte(0).lte(365).optional(),
+    credit_limit: z.int().gte(0).lte(1000000000000).nullish(),
     status: zPartnerStatus.optional()
 });
 
@@ -1172,6 +1190,7 @@ export const zPermission = z.enum([
     'product.cost',
     'partner.supplier',
     'partner.customer',
+    'partner.credit',
     'purchase.read',
     'purchase.create',
     'purchase.approve',
@@ -2126,6 +2145,17 @@ export const zConfirmSalesOrderPath = z.object({
  * The changed order.
  */
 export const zConfirmSalesOrderResponse = zSalesOrder;
+
+export const zApproveSalesOrderCreditBody = zDocumentStepWithReasonRequest;
+
+export const zApproveSalesOrderCreditPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The changed order.
+ */
+export const zApproveSalesOrderCreditResponse = zSalesOrder;
 
 export const zCancelSalesOrderBody = zDocumentStepWithReasonRequest;
 

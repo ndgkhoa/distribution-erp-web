@@ -37,6 +37,7 @@ const EMPTY_FORM: PartnerFormValues = {
   billing_address: '',
   delivery_addresses: [],
   payment_terms_days: 0,
+  credit_limit: 0,
 }
 
 export function toFormValues(partner: Partner | undefined): PartnerFormValues {
@@ -51,16 +52,19 @@ export function toFormValues(partner: Partner | undefined): PartnerFormValues {
     billing_address: partner.billing_address,
     delivery_addresses: partner.delivery_addresses,
     payment_terms_days: partner.payment_terms_days,
+    credit_limit: partner.roles.includes('customer') ? partner.credit_limit : 0,
   }
 }
 
 export function toPartnerRequest(values: PartnerFormValues): CreatePartnerRequest {
+  const isCustomer = values.roles.includes('customer')
   return {
     ...values,
     tax_code: toOptional(values.tax_code),
     phone: toOptional(values.phone),
     email: toOptional(values.email),
-    delivery_addresses: values.roles.includes('customer') ? values.delivery_addresses : [],
+    delivery_addresses: isCustomer ? values.delivery_addresses : [],
+    credit_limit: isCustomer ? values.credit_limit : null,
   }
 }
 

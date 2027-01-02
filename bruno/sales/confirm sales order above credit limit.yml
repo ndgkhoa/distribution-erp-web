@@ -1,0 +1,33 @@
+info:
+  name: confirm sales order above credit limit
+  type: http
+  seq: 20
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/sales-orders/:id/confirm'
+  params:
+    - name: id
+      value: '{{creditOrderId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 1
+      }
+  auth:
+    type: bearer
+    token: '{{salesToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("refuses to confirm above the credit limit", function() {
+          expect(res.status).to.equal(422);
+          expect(res.body.code).to.equal("credit_limit_exceeded");
+        });
+
+settings:
+  encodeUrl: true

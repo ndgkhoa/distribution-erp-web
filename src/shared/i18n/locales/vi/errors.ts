@@ -26,6 +26,8 @@ export const problems = {
   stock_reserved:
     'Hàng này đang giữ cho đơn bán đã xác nhận. Hãy giảm số lượng, hoặc đóng hay hủy đơn đó trước.',
   customer_inactive: 'Khách hàng đã ngừng giao dịch. Hãy chọn khách hàng khác.',
+  debts_overdue: 'Khách hàng có nợ quá hạn. Hãy thu nợ trước, hoặc để quản lý duyệt cho nợ.',
+  credit_limit_exceeded: 'Đơn làm khách hàng vượt hạn mức nợ. Hãy thu bớt nợ, hoặc để quản lý duyệt cho nợ.',
   already_delivered: 'Đơn đã giao hàng nên không hủy được. Hãy đóng đơn nếu không giao phần còn lại.',
   warehouse_has_open_documents: 'Kho còn phiếu chưa xong nên chưa ngừng dùng được.',
   other_warehouse_must_act: 'Bước này do kho bên kia thực hiện.',

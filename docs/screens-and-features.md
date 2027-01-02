@@ -50,9 +50,10 @@ Why 21 to 30 exist: receipts and deliveries are legal vouchers that staff look u
 - **Order forms:** keyboard entry of lines, product search by SKU, name or barcode, live totals, available stock per line, warning before leaving unsaved changes.
 - **Order detail:** status, progress, lines with ordered, done and open quantities, linked documents, history, actions from `allowed_actions`, print.
 - **Receipt and delivery forms:** prefilled with the open quantity of the order.
-- **Partners:** customers and suppliers, tax code, addresses, payment terms, order history. A partner with orders is deactivated, never deleted.
+- **Partners:** customers and suppliers, tax code, addresses, payment terms, credit limit, order history. A partner with orders is deactivated, never deleted.
 - **Payment form:** the open debts of the customer, the amount spread over them by due date; each line can be changed.
-- **Partner detail of a customer:** also what is owed, when it is due and the prepayment left.
+- **Draft of a sales order:** also what the customer owes, and how far the order goes above the credit limit. A manager may let it through with a reason.
+- **Partner detail of a customer:** also the credit limit, what is owed, when it is due and the prepayment left.
 - **Users:** role, warehouses, lock. Nobody can lock or demote themselves.
 - **Search:** `Ctrl+K` or `⌘K` from any screen, over products, partners and documents; at most five of each kind, only what this user may open; `Enter` opens the first.
 - **Everywhere:** vi and en, light and dark.

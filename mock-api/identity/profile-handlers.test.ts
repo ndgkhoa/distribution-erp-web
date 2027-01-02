@@ -18,8 +18,8 @@ async function signIn(email: string): Promise<string> {
 
 describe('GET /v1/me', () => {
   it.each([
-    { email: 'admin@erp.example', permissionCount: 24, warehouses: ['HCM', 'HN'] },
-    { email: 'manager@erp.example', permissionCount: 17, warehouses: ['HCM', 'HN'] },
+    { email: 'admin@erp.example', permissionCount: 25, warehouses: ['HCM', 'HN'] },
+    { email: 'manager@erp.example', permissionCount: 18, warehouses: ['HCM', 'HN'] },
     { email: 'accountant@erp.example', permissionCount: 8, warehouses: ['HCM', 'HN'] },
     { email: 'buyer@erp.example', permissionCount: 6, warehouses: ['HCM', 'HN'] },
     { email: 'warehouse.hcm@erp.example', permissionCount: 8, warehouses: ['HCM'] },

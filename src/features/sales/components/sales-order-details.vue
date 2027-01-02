@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import CustomerCredit from '@/features/sales/components/customer-credit.vue'
 import OrderDeliveries from '@/features/sales/components/order-deliveries.vue'
 import SalesOrderActions from '@/features/sales/components/sales-order-actions.vue'
 import SalesOrderLines from '@/features/sales/components/sales-order-lines.vue'
@@ -48,7 +49,7 @@ const facts = computed(() => {
   <QueryState :is-loading="isPending" :error="error" @retry="refetch">
     <template v-if="order">
       <PageHeader :title="order.number">
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-start gap-2">
           <PrintButton v-slot="{ company }"><SalesOrderSheet :order="order" :company="company" /></PrintButton
           ><SalesOrderActions :order="order" /></div
       ></PageHeader>
@@ -61,6 +62,7 @@ const facts = computed(() => {
           </div>
         </dl>
       </section>
+      <CustomerCredit v-if="order.credit" :credit="order.credit" :total="order.total" />
       <SalesOrderLines :order="order" />
       <OrderDeliveries :order-id="order.id" />
       <DocumentHistory :entries="order.history" />

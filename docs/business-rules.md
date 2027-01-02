@@ -70,7 +70,7 @@ Progress is separate from status, as in ERPNext: `receipt_status` is `none`, `pa
 - **Decision:** confirming is refused with `insufficient_stock`, naming the short lines, when available stock does not cover the order. ERPNext can also reserve part of an order; v1 does not.
 - A discount above the limit in settings needs `sale.override`. **Decision:** a manager gives it by editing the draft; the salesperson may then keep it, not raise it.
 - **Decision:** the unit price is the sale price of the product on the day the line was written; the discount is the only way to sell for less, so the limit cannot be avoided. A line that stays on a draft keeps its price.
-- **Decision:** whoever may write an order may confirm it; there is no approval, because the discount limit and the stock already guard it.
+- Whoever may write an order may confirm it, within the [credit](#credit) of the customer. There is no other approval, because the discount limit and the stock already guard it.
 - The order copies the delivery address, so a later change of the customer does not move goods already promised.
 - Cancel only when nothing was delivered. Cancel and close release what is still reserved.
 - `delivery_status` is `none`, `partial` or `full`.
@@ -93,6 +93,18 @@ The owner agreed to these rules on 2027-01-02, after a look at [ERPNext](https:/
 - **Decision:** the debt of a delivery is its revenue plus VAT, computed per rate as on an order. The delivery that completes the order takes what is left of the order total, so the parts add up to it exactly.
 - Cancelling a delivery ends its debt. What was paid for it becomes a prepayment.
 - What is open is always computed from the deliveries and the payments, never stored, so it cannot drift.
+
+## Credit
+
+The owner agreed to these rules on 2027-01-02.
+
+- Confirming an order is refused when the customer has overdue debts, or when open debts + confirmed orders not delivered yet + this order − prepayments is above the credit limit. VAT is included everywhere.
+- No limit set means no limit; 0 means payment in advance. Overdue debts stop an order even without a limit.
+- Someone with `sale.override` may let the order through with a reason, which confirms it. The stock must still cover it.
+- Only someone with `partner.credit` changes the credit limit and the payment terms of a customer. Payment terms with a supplier stay with the buyer.
+- **Decision:** a customer created by anyone else starts with payment in advance, until a manager sets the terms.
+- **Decision:** a debt is overdue from the day after its due date. A prepayment does not make up for an overdue debt by itself: the accountant splits the payment again.
+- **Decision:** only confirming is checked. Goods promised on a confirmed order are still delivered when a debt becomes overdue later.
 
 ## Payment
 
@@ -195,7 +207,7 @@ Stock is kept in the base unit, as whole numbers. A product may have a purchase 
 
 - The tenth digit of a company or branch is a check digit: `10 − (Σ digit × weight mod 11)`, weights 31, 29, 23, 19, 17, 13, 7, 5, 3 ([python-stdnum](https://github.com/arthurdejong/python-stdnum/blob/master/stdnum/vn/mst.py)).
 - The forms follow Circular 90/2026/TT-BTC, in force from 01/07/2026. Only secondary sources were read ([MISA](https://asp.misa.vn/tt/kien-thuc/thong-tu-90-2026-tt-btc/)).
-- One billing address, up to 20 delivery addresses. Payment terms are days; 0 means payment at once.
+- One billing address, up to 20 delivery addresses. Payment terms are days; 0 means payment at once. Who sets them for a customer is under [credit](#credit).
 - A partner on an order is made inactive, never deleted. An inactive one cannot be chosen for new orders.
 
 ## Money and VAT
@@ -230,6 +242,7 @@ Payments in cash print on form 01-TT of the same circular. Only a secondary sour
 | `product.cost` | ✓ | ✓ | ✓ | ✓ | | |
 | `partner.supplier` | ✓ | ✓ | | ✓ | | |
 | `partner.customer` | ✓ | ✓ | ✓ | | | ✓ |
+| `partner.credit` | ✓ | ✓ | | | | |
 | `purchase.read` | ✓ | ✓ | | ✓ | ✓ | |
 | `purchase.create` | ✓ | ✓ | | ✓ | | |
 | `purchase.approve` | ✓ | ✓ | | | | |

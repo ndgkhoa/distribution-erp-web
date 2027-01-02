@@ -21,7 +21,8 @@ http:
         "email": null,
         "billing_address": "1 đường Mới",
         "delivery_addresses": [],
-        "payment_terms_days": 30
+        "payment_terms_days": 30,
+        "credit_limit": 0
       }
 
 runtime:

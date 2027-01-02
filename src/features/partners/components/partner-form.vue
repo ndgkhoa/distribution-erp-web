@@ -3,6 +3,7 @@ import { useForm } from '@tanstack/vue-form'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import CreditLimitField from '@/features/partners/components/credit-limit-field.vue'
 import DeliveryAddressFields from '@/features/partners/components/delivery-address-fields.vue'
 import { usePartnerRoles } from '@/features/partners/composables/use-partner-roles'
 import { toFormValues, toPartnerRequest, zPartnerForm } from '@/features/partners/schemas/partner-form-schema'
@@ -15,6 +16,7 @@ import FormSection from '@/shared/components/form-section.vue'
 import NumberField from '@/shared/components/number-field.vue'
 import SelectField from '@/shared/components/select-field.vue'
 import TextField from '@/shared/components/text-field.vue'
+import { useCurrentUser } from '@/shared/composables/use-current-user'
 import { useFieldError } from '@/shared/composables/use-field-error'
 import { useProblemMessage } from '@/shared/composables/use-problem-message'
 import { validateForm } from '@/shared/lib/validate-form'
@@ -25,6 +27,7 @@ const emit = defineEmits<{ save: [request: CreatePartnerRequest]; cancel: [] }>(
 const { t } = useI18n()
 const { toMessage } = useProblemMessage()
 const { toFieldError, toApiFieldError, hasFieldErrors } = useFieldError()
+const { can } = useCurrentUser()
 const { roleOptions } = usePartnerRoles()
 const form = useForm({
   defaultValues: toFormValues(props.partner),
@@ -36,6 +39,7 @@ const form = useForm({
 const { Field } = form
 const kind = form.useSelector(({ values }) => values.kind)
 const roles = form.useSelector(({ values }) => values.roles)
+const isTermsLocked = computed(() => roles.value.includes('customer') && !can('partner.credit'))
 const kinds = computed(() =>
   zPartnerKind.options.map((option) => ({ value: option, label: t(`partners.kinds.${option}`) })),
 )
@@ -131,16 +135,28 @@ function errorOf(name: string, errors: readonly unknown[]): string | undefined {
               @update:model-value="field.handleChange($event.map((role) => zPartnerRole.parse(role)))"
             />
           </Field>
-          <Field v-slot="{ field, state }" name="payment_terms_days">
-            <NumberField
-              :model-value="state.value"
-              :suffix="t('partners.days')"
-              :label="t('partners.paymentTerms')"
-              :hint="t('partners.paymentTermsHint')"
-              :error="errorOf('payment_terms_days', state.meta.errors)"
-              @update:model-value="field.handleChange"
-            />
-          </Field>
+          <p v-if="isTermsLocked" class="text-sm text-muted-foreground @lg:col-span-2">
+            {{ t(partner ? 'partners.termsLocked' : 'partners.firstTerms') }}
+          </p>
+          <template v-else>
+            <Field v-slot="{ field, state }" name="payment_terms_days">
+              <NumberField
+                :model-value="state.value"
+                :suffix="t('partners.days')"
+                :label="t('partners.paymentTerms')"
+                :hint="t('partners.paymentTermsHint')"
+                :error="errorOf('payment_terms_days', state.meta.errors)"
+                @update:model-value="field.handleChange"
+              />
+            </Field>
+            <Field v-if="roles.includes('customer')" v-slot="{ field, state }" name="credit_limit">
+              <CreditLimitField
+                :model-value="state.value"
+                :error="errorOf('credit_limit', state.meta.errors)"
+                @update:model-value="field.handleChange"
+              />
+            </Field>
+          </template>
         </FormSection>
       </div>
     </div>

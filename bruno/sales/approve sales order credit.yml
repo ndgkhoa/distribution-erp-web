@@ -1,0 +1,35 @@
+info:
+  name: approve sales order credit
+  type: http
+  seq: 21
+
+http:
+  method: POST
+  url: '{{baseUrl}}/v1/sales-orders/:id/approve-credit'
+  params:
+    - name: id
+      value: '{{creditOrderId}}'
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "version": 1,
+        "reason": "Pays on delivery"
+      }
+  auth:
+    type: bearer
+    token: '{{salesManagerToken}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("confirms with the reason of the manager", function() {
+          expect(res.status).to.equal(200);
+          expect(res.body.status).to.equal("confirmed");
+          expect(res.body.history.at(-1).reason).to.equal("Pays on delivery");
+        });
+
+settings:
+  encodeUrl: true

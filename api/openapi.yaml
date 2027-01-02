@@ -2413,7 +2413,37 @@ paths:
       tags: [sales]
       summary: Confirm the order and reserve the goods
       description: |-
-        Needs `sale.create`. Refused when a line asks for more than is available in the warehouse; `details.product_ids` names the short lines.
+        Needs `sale.create`. Refused when a line asks for more than is available in the warehouse; `details.product_ids` names the short lines. Refused as well when the customer has overdue debts, or would owe more than the credit limit.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), customer_inactive (422), product_stopped (422), vat_rate_missing (422), insufficient_stock (422), debts_overdue (422), credit_limit_exceeded (422).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepRequest'
+      responses:
+        '200':
+          description: The changed order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesOrder'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/sales-orders/{id}/approve-credit:
+    post:
+      operationId: approveSalesOrderCredit
+      tags: [sales]
+      summary: Confirm the order in spite of overdue debts or the credit limit
+      description: |-
+        Needs `sale.override`. Everything else is checked as on confirming. The reason stays in the history of the order.
 
         Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409), order_has_no_lines (422), customer_inactive (422), product_stopped (422), vat_rate_missing (422), insufficient_stock (422).
       parameters:
@@ -2427,7 +2457,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DocumentStepRequest'
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
       responses:
         '200':
           description: The changed order.
@@ -3678,6 +3708,7 @@ components:
           billing_address,
           delivery_addresses,
           payment_terms_days,
+          credit_limit,
           status,
           is_editable,
         ]
@@ -3706,6 +3737,9 @@ components:
             $ref: '#/components/schemas/DeliveryAddress'
         payment_terms_days:
           type: integer
+        credit_limit:
+          type: [integer, 'null']
+          description: The most a customer may owe; null means no limit.
         status:
           $ref: '#/components/schemas/PartnerStatus'
         is_editable:
@@ -3913,6 +3947,7 @@ components:
           return_rejected,
           destroy_rejected,
           confirm,
+          approve_credit,
           deliver,
           undo_delivery,
           reallocate,
@@ -5165,7 +5200,29 @@ components:
       enum: [none, partial, full]
     SalesOrderAction:
       type: string
-      enum: [edit, confirm, deliver, close, cancel]
+      enum: [edit, confirm, approve_credit, deliver, close, cancel]
+    OrderCredit:
+      type: object
+      description: What the customer owes and may still owe. Only on a draft, for someone with `receivable.read`.
+      required: [limit, owed, overdue, undelivered, prepaid, excess]
+      properties:
+        limit:
+          type: [integer, 'null']
+          description: null means no limit.
+        owed:
+          type: integer
+          description: The open debts.
+        overdue:
+          type: integer
+          description: The part of the open debts that is past its due date.
+        undelivered:
+          type: integer
+          description: What confirmed orders still have to deliver, VAT included.
+        prepaid:
+          type: integer
+        excess:
+          type: integer
+          description: How far this order goes above the limit; 0 when it fits.
     SalesOrderAllowedAction:
       type: object
       required: [action, allowed]
@@ -5418,6 +5475,8 @@ components:
             $ref: '#/components/schemas/SalesOrderLine'
         totals:
           $ref: '#/components/schemas/OrderTotals'
+        credit:
+          $ref: '#/components/schemas/OrderCredit'
         history:
           type: array
           items:
@@ -5655,7 +5714,18 @@ components:
     CreatePartnerRequest:
       type: object
       required:
-        [name, kind, roles, tax_code, phone, email, billing_address, delivery_addresses, payment_terms_days]
+        [
+          name,
+          kind,
+          roles,
+          tax_code,
+          phone,
+          email,
+          billing_address,
+          delivery_addresses,
+          payment_terms_days,
+          credit_limit,
+        ]
       properties:
         name:
           type: string
@@ -5694,9 +5764,14 @@ components:
             $ref: '#/components/schemas/DeliveryAddress'
         payment_terms_days:
           type: integer
-          description: Days from the invoice until payment is due; 0 means at once.
+          description: Days from the invoice until payment is due; 0 means at once. For a customer it needs `partner.credit`; without it a new customer starts at 0.
           minimum: 0
           maximum: 365
+        credit_limit:
+          type: [integer, 'null']
+          description: The most a customer may owe; 0 means payment in advance, null means no limit. It needs `partner.credit`; without it a new customer starts at 0. Always null for a partner that is no customer.
+          minimum: 0
+          maximum: 1000000000000
     UpdatePartnerRequest:
       type: object
       properties:
@@ -5737,9 +5812,14 @@ components:
             $ref: '#/components/schemas/DeliveryAddress'
         payment_terms_days:
           type: integer
-          description: Days from the invoice until payment is due; 0 means at once.
+          description: Days from the invoice until payment is due; 0 means at once. For a customer it needs `partner.credit`; without it a new customer starts at 0.
           minimum: 0
           maximum: 365
+        credit_limit:
+          type: [integer, 'null']
+          description: The most a customer may owe; 0 means payment in advance, null means no limit. It needs `partner.credit`; without it a new customer starts at 0. Always null for a partner that is no customer.
+          minimum: 0
+          maximum: 1000000000000
         status:
           $ref: '#/components/schemas/PartnerStatus'
     Permission:
@@ -5751,6 +5831,7 @@ components:
         - product.cost
         - partner.supplier
         - partner.customer
+        - partner.credit
         - purchase.read
         - purchase.create
         - purchase.approve

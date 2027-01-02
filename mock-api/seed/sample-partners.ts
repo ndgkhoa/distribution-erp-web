@@ -14,6 +14,7 @@ const zSamplePartner = z.object({
   billingAddress: z.string(),
   deliveryAddresses: z.array(zDeliveryAddress),
   paymentTermsDays: z.int(),
+  creditLimit: z.int().nullable(),
   isActive: z.boolean(),
 })
 

@@ -14,5 +14,10 @@ export const PARTNER_COLUMNS: readonly CsvColumn<Partner>[] = [
   { header: 'Email', read: ({ email }) => email },
   { header: 'Địa chỉ xuất hóa đơn', read: ({ billing_address }) => billing_address },
   { header: 'Hạn thanh toán (ngày)', read: ({ payment_terms_days }) => payment_terms_days },
+  {
+    header: 'Hạn mức nợ',
+    read: ({ roles, credit_limit }) =>
+      roles.includes('customer') ? (credit_limit ?? 'Không giới hạn') : null,
+  },
   { header: 'Trạng thái', read: ({ status }) => STATUSES[status] },
 ]

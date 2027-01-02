@@ -350,6 +350,10 @@ export type Partner = {
     billing_address: string;
     delivery_addresses: Array<DeliveryAddress>;
     payment_terms_days: number;
+    /**
+     * The most a customer may owe; null means no limit.
+     */
+    credit_limit: number | null;
     status: PartnerStatus;
     /**
      * Whether the signed-in user has the permission of every role of the partner.
@@ -491,7 +495,7 @@ export type DocumentHistoryChange = {
     to: string | null;
 };
 
-export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'take_back' | 'post' | 'return_rejected' | 'destroy_rejected' | 'confirm' | 'deliver' | 'undo_delivery' | 'reallocate' | 'use_credit' | 'release_credit' | 'close' | 'auto_approve' | 'cancel';
+export type DocumentAction = 'create' | 'open' | 'enter' | 'edit' | 'submit' | 'approve' | 'reject' | 'dispatch' | 'receive' | 'take_back' | 'post' | 'return_rejected' | 'destroy_rejected' | 'confirm' | 'approve_credit' | 'deliver' | 'undo_delivery' | 'reallocate' | 'use_credit' | 'release_credit' | 'close' | 'auto_approve' | 'cancel';
 
 export type DocumentHistoryEntry = {
     id: string;
@@ -1229,7 +1233,34 @@ export type SalesOrderStatus = 'draft' | 'confirmed' | 'completed' | 'closed' | 
  */
 export type DeliveryProgress = 'none' | 'partial' | 'full';
 
-export type SalesOrderAction = 'edit' | 'confirm' | 'deliver' | 'close' | 'cancel';
+export type SalesOrderAction = 'edit' | 'confirm' | 'approve_credit' | 'deliver' | 'close' | 'cancel';
+
+/**
+ * What the customer owes and may still owe. Only on a draft, for someone with `receivable.read`.
+ */
+export type OrderCredit = {
+    /**
+     * null means no limit.
+     */
+    limit: number | null;
+    /**
+     * The open debts.
+     */
+    owed: number;
+    /**
+     * The part of the open debts that is past its due date.
+     */
+    overdue: number;
+    /**
+     * What confirmed orders still have to deliver, VAT included.
+     */
+    undelivered: number;
+    prepaid: number;
+    /**
+     * How far this order goes above the limit; 0 when it fits.
+     */
+    excess: number;
+};
 
 export type SalesOrderAllowedAction = {
     action: SalesOrderAction;
@@ -1362,6 +1393,7 @@ export type SalesOrder = {
     note: string | null;
     lines: Array<SalesOrderLine>;
     totals: OrderTotals;
+    credit?: OrderCredit;
     history: Array<DocumentHistoryEntry>;
     /**
      * What this user may do now. The screen shows these and decides nothing itself.
@@ -1497,9 +1529,13 @@ export type CreatePartnerRequest = {
     billing_address: string;
     delivery_addresses: Array<DeliveryAddress>;
     /**
-     * Days from the invoice until payment is due; 0 means at once.
+     * Days from the invoice until payment is due; 0 means at once. For a customer it needs `partner.credit`; without it a new customer starts at 0.
      */
     payment_terms_days: number;
+    /**
+     * The most a customer may owe; 0 means payment in advance, null means no limit. It needs `partner.credit`; without it a new customer starts at 0. Always null for a partner that is no customer.
+     */
+    credit_limit: number | null;
 };
 
 export type UpdatePartnerRequest = {
@@ -1515,13 +1551,17 @@ export type UpdatePartnerRequest = {
     billing_address?: string;
     delivery_addresses?: Array<DeliveryAddress>;
     /**
-     * Days from the invoice until payment is due; 0 means at once.
+     * Days from the invoice until payment is due; 0 means at once. For a customer it needs `partner.credit`; without it a new customer starts at 0.
      */
     payment_terms_days?: number;
+    /**
+     * The most a customer may owe; 0 means payment in advance, null means no limit. It needs `partner.credit`; without it a new customer starts at 0. Always null for a partner that is no customer.
+     */
+    credit_limit?: number | null;
     status?: PartnerStatus;
 };
 
-export type Permission = 'dashboard.finance' | 'product.read' | 'product.write' | 'product.cost' | 'partner.supplier' | 'partner.customer' | 'purchase.read' | 'purchase.create' | 'purchase.approve' | 'sale.read' | 'sale.create' | 'sale.override' | 'receivable.read' | 'payment.read' | 'payment.record' | 'payment.cancel' | 'stock.read' | 'stock.receive' | 'stock.ship' | 'stock.transfer' | 'stock.count' | 'stock.count.approve' | 'user.manage' | 'settings.manage';
+export type Permission = 'dashboard.finance' | 'product.read' | 'product.write' | 'product.cost' | 'partner.supplier' | 'partner.customer' | 'partner.credit' | 'purchase.read' | 'purchase.create' | 'purchase.approve' | 'sale.read' | 'sale.create' | 'sale.override' | 'receivable.read' | 'payment.read' | 'payment.record' | 'payment.cancel' | 'stock.read' | 'stock.receive' | 'stock.ship' | 'stock.transfer' | 'stock.count' | 'stock.count.approve' | 'user.manage' | 'settings.manage';
 
 export type Page = number;
 
@@ -4020,6 +4060,33 @@ export type ConfirmSalesOrderResponses = {
 };
 
 export type ConfirmSalesOrderResponse = ConfirmSalesOrderResponses[keyof ConfirmSalesOrderResponses];
+
+export type ApproveSalesOrderCreditData = {
+    body: DocumentStepWithReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/sales-orders/{id}/approve-credit';
+};
+
+export type ApproveSalesOrderCreditErrors = {
+    /**
+     * An RFC 9457 problem.
+     */
+    default: Problem;
+};
+
+export type ApproveSalesOrderCreditError = ApproveSalesOrderCreditErrors[keyof ApproveSalesOrderCreditErrors];
+
+export type ApproveSalesOrderCreditResponses = {
+    /**
+     * The changed order.
+     */
+    200: SalesOrder;
+};
+
+export type ApproveSalesOrderCreditResponse = ApproveSalesOrderCreditResponses[keyof ApproveSalesOrderCreditResponses];
 
 export type CancelSalesOrderData = {
     body: DocumentStepWithReasonRequest;

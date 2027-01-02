@@ -7,6 +7,7 @@ import {
   listStockQueryKey,
 } from '@/shared/api/generated/@tanstack/vue-query.gen'
 import {
+  approveSalesOrderCredit,
   cancelSalesOrder,
   closeSalesOrder,
   confirmSalesOrder,
@@ -27,6 +28,7 @@ type OrderMutation<Request> = UseMutationReturnType<SalesOrder, Error, Request, 
 const REASONED_STEPS = {
   close: closeSalesOrder,
   cancel: cancelSalesOrder,
+  approve_credit: approveSalesOrderCredit,
 } as const
 
 export type ReasonedStep = keyof typeof REASONED_STEPS
@@ -76,16 +78,22 @@ export function useSalesOrderSteps(id: string): SalesOrderSteps {
   const queryClient = useQueryClient()
   const onSuccess = useRefresh()
   const path = { id }
+
+  function refreshOrder(): Promise<void> {
+    return queryClient.invalidateQueries({ queryKey: getSalesOrderQueryKey({ path }) })
+  }
+
   const confirmation = useMutation({
     mutationFn: async (body: DocumentStepRequest) =>
       (await confirmSalesOrder({ path, body, throwOnError: true })).data,
     onSuccess,
-    onError: () => queryClient.invalidateQueries({ queryKey: getSalesOrderQueryKey({ path }) }),
+    onError: refreshOrder,
   })
   const reasonedStep = useMutation({
     mutationFn: async ({ step, ...body }: DocumentStepWithReasonRequest & { readonly step: ReasonedStep }) =>
       (await REASONED_STEPS[step]({ path, body, throwOnError: true })).data,
     onSuccess,
+    onError: refreshOrder,
   })
 
   return { confirmation, reasonedStep }

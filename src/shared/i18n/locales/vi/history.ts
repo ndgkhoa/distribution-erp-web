@@ -37,6 +37,7 @@ export const history = {
     dispatch: 'Xuất đi',
     receive: 'Nhận hàng',
     confirm: 'Xác nhận đơn',
+    approve_credit: 'Duyệt cho nợ và xác nhận đơn',
     deliver: 'Giao hàng',
     undo_delivery: 'Hủy giao hàng',
     reallocate: 'Chia lại tiền',

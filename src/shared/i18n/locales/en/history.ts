@@ -39,6 +39,7 @@ export const history: Messages['history'] = {
     dispatch: 'Sent',
     receive: 'Received',
     confirm: 'Confirmed',
+    approve_credit: 'Debt allowed, order confirmed',
     deliver: 'Goods delivered',
     undo_delivery: 'Delivery cancelled',
     reallocate: 'Split again',

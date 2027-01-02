@@ -13,7 +13,7 @@ import { Button } from '@/shared/ui/button'
 
 const props = defineProps<{ order: SalesOrder }>()
 
-const REASONED_STEPS: readonly ReasonedStep[] = ['cancel', 'close']
+const REASONED_STEPS: readonly ReasonedStep[] = ['cancel', 'close', 'approve_credit']
 
 const { t } = useI18n()
 const { toMessage } = useProblemMessage()

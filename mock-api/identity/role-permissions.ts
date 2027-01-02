@@ -9,6 +9,7 @@ const MANAGER = [
   'product.cost',
   'partner.supplier',
   'partner.customer',
+  'partner.credit',
   'purchase.read',
   'purchase.create',
   'purchase.approve',

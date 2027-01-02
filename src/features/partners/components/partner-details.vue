@@ -11,6 +11,7 @@ import type { Partner } from '@/shared/api/generated/types.gen'
 import PageHeader from '@/shared/components/page-header.vue'
 import QueryState from '@/shared/components/query-state.vue'
 import StatusBadge from '@/shared/components/status-badge.vue'
+import { useMoney } from '@/shared/composables/use-money'
 import { Button } from '@/shared/ui/button'
 
 const props = defineProps<{ partnerId: string }>()
@@ -19,10 +20,12 @@ defineSlots<{ default?: (scope: { partner: Partner }) => unknown }>()
 const { t } = useI18n()
 const router = useRouter()
 const { formatPaymentTerms } = usePaymentTerms()
+const { formatMoney } = useMoney()
 const { data: partner, isPending, error, refetch } = usePartner(props.partnerId)
 const facts = computed(() => {
   if (!partner.value) return []
-  const { kind, roles, tax_code, phone, email, billing_address, payment_terms_days } = partner.value
+  const { kind, roles, tax_code, phone, email, billing_address, payment_terms_days, credit_limit } =
+    partner.value
   return [
     { label: t('partners.kind'), text: t(`partners.kinds.${kind}`) },
     { label: t('partners.role'), text: roles.map((role) => t(`partners.roles.${role}`)).join(', ') },
@@ -31,6 +34,14 @@ const facts = computed(() => {
     { label: t('partners.email'), text: email ?? t('partners.none') },
     { label: t('partners.billingAddress'), text: billing_address },
     { label: t('partners.paymentTerms'), text: formatPaymentTerms(payment_terms_days) },
+    ...(roles.includes('customer')
+      ? [
+          {
+            label: t('partners.creditLimit'),
+            text: credit_limit === null ? t('partners.unlimited') : formatMoney(credit_limit),
+          },
+        ]
+      : []),
   ]
 })
 </script>

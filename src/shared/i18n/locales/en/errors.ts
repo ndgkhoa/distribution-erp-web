@@ -27,6 +27,9 @@ export const problems: Messages['problems'] = {
   stock_reserved:
     'These goods are reserved for a confirmed sales order. Take fewer, or close or cancel it first.',
   customer_inactive: 'The customer is no longer active. Choose another one.',
+  debts_overdue: 'The customer has overdue debts. Collect them first, or let a manager allow the debt.',
+  credit_limit_exceeded:
+    'The order goes above the credit limit. Collect some debts, or let a manager allow it.',
   already_delivered: 'Goods were delivered, so it cannot be cancelled. Close it to stop delivering the rest.',
   warehouse_has_open_documents: 'The warehouse still has open documents.',
   other_warehouse_must_act: 'The other warehouse does this step.',

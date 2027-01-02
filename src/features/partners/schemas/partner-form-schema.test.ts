@@ -23,6 +23,12 @@ describe('partner form', () => {
     expect(toPartnerRequest({ ...customer, roles: ['supplier'] }).delivery_addresses).toEqual([])
   })
 
+  it('keeps a credit limit for a customer only', () => {
+    expect(toPartnerRequest(VALID).credit_limit).toBe(0)
+    expect(toPartnerRequest({ ...VALID, credit_limit: null }).credit_limit).toBeNull()
+    expect(toPartnerRequest({ ...VALID, roles: ['supplier'] }).credit_limit).toBeNull()
+  })
+
   it.each([
     { changes: { kind: 'company' }, field: 'tax_code', message: 'required' },
     { changes: { tax_code: '123' }, field: 'tax_code', message: 'tax_code_invalid' },

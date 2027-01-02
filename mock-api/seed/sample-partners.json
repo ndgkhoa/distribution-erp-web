@@ -9,6 +9,7 @@
     "billingAddress": "12 đường Số 3, KCN Sông Lam, Đồng Nai",
     "deliveryAddresses": [],
     "paymentTermsDays": 30,
+    "creditLimit": null,
     "isActive": true
   },
   {
@@ -21,6 +22,7 @@
     "billingAddress": "45 đường Số 7, KCN Bình Minh, Bình Dương",
     "deliveryAddresses": [],
     "paymentTermsDays": 45,
+    "creditLimit": null,
     "isActive": true
   },
   {
@@ -33,6 +35,7 @@
     "billingAddress": "8 quốc lộ 20, Lâm Đồng",
     "deliveryAddresses": [],
     "paymentTermsDays": 30,
+    "creditLimit": null,
     "isActive": true
   },
   {
@@ -45,6 +48,7 @@
     "billingAddress": "101 đường Biển, Phú Quốc, An Giang",
     "deliveryAddresses": [],
     "paymentTermsDays": 15,
+    "creditLimit": null,
     "isActive": true
   },
   {
@@ -57,6 +61,7 @@
     "billingAddress": "27 đường Số 1, KCN Tân Hòa, Long An",
     "deliveryAddresses": [],
     "paymentTermsDays": 30,
+    "creditLimit": null,
     "isActive": true
   },
   {
@@ -69,6 +74,7 @@
     "billingAddress": "66 đường Hoa Sữa, Hưng Yên",
     "deliveryAddresses": [],
     "paymentTermsDays": 30,
+    "creditLimit": null,
     "isActive": true
   },
   {
@@ -81,6 +87,7 @@
     "billingAddress": "19 đường Số 5, KCN Phước An, Bình Dương",
     "deliveryAddresses": [],
     "paymentTermsDays": 0,
+    "creditLimit": null,
     "isActive": false
   },
   {
@@ -102,6 +109,7 @@
       }
     ],
     "paymentTermsDays": 45,
+    "creditLimit": null,
     "isActive": true
   },
   {
@@ -119,6 +127,7 @@
       }
     ],
     "paymentTermsDays": 45,
+    "creditLimit": 300000000,
     "isActive": true
   },
   {
@@ -136,6 +145,7 @@
       }
     ],
     "paymentTermsDays": 30,
+    "creditLimit": 200000000,
     "isActive": true
   },
   {
@@ -148,6 +158,7 @@
     "billingAddress": "53 đường Bờ Sông, Cần Thơ",
     "deliveryAddresses": [],
     "paymentTermsDays": 15,
+    "creditLimit": 100000000,
     "isActive": true
   },
   {
@@ -160,6 +171,7 @@
     "billingAddress": "1 đường Bãi Trước, Nha Trang, Khánh Hòa",
     "deliveryAddresses": [],
     "paymentTermsDays": 30,
+    "creditLimit": 200000000,
     "isActive": true
   },
   {
@@ -172,6 +184,7 @@
     "billingAddress": "88 đường Công Nhân, Bình Dương",
     "deliveryAddresses": [],
     "paymentTermsDays": 30,
+    "creditLimit": 150000000,
     "isActive": true
   },
   {
@@ -189,6 +202,7 @@
       }
     ],
     "paymentTermsDays": 30,
+    "creditLimit": 300000000,
     "isActive": true
   },
   {
@@ -201,6 +215,7 @@
     "billingAddress": "77 đường Cảng Mới, Hải Phòng",
     "deliveryAddresses": [],
     "paymentTermsDays": 45,
+    "creditLimit": 300000000,
     "isActive": true
   },
   {
@@ -213,6 +228,7 @@
     "billingAddress": "4 đường Hàng Cây, Thành phố Hồ Chí Minh",
     "deliveryAddresses": [],
     "paymentTermsDays": 30,
+    "creditLimit": 50000000,
     "isActive": true
   },
   {
@@ -225,6 +241,7 @@
     "billingAddress": "36 đường Đồi Thông, Đà Lạt, Lâm Đồng",
     "deliveryAddresses": [],
     "paymentTermsDays": 7,
+    "creditLimit": 30000000,
     "isActive": false
   },
   {
@@ -237,6 +254,7 @@
     "billingAddress": "15 hẻm 4 đường Chợ Cũ, Thành phố Hồ Chí Minh",
     "deliveryAddresses": [],
     "paymentTermsDays": 0,
+    "creditLimit": 30000000,
     "isActive": true
   },
   {
@@ -249,6 +267,7 @@
     "billingAddress": "28 đường Làng Hoa, Hà Nội",
     "deliveryAddresses": [],
     "paymentTermsDays": 0,
+    "creditLimit": 30000000,
     "isActive": true
   },
   {
@@ -261,6 +280,7 @@
     "billingAddress": "162 đường Đầm Sen, Thành phố Hồ Chí Minh",
     "deliveryAddresses": [],
     "paymentTermsDays": 7,
+    "creditLimit": 50000000,
     "isActive": true
   },
   {
@@ -273,6 +293,7 @@
     "billingAddress": "7 đường Đồng Khởi Nghĩa, Vĩnh Long",
     "deliveryAddresses": [],
     "paymentTermsDays": 0,
+    "creditLimit": 30000000,
     "isActive": true
   },
   {
@@ -285,6 +306,7 @@
     "billingAddress": "90 đường Sinh Viên, Thủ Đức, Thành phố Hồ Chí Minh",
     "deliveryAddresses": [],
     "paymentTermsDays": 7,
+    "creditLimit": 30000000,
     "isActive": true
   },
   {
@@ -297,6 +319,7 @@
     "billingAddress": "2 đường Bến Đò, An Giang",
     "deliveryAddresses": [],
     "paymentTermsDays": 0,
+    "creditLimit": 0,
     "isActive": true
   }
 ]

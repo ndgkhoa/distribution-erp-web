@@ -15,6 +15,7 @@ import {
   canSeePartner,
   requireAnyPartnerPermission,
   requireChangeOfPartner,
+  requireChangeOfTerms,
 } from '#mock-api/partners/partner-access.ts'
 import type { PartnerRecord } from '#mock-api/partners/partner-record.ts'
 import type { PartnerQuery } from '#mock-api/partners/partner-search.ts'
@@ -48,6 +49,8 @@ export class PartnerService {
 
   async create(actor: Actor, request: CreatePartnerRequest): Promise<Partner> {
     const partner = applyRequest({ id: crypto.randomUUID(), isActive: true }, request)
+    requireChangeOfPartner(actor, partner)
+    requireChangeOfTerms(actor, undefined, partner)
     return this.database.transact(() => this.save(actor, partner))
   }
 
@@ -57,7 +60,10 @@ export class PartnerService {
       requireChangeOfPartner(actor, partner)
       const { status, ...fields } = changes
       const isActive = status ? status === 'active' : partner.isActive
-      return this.save(actor, applyRequest({ id, isActive }, { ...toRequest(partner), ...fields }))
+      const changed = applyRequest({ id, isActive }, { ...toRequest(partner), ...fields })
+      requireChangeOfPartner(actor, changed)
+      requireChangeOfTerms(actor, partner, changed)
+      return this.save(actor, changed)
     })
   }
 
@@ -77,7 +83,6 @@ export class PartnerService {
   }
 
   private async save(actor: Actor, partner: PartnerRecord): Promise<Partner> {
-    requireChangeOfPartner(actor, partner)
     const code = findTaxCodeProblem(partner, await this.database.partners.toArray())
     if (code) throw new ValidationError([{ field: 'tax_code', code }])
 
@@ -114,6 +119,7 @@ function applyRequest(
       address: address.trim(),
     })),
     paymentTermsDays: request.payment_terms_days,
+    creditLimit: request.roles.includes('customer') ? request.credit_limit : null,
   }
 }
 
@@ -128,6 +134,7 @@ function toRequest(partner: PartnerRecord): CreatePartnerRequest {
     billing_address: partner.billingAddress,
     delivery_addresses: [...partner.deliveryAddresses],
     payment_terms_days: partner.paymentTermsDays,
+    credit_limit: partner.creditLimit,
   }
 }
 
