@@ -8,17 +8,14 @@ import { useStockTransfer } from '@/features/inventory/composables/use-stock-tra
 import { useStockTransferChanges } from '@/features/inventory/composables/use-stock-transfer-changes'
 import type { StockTransferRequest } from '@/shared/api/generated/types.gen'
 import QueryState from '@/shared/components/query-state.vue'
+import { useFirstLoaded } from '@/shared/composables/use-first-loaded'
 
 const props = defineProps<{ transferId: string }>()
 
 const { t } = useI18n()
 const router = useRouter()
-const {
-  data: transfer,
-  isPending: isLoading,
-  error: transferError,
-  refetch,
-} = useStockTransfer(props.transferId)
+const { data, isFetching, error: transferError, refetch } = useStockTransfer(props.transferId)
+const transfer = useFirstLoaded({ data, isFetching })
 const {
   update: { mutateAsync: updateTransfer, isPending, error },
 } = useStockTransferChanges(props.transferId)
@@ -36,7 +33,7 @@ async function showTransfer(): Promise<void> {
 </script>
 
 <template>
-  <QueryState :is-loading="isLoading" :error="transferError" @retry="refetch">
+  <QueryState :is-loading="!transfer && !transferError" :error="transferError" @retry="refetch">
     <StockTransferForm
       v-if="transfer"
       :transfer="transfer"
