@@ -1,7 +1,7 @@
 info:
   name: cancel goods receipt
   type: http
-  seq: 14
+  seq: 16
 
 http:
   method: POST
@@ -14,7 +14,7 @@ http:
     type: json
     data: |-
       {
-        "version": 3,
+        "version": 4,
         "reason": "Wrong order"
       }
   auth:

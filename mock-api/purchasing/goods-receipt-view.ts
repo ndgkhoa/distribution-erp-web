@@ -64,7 +64,7 @@ export class GoodsReceiptView {
   }
 
   toDetails(receipt: GoodsReceipt, history: readonly HistoryRecord[]): GoodsReceiptResponse {
-    const { version, note, lines, orderId } = receipt.toProps()
+    const { version, note, rejectedOutcome, lines, orderId } = receipt.toProps()
     const { products, names, orders } = this.lookups
     const orderLines = new Map(orders.get(orderId)?.lines.map((line) => [line.productId, line]))
     const seesCost = this.actor.can('product.cost')
@@ -72,6 +72,7 @@ export class GoodsReceiptView {
       ...this.toSummary(receipt),
       version,
       note,
+      rejected_outcome: rejectedOutcome,
       lines: lines.flatMap(({ productId, acceptedQty, rejectedQty, value }) => {
         const product = products.get(productId)
         const orderLine = orderLines.get(productId)

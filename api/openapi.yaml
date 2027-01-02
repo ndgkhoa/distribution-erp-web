@@ -2187,6 +2187,66 @@ paths:
                 $ref: '#/components/schemas/GoodsReceipt'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/goods-receipts/{id}/return-rejected:
+    post:
+      operationId: returnRejectedGoods
+      tags: [purchasing]
+      summary: Return the rejected goods to the supplier
+      description: |-
+        Needs `stock.receive`. All rejected goods of a posted receipt leave the quarantine location, once.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The receipt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReceipt'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/goods-receipts/{id}/destroy-rejected:
+    post:
+      operationId: destroyRejectedGoods
+      tags: [purchasing]
+      summary: Destroy the rejected goods
+      description: |-
+        Needs `purchase.approve`. All rejected goods of a posted receipt leave the quarantine location, once.
+
+        Error codes: validation_failed (400), forbidden (403), not_found (404), version_conflict (409), invalid_state (409).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentStepWithReasonRequest'
+      responses:
+        '200':
+          description: The receipt.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReceipt'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/sales-orders:
     get:
       operationId: listSalesOrders
@@ -3619,6 +3679,8 @@ components:
           receive,
           take_back,
           post,
+          return_rejected,
+          destroy_rejected,
           confirm,
           deliver,
           undo_delivery,
@@ -4901,7 +4963,10 @@ components:
       enum: [draft, posted, cancelled]
     GoodsReceiptAction:
       type: string
-      enum: [edit, post, cancel]
+      enum: [edit, post, return_rejected, destroy_rejected, cancel]
+    RejectedOutcome:
+      type: string
+      enum: [returned, destroyed]
     GoodsReceiptAllowedAction:
       type: object
       required: [action, allowed]
@@ -5045,6 +5110,7 @@ components:
           line_count,
           version,
           note,
+          rejected_outcome,
           lines,
           history,
           allowed_actions,
@@ -5079,6 +5145,11 @@ components:
           type: integer
         note:
           type: [string, 'null']
+        rejected_outcome:
+          description: Where the rejected goods went. Null while they are in quarantine, or when there are none.
+          oneOf:
+            - $ref: '#/components/schemas/RejectedOutcome'
+            - type: 'null'
         lines:
           type: array
           items:

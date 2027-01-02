@@ -1,6 +1,6 @@
 # Phase 10: Rules closer to practice
 
-**Status:** In progress (5/6)
+**Status:** Done (6/6)
 
 **Screens:** stock counts, purchase and sales orders, deliveries, dashboard, goods in quarantine
 
@@ -24,4 +24,4 @@ Receivables and credit limits first; then batches and expiry dates, partial cust
 - [x] An order takes the VAT rate of the day it is submitted or confirmed, and no stopped product
 - [x] The history of each document shows every field that changed
 - [x] Cancelling a delivery leaves the revenue of earlier periods as it was
-- [ ] Rejected goods can leave quarantine, so its warehouse can be taken out of use
+- [x] Rejected goods can leave quarantine, so its warehouse can be taken out of use

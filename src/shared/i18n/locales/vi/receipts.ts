@@ -31,9 +31,27 @@ export const receipts = {
   post: 'Ghi sổ',
   postTitle: 'Ghi sổ {number}?',
   postEffect: 'Hàng đạt được cộng vào {warehouse}. Sau khi ghi sổ, phiếu không sửa được nữa.',
-  cancel: 'Hủy phiếu',
-  cancelTitle: 'Hủy {number}?',
-  cancelEffect: 'Phiếu giữ nguyên số và không làm thay đổi tồn kho.',
-  cancelPostedEffect: 'Hàng của phiếu được trừ khỏi kho và đơn mua chờ nhận lại số đó.',
-  done: { post: 'Đã ghi sổ {number}', cancel: 'Đã hủy {number}' },
+  steps: {
+    cancel: 'Hủy phiếu',
+    return_rejected: 'Trả hàng lỗi',
+    destroy_rejected: 'Xuất hủy hàng lỗi',
+  },
+  stepTitles: {
+    cancel: 'Hủy {number}?',
+    return_rejected: 'Trả hàng lỗi của {number} cho nhà cung cấp?',
+    destroy_rejected: 'Xuất hủy hàng lỗi của {number}?',
+  },
+  cancelDraftEffect: 'Phiếu giữ nguyên số và không làm thay đổi tồn kho.',
+  stepEffects: {
+    cancel: 'Hàng của phiếu được trừ khỏi kho và đơn mua chờ nhận lại số đó.',
+    return_rejected: 'Toàn bộ hàng lỗi của phiếu rời khu hàng lỗi. Đơn mua vẫn chờ hàng giao bù.',
+    destroy_rejected: 'Toàn bộ hàng lỗi của phiếu rời khu hàng lỗi. Đơn mua vẫn chờ hàng giao bù.',
+  },
+  outcomes: { returned: 'Đã trả nhà cung cấp', destroyed: 'Đã xuất hủy' },
+  done: {
+    post: 'Đã ghi sổ {number}',
+    cancel: 'Đã hủy {number}',
+    return_rejected: 'Đã trả hàng lỗi của {number}',
+    destroy_rejected: 'Đã xuất hủy hàng lỗi của {number}',
+  },
 }

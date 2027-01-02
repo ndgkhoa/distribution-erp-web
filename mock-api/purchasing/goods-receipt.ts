@@ -3,7 +3,7 @@ import type { Transitions } from '#kernel/state-machine.ts'
 import { assertTransition } from '#kernel/state-machine.ts'
 import { compareFields, compareLines } from '#mock-api/documents/document-changes.ts'
 import type { HistoryChange } from '#mock-api/documents/document-history.ts'
-import type { GoodsReceiptStatus } from '#mock-api/generated/types.gen.ts'
+import type { GoodsReceiptStatus, RejectedOutcome } from '#mock-api/generated/types.gen.ts'
 import type { StockChange } from '#mock-api/inventory/stock-ledger.ts'
 
 interface CountedLine {
@@ -37,6 +37,7 @@ export interface GoodsReceiptProps extends GoodsReceiptOrigin, Omit<GoodsReceipt
   readonly version: number
   readonly status: GoodsReceiptStatus
   readonly postedAt: string | null
+  readonly rejectedOutcome: RejectedOutcome | null
   readonly lines: readonly GoodsReceiptLine[]
 }
 
@@ -61,6 +62,7 @@ export class GoodsReceipt {
       version: 1,
       status: 'draft',
       postedAt: null,
+      rejectedOutcome: null,
     })
   }
 
@@ -72,6 +74,11 @@ export class GoodsReceipt {
     return this.props.lines
       .filter(({ acceptedQty }) => acceptedQty > 0)
       .map(({ productId, acceptedQty }) => ({ productId, quantity: acceptedQty }))
+  }
+
+  get holdsRejected(): boolean {
+    const { status, rejectedOutcome, lines } = this.props
+    return status === 'posted' && rejectedOutcome === null && lines.some(({ rejectedQty }) => rejectedQty > 0)
   }
 
   edit(content: GoodsReceiptContent): HistoryChange[] {
@@ -105,6 +112,20 @@ export class GoodsReceipt {
           ]
         : []),
     ])
+  }
+
+  removeRejected(rejectedOutcome: RejectedOutcome): StockChange[] {
+    if (!this.holdsRejected) throw new DomainError('invalid_state', { from: this.props.status })
+    this.change({ rejectedOutcome })
+    const { quarantineId, lines } = this.props
+    return lines
+      .filter(({ rejectedQty }) => rejectedQty > 0)
+      .map(({ productId, rejectedQty }) => ({
+        direction: 'out',
+        warehouseId: quarantineId,
+        productId,
+        quantity: rejectedQty,
+      }))
   }
 
   cancel(): void {

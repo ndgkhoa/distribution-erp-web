@@ -378,6 +378,8 @@ export const zDocumentAction = z.enum([
     'receive',
     'take_back',
     'post',
+    'return_rejected',
+    'destroy_rejected',
     'confirm',
     'deliver',
     'undo_delivery',
@@ -952,8 +954,12 @@ export const zGoodsReceiptStatus = z.enum([
 export const zGoodsReceiptAction = z.enum([
     'edit',
     'post',
+    'return_rejected',
+    'destroy_rejected',
     'cancel'
 ]);
+
+export const zRejectedOutcome = z.enum(['returned', 'destroyed']);
 
 export const zGoodsReceiptAllowedAction = z.object({
     action: zGoodsReceiptAction,
@@ -1018,6 +1024,7 @@ export const zGoodsReceipt = z.object({
     line_count: z.int(),
     version: z.int(),
     note: z.string().nullable(),
+    rejected_outcome: zRejectedOutcome.nullable(),
     lines: z.array(zGoodsReceiptLine),
     history: z.array(zDocumentHistoryEntry),
     allowed_actions: z.array(zGoodsReceiptAllowedAction)
@@ -1918,6 +1925,28 @@ export const zCancelGoodsReceiptPath = z.object({
  * The cancelled receipt.
  */
 export const zCancelGoodsReceiptResponse = zGoodsReceipt;
+
+export const zReturnRejectedGoodsBody = zDocumentStepWithReasonRequest;
+
+export const zReturnRejectedGoodsPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The receipt.
+ */
+export const zReturnRejectedGoodsResponse = zGoodsReceipt;
+
+export const zDestroyRejectedGoodsBody = zDocumentStepWithReasonRequest;
+
+export const zDestroyRejectedGoodsPath = z.object({
+    id: z.string()
+});
+
+/**
+ * The receipt.
+ */
+export const zDestroyRejectedGoodsResponse = zGoodsReceipt;
 
 export const zListSalesOrdersQuery = z.object({
     q: z.string().max(100).optional(),

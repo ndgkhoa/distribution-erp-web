@@ -28,6 +28,8 @@ export const history = {
   },
   actions: {
     post: 'Ghi sổ',
+    return_rejected: 'Trả hàng lỗi cho nhà cung cấp',
+    destroy_rejected: 'Xuất hủy hàng lỗi',
     take_back: 'Hủy nhận hàng',
     create: 'Lập phiếu',
     edit: 'Sửa phiếu',
