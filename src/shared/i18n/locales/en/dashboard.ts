@@ -23,7 +23,7 @@ export const dashboard: Messages['dashboard'] = {
   change: '{percent} from the period before',
   revenueByDay: 'Revenue by day',
   bestDay: 'Highest on {date}: {amount}',
-  noSales: 'Nothing was delivered in this period',
+  noSales: 'No revenue in this period yet',
   showTable: 'Show as table',
   showChart: 'Show chart',
   day: 'Day',

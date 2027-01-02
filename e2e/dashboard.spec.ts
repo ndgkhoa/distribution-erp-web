@@ -36,7 +36,7 @@ test('the period is kept in the address and changes every figure', async ({ page
   await page.getByRole('option', { name: 'Hôm nay' }).click()
 
   await expect(page).toHaveURL('/?period=today')
-  await expect(page.getByText('Chưa giao đơn nào trong kỳ này').first()).toBeVisible()
+  await expect(page.getByText('Chưa có doanh thu trong kỳ này').first()).toBeVisible()
   await expect(page.getByRole('link', { name: /^Doanh thu/ })).toContainText('0 đ')
 })
 
